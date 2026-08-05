@@ -980,6 +980,15 @@ summary:focus-visible {
   font-size: 12px;
 }
 
+.workspace-page-heading .section-note {
+  margin: 5px 0 0;
+  text-align: left;
+}
+
+.workspace-page-heading .workspace-tools {
+  margin-bottom: 0;
+}
+
 .back-link {
   color: var(--accent-strong);
   font-size: 11px;

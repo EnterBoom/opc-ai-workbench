@@ -526,26 +526,24 @@ export async function suggestOpcTaskStructureAction(input) {
 
 export async function toggleOpcTaskChecklistAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const task = await toggleTaskChecklist(
+  await toggleTaskChecklist(
     String(formData.get("taskId") || ""),
     String(formData.get("checklistId") || ""),
     String(formData.get("done") || "") === "true",
     workspaceId
   );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&task=${task.id}#task-${task.id}`);
 }
 
 export async function updateOpcTaskMetricAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const task = await updateTaskMetric(
+  await updateTaskMetric(
     String(formData.get("taskId") || ""),
     String(formData.get("metricId") || ""),
     formData.get("actualValue"),
     workspaceId
   );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&task=${task.id}#task-${task.id}`);
 }
 
 export async function updateOpcTaskAction(formData) {

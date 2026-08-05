@@ -585,12 +585,27 @@ export default async function HomePage({ searchParams }) {
   const openTaskCount = state.tasks.filter((task) => task.status !== "done" && activeProjects.some((project) => project.id === task.projectId)).length;
   const recentRuns = state.runs.slice(0, 5);
   const unreadNotifications = state.notifications.filter((item) => !item.readAt);
+  const workspaceToolNotifications = unreadNotifications.map((item) => ({
+    ...item,
+    href: item.targetType === "project"
+      ? opcHref(workspaceId, "projects", { project: item.targetId })
+      : item.targetType === "task"
+        ? `${opcHref(workspaceId, "projects", { task: item.targetId })}#task-${item.targetId}`
+        : opcHref(workspaceId, "runs", { run: item.targetId })
+  }));
   const searchItems = [
     ...state.projects.map((item) => ({ id: item.id, type: "项目", title: item.name, subtitle: item.currentStage, href: opcHref(workspaceId, "projects", { project: item.id }) })),
     ...state.tasks.map((item) => ({ id: item.id, type: "任务", title: item.title, subtitle: item.summary, href: `${opcHref(workspaceId, "projects", { task: item.id })}#task-${item.id}` })),
     ...knowledge.documents.filter((item) => item.safeForTaskContext).map((item) => ({ id: item.id || item.relativePath, type: "知识", title: item.title, subtitle: item.moduleLabel || item.module, href: opcHref(workspaceId, "knowledge") })),
     ...state.runs.map((item) => ({ id: item.id, type: "Codex", title: state.tasks.find((task) => task.id === item.taskId)?.title || "执行记录", subtitle: item.summary || item.status, href: `${opcHref(workspaceId, "runs", { run: item.id })}#run-${item.id}` }))
   ];
+  const workspaceToolsProps = {
+    items: searchItems,
+    notifications: workspaceToolNotifications,
+    workspaceId,
+    markReadAction: markOpcNotificationsReadAction,
+    showNewMenu: false
+  };
   const greetingName = String(workspaceBundle?.workspace?.name || state.workspace?.name || "Vanya")
     .replace(/\s*(OPC|工作台).*$/i, "") || "Vanya";
 
@@ -606,35 +621,25 @@ export default async function HomePage({ searchParams }) {
       />
       <div className="shell workspace-shell">
         {notice ? <p className="action-feedback" role="status">{notice}</p> : null}
-        <WorkspaceTools
-          items={searchItems}
-          notifications={unreadNotifications.map((item) => ({ ...item, href: item.targetType === "project" ? opcHref(workspaceId, "projects", { project: item.targetId }) : item.targetType === "task" ? `${opcHref(workspaceId, "projects", { task: item.targetId })}#task-${item.targetId}` : opcHref(workspaceId, "runs", { run: item.targetId }) }))}
-          workspaceId={workspaceId}
-          markReadAction={markOpcNotificationsReadAction}
-          newLinks={[
-            { label: "新建项目", href: opcHref(workspaceId, "projects", { create: "project" }) },
-            { label: "普通任务", href: opcHref(workspaceId, "projects", { create: "task" }) },
-            { label: "内容任务", href: opcHref(workspaceId, "projects", { create: "task", kind: "content" }) },
-            { label: "知识补充", href: workspaceId ? `/chat/${workspaceId}` : opcHref("", "knowledge", { knowledge: "distill" }) }
-          ]}
-        />
         <section className="opc-hero" hidden={currentView !== "today"}>
-          <div className="dashboard-hero-main">
+          <div className="dashboard-hero-main workspace-page-heading">
             <div className="dashboard-intro">
               <div className="eyebrow">One Person Company OS</div>
               <h1>你好，{greetingName}</h1>
               <p>{todayLabel} · 已完成 {completedTasks} / {state.tasks.length} 个任务</p>
             </div>
-            <NewTaskDialog
-              activeProjects={activeProjects}
-              defaultProjectId={defaultProjectId}
-              initialKind="general"
-              initialSummary=""
-              initialTitle=""
-              label="＋ 新建任务"
-              workspaceId={workspaceId}
-              members={state.members}
-            />
+            <WorkspaceTools {...workspaceToolsProps}>
+              <NewTaskDialog
+                activeProjects={activeProjects}
+                defaultProjectId={defaultProjectId}
+                initialKind="general"
+                initialSummary=""
+                initialTitle=""
+                label="＋ 新建任务"
+                workspaceId={workspaceId}
+                members={state.members}
+              />
+            </WorkspaceTools>
           </div>
           <nav className="metric-grid" aria-label="工作台状态">
             <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "active" })}>
@@ -764,15 +769,14 @@ export default async function HomePage({ searchParams }) {
           className="workspace-section"
           hidden={currentView !== "projects"}
         >
-          <div className="section-heading">
+          <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">02 · Projects</div>
               <h2>项目推进</h2>
+              <p className="section-note">目标、阶段、下一动作与验收统一在这里</p>
             </div>
-            <div className="section-heading-actions">
-              <span className="section-note">目标、阶段、下一动作与验收统一在这里</span>
-              <div className="section-actions">
-                <FormDialog label="+ 新建项目" title="新建项目" secondary initiallyOpen={params?.create === "project"}>
+            <WorkspaceTools {...workspaceToolsProps}>
+              <FormDialog label="+ 新建项目" title="新建项目" secondary initiallyOpen={params?.create === "project"}>
                   <form action={createOpcProjectAction} className="stack-form">
                     <input type="hidden" name="workspaceId" value={workspaceId} />
                     <input name="name" placeholder="项目名称" required />
@@ -798,18 +802,17 @@ export default async function HomePage({ searchParams }) {
                     </button>
                   </form>
                 </FormDialog>
-                <NewTaskDialog
-                  activeProjects={activeProjects}
-                  defaultProjectId={defaultProjectId}
-                  initialKind={newTaskKind}
-                  initialSummary={newTaskSummary}
-                  initialTitle={newTaskTitle}
-                  initiallyOpen={params?.create === "task"}
-                  workspaceId={workspaceId}
-                  members={state.members}
-                />
-              </div>
-            </div>
+              <NewTaskDialog
+                activeProjects={activeProjects}
+                defaultProjectId={defaultProjectId}
+                initialKind={newTaskKind}
+                initialSummary={newTaskSummary}
+                initialTitle={newTaskTitle}
+                initiallyOpen={params?.create === "task"}
+                workspaceId={workspaceId}
+                members={state.members}
+              />
+            </WorkspaceTools>
           </div>
 
           {timeline.rows.length ? (
@@ -1007,19 +1010,17 @@ export default async function HomePage({ searchParams }) {
           className="workspace-section"
           hidden={currentView !== "content"}
         >
-          <div className="section-heading">
+          <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">03 · Content Loop</div>
               <h2>内容运营闭环</h2>
+              <p className="section-note">rubric {content.rubricVersion} · 校准样本 {content.calibrationSamples}</p>
             </div>
-            <div className="section-heading-actions">
-              <span className="section-note">
-                rubric {content.rubricVersion} · 校准样本 {content.calibrationSamples}
-              </span>
+            <WorkspaceTools {...workspaceToolsProps}>
               <Link className="button ghost" href={opcHref(workspaceId, "projects", { create: "task", kind: "content" })}>
-                新建内容任务
+                ＋ 新建内容任务
               </Link>
-            </div>
+            </WorkspaceTools>
           </div>
           <div className="content-flow" aria-label="内容运营阶段">
             {["草稿", "已预测", "已拍摄", "已发布", "已复盘"].map((label, index) => (
@@ -1071,19 +1072,20 @@ export default async function HomePage({ searchParams }) {
           className="workspace-section"
           hidden={currentView !== "knowledge"}
         >
-          <div className="section-heading">
+          <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">04 · Knowledge & AI</div>
               <h2>知识与 AI</h2>
-            </div>
-            <div className="section-heading-actions">
-              {knowledgeMode !== "overview" ? <Link className="back-link" href={opcHref(workspaceId, "knowledge")}>← 返回知识总览</Link> : null}
-              <span className="section-note">
+              <p className="section-note">
                 {knowledge.available
                   ? `${knowledgeReviewCount} 条待处理 · ${knowledge.pendingCount} 份原始材料待整理`
                   : "知识库当前不可用"}
-              </span>
+              </p>
             </div>
+            <WorkspaceTools {...workspaceToolsProps}>
+              {knowledgeMode !== "overview" ? <Link className="back-link" href={opcHref(workspaceId, "knowledge")}>← 返回知识总览</Link> : null}
+              <Link className="button" href={workspaceId ? `/chat/${workspaceId}` : opcHref("", "knowledge", { knowledge: "distill" })}>＋ 知识补充</Link>
+            </WorkspaceTools>
           </div>
 
           {knowledge.available && knowledgeMode === "overview" ? (
@@ -1495,12 +1497,15 @@ export default async function HomePage({ searchParams }) {
           className="workspace-section"
           hidden={currentView !== "runs"}
         >
-          <div className="section-heading">
+          <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">05 · Runs & Review</div>
               <h2>执行记录与验收</h2>
+              <p className="section-note">Codex 只提案，采用后才写回</p>
             </div>
-            <span className="section-note">Codex 只提案，采用后才写回</span>
+            <WorkspaceTools {...workspaceToolsProps}>
+              <Link className="button" href={opcHref(workspaceId, "projects", { create: "task" })}>＋ 新建任务</Link>
+            </WorkspaceTools>
           </div>
 
           <div className="run-list">
