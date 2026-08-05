@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { parseFeishuCommand } from "../lib/feishu.mjs";
+import {
+  buildMemberToday,
+  deliverTeamOutbox,
+  processTeamFeishuMessage,
+  redactFeishuText,
+  teamFeishuStatus
+} from "../lib/feishu-team.mjs";
+
+const projectId = "11111111-1111-4111-8111-111111111111";
+const taskA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const taskB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+function event(openId, messageId, text) {
+  return {
+    sender: { sender_type: "user", sender_id: { open_id: openId } },
+    message: { message_type: "text", message_id: messageId, chat_id: `chat-${openId}`, content: JSON.stringify({ text }) }
+  };
+}
+
+function fakeService({ tasks = [], bindings } = {}) {
+  const claimed = new Set();
+  const calls = { complete: 0, wait: 0, finish: [] };
+  return {
+    calls,
+    async getBinding(openId) { return bindings?.[openId] || { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
+    async claimEvent(messageId) { if (claimed.has(messageId)) return false; claimed.add(messageId); return true; },
+    async finishEvent(...args) { calls.finish.push(args); },
+    async readSnapshot() { return { projects: [{ id: projectId, name: "项目", status: "active" }], tasks, checklist: [] }; },
+    async completeTask(_binding, id) { calls.complete += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
+    async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; }
+  };
+}
+
+test("Feishu parser accepts only explicit mutation commands", () => {
+  assert.deepEqual(parseFeishuCommand("绑定工作台 a1b2c3d4e5f6"), { type: "bind", code: "a1b2c3d4e5f6" });
+  assert.deepEqual(parseFeishuCommand("完成 aaaaaa"), { type: "complete", reference: "aaaaaa" });
+  assert.deepEqual(parseFeishuCommand("等待 数据测算 | 缺少成交率"), { type: "wait", reference: "数据测算", blocker: "缺少成交率" });
+  assert.equal(parseFeishuCommand("等待 数据测算").type, "unknown");
+  assert.equal(parseFeishuCommand("帮我把差不多做完的任务都关掉").type, "unknown");
+});
+
+test("member Today never includes another assignee's tasks", () => {
+  const today = buildMemberToday({
+    projects: [{ id: projectId, status: "active" }],
+    tasks: [
+      { id: taskA, project_id: projectId, title: "A", status: "in_progress", priority: "high", end_date: "2000-01-01", assignee_id: "user-a" },
+      { id: taskB, project_id: projectId, title: "B", status: "in_progress", priority: "high", end_date: "2000-01-01", assignee_id: "user-b" }
+    ]
+  }, "user-a", "2026-08-05");
+  assert.deepEqual(today.overdue.map((task) => task.id), [taskA]);
+});
+
+test("duplicate events do not repeat business mutations and ambiguous references do not mutate", async () => {
+  const service = fakeService({ tasks: [{ id: taskA, project_id: projectId, title: "数据测算", status: "in_progress", assignee_id: "user-a" }] });
+  const sent = [];
+  const sendText = async (...args) => sent.push(args);
+  await processTeamFeishuMessage({ data: event("open-a", "message-1", "完成 数据测算"), service, sendText });
+  assert.equal(service.calls.complete, 1);
+  assert.deepEqual(await processTeamFeishuMessage({ data: event("open-a", "message-1", "完成 数据测算"), service, sendText }), { duplicate: true });
+  assert.equal(service.calls.complete, 1);
+
+  const ambiguous = fakeService({ tasks: [
+    { id: taskA, project_id: projectId, title: "数据测算 A", status: "in_progress", assignee_id: "user-a" },
+    { id: taskB, project_id: projectId, title: "数据测算 B", status: "in_progress", assignee_id: "user-a" }
+  ] });
+  const result = await processTeamFeishuMessage({ data: event("open-a", "message-2", "完成 数据测算"), service: ambiguous, sendText });
+  assert.equal(result.userError, true);
+  assert.equal(ambiguous.calls.complete, 0);
+});
+
+test("different Feishu users receive only their own Today", async () => {
+  const bindings = {
+    "open-a": { user_id: "user-a", workspace_id: "workspace-a", open_id: "open-a", chat_id: "chat-a" },
+    "open-b": { user_id: "user-b", workspace_id: "workspace-a", open_id: "open-b", chat_id: "chat-b" }
+  };
+  const tasks = [
+    { id: taskA, project_id: projectId, title: "只给 A", status: "in_progress", assignee_id: "user-a" },
+    { id: taskB, project_id: projectId, title: "只给 B", status: "in_progress", assignee_id: "user-b" }
+  ];
+  const service = fakeService({ tasks, bindings });
+  const sent = [];
+  const sendText = async (chatId, text) => sent.push({ chatId, text });
+  await processTeamFeishuMessage({ data: event("open-a", "today-a", "今日任务"), service, sendText });
+  await processTeamFeishuMessage({ data: event("open-b", "today-b", "今日任务"), service, sendText });
+  assert.match(sent[0].text, /只给 A/);
+  assert.doesNotMatch(sent[0].text, /只给 B/);
+  assert.match(sent[1].text, /只给 B/);
+  assert.doesNotMatch(sent[1].text, /只给 A/);
+});
+
+test("outbox failures are logged for retry without throwing or rolling back business data", async () => {
+  const row = { id: "outbox-1", chat_id: "chat-a", title: "提醒", body: "任务" };
+  let attempts = 0;
+  const finishes = [];
+  const service = {
+    async claimOutbox() { return [row]; },
+    async finishOutbox(...args) { finishes.push(args); }
+  };
+  await deliverTeamOutbox(service, async () => { attempts += 1; throw new Error("network down"); });
+  await deliverTeamOutbox(service, async () => { attempts += 1; });
+  assert.equal(attempts, 2);
+  assert.deepEqual(finishes.map((item) => item.slice(0, 2)), [["outbox-1", false], ["outbox-1", true]]);
+  assert.match(finishes[0][2], /network down/);
+});
+
+test("unconfigured state and privacy redaction stay explicit", async () => {
+  assert.deepEqual(teamFeishuStatus({ OPC_DATA_BACKEND: "json" }).missing, ["FEISHU_APP_ID", "FEISHU_APP_SECRET"]);
+  const team = teamFeishuStatus({ OPC_DATA_BACKEND: "supabase", FEISHU_APP_ID: "id", FEISHU_APP_SECRET: "secret" });
+  assert.equal(team.enabled, false);
+  assert.deepEqual(team.missing, ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
+  assert.equal(redactFeishuText("读取 /Users/example/private/note.md"), "读取 [已隐藏本机路径]");
+  const sql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "004_feishu_notification_loop.sql"), "utf8");
+  assert.match(sql, /claim_feishu_event/);
+  assert.match(sql, /for update of outbox skip locked/i);
+  assert.match(sql, /attempts >= 5/);
+  assert.match(sql, /tasks_assignment_notification/);
+  assert.match(sql, /comment_mentions_notification/);
+  assert.match(sql, /assistant_runs_status_notification/);
+  assert.match(sql, /if tg_table_name = 'tasks' then/);
+  assert.match(sql, /blocker = left\(btrim\(blocker_text\), 600\)/);
+  assert.doesNotMatch(sql, /left\(comment_row\.body/);
+});

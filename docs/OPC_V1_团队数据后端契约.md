@@ -15,6 +15,7 @@
 - 新 Auth 用户由数据库触发器创建一个 `kind=personal` 的个人 Workspace，并写入 owner 成员关系。
 - `GET /api/team/workspaces`、`POST /api/team/workspaces`：列出可访问 Workspace、创建团队 Workspace。
 - `GET /api/team/workspaces/:id`：返回当前用户可见的项目、任务、指标、完成项、依赖、评论、通知、执行记录和知识。所有查询同时受服务端成员校验与 RLS 约束。
+- `POST /api/team/workspaces/:id/feishu-binding-code`：登录成员为自己生成 10 分钟有效的一次性飞书绑定码；机器人只能用该码绑定对应成员和 Workspace。
 
 ## 邀请和角色
 
@@ -30,6 +31,7 @@
 - 所有团队业务表带 `workspace_id`。任务/指标/完成项/依赖使用组合外键防止跨 Workspace 关联；评论目标、通知接收人、负责人和知识 owner 由触发器再次校验。
 - 私人知识只允许 `owner_id` 本人读取；只有 `status=confirmed` 的知识才允许切换为 `visibility=team` 并向同 Workspace 成员开放。
 - 通知只允许接收者读取和标记已读；评论只能由作者修改，作者或管理员可以删除。
+- 飞书事件日志不保存消息正文；通知出站复用 `notification_outbox`，失败不回滚业务写入，最多自动尝试 5 次。
 - `lib/backend/supabase.mjs` 是下游服务边界，提供显式成员校验、快照读取和带 Workspace 约束的写入函数。
 
 ## JSON 迁移

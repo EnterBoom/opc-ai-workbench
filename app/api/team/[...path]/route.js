@@ -4,6 +4,7 @@ import {
   acceptWorkspaceInvitation,
   backendStatus,
   createWorkspaceComment,
+  createFeishuBindingCode,
   createTeamWorkspace,
   createWorkspaceInvitation,
   listTeamWorkspaces,
@@ -100,6 +101,9 @@ export async function POST(request, context) {
     if (path.length === 3 && path[0] === "workspaces" && path[2] === "comments") {
       const comment = await createWorkspaceComment(accessToken(request), path[1], body);
       return NextResponse.json({ comment }, { status: 201 });
+    }
+    if (path.length === 3 && path[0] === "workspaces" && path[2] === "feishu-binding-code") {
+      return NextResponse.json({ binding: await createFeishuBindingCode(accessToken(request), path[1]) }, { status: 201 });
     }
     if (path.length === 2 && path[0] === "invitations" && path[1] === "accept") {
       return NextResponse.json({ workspaceId: await acceptWorkspaceInvitation(accessToken(request), body.token) });

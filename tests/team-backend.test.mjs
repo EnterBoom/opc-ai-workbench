@@ -7,6 +7,7 @@ import {
   assertWorkspaceAccess,
   backendStatus,
   createWorkspaceComment,
+  createFeishuBindingCode,
   insertWorkspaceRow,
   markWorkspaceNotificationsRead,
   readWorkspaceSnapshot,
@@ -100,6 +101,14 @@ test("member comments use the atomic mention RPC and notification reads stay sco
   assert.match(notificationCall, new RegExp(`workspace_id=eq.${workspaceA}`));
   assert.match(notificationCall, /user_id=eq.user-a/);
   await assert.rejects(() => createWorkspaceComment("token", workspaceA, { targetType: "workspace", targetId: workspaceA, body: "x" }, options), /评论对象无效/);
+});
+
+test("Feishu binding codes are issued only after workspace membership is checked", async () => {
+  const calls = [];
+  const options = { env, fetchImpl: scopedFetch(calls) };
+  await createFeishuBindingCode("token", workspaceA, options);
+  assert.ok(calls.some((url) => url.endsWith("/rest/v1/rpc/create_feishu_binding_code")));
+  await assert.rejects(() => createFeishuBindingCode("token", workspaceB, options), /无权访问/);
 });
 
 test("migration IDs are stable and private fields or local paths are not uploaded", () => {
