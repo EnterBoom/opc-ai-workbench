@@ -1,0 +1,53 @@
+.next/
+node_modules/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# OPC runtime data and generated artifacts
+data/*
+!data/workspaces/
+data/workspaces/*
+!data/workspaces/.gitkeep
+dist/
+output/
+tmp/
+.playwright-mcp/
+
+# Adjacent private experiments that are not part of the OPC application repo
+knowledge-pipeline/
+personal-distillation/
+skills/
+handoff/
+docs/personal-distillation.md
+
+# Local content-calibration workspace
+.cheat-state.json
+STATUS.md
+WORKFLOW.md
+audience.md
+benchmark.md
+rubric-memo.md
+rubric_notes.md
+script_patterns.md
+predictions/
+samples/
+videos/
+
+# cheat-on-content — credentials / local state
+.auth/
+.auth-vanya/
+.auth-xhs/
+.auth-linkedin/
+.cheat-secrets.json
+.cheat-cache/
+.cheat-hooks/
+.debug/
+.claude/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
