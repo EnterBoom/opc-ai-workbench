@@ -10,6 +10,7 @@ import {
   createFeishuBindingCode,
   insertWorkspaceRow,
   markWorkspaceNotificationsRead,
+  readManagementWorkspaceSnapshot,
   readWorkspaceSnapshot,
   roleCan
 } from "../lib/backend/supabase.mjs";
@@ -27,13 +28,13 @@ function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-function scopedFetch(calls) {
+function scopedFetch(calls, role = "member") {
   return async (url) => {
     calls.push(url);
     if (url.endsWith("/auth/v1/user")) return json({ id: "user-a", email: "a@example.com" });
     if (url.includes("/workspace_members?")) {
       return json(url.includes(`workspace_id=eq.${workspaceA}`) || url.includes(`workspace_id=eq.%24%7BworkspaceA%7D`)
-        ? [{ role: "member" }]
+        ? [{ role }]
         : []);
     }
     return json([]);
@@ -85,6 +86,20 @@ test("workspace snapshot is always filtered and adapter rejects mismatched write
     () => insertWorkspaceRow("token", "tasks", workspaceA, { workspace_id: workspaceB }, options),
     /拒绝跨 Workspace/
   );
+});
+
+test("management snapshot rejects members before reading workspace data", async () => {
+  const memberCalls = [];
+  await assert.rejects(
+    () => readManagementWorkspaceSnapshot("token", workspaceA, { env, fetchImpl: scopedFetch(memberCalls) }),
+    (error) => error instanceof BackendError && error.status === 403
+  );
+  assert.equal(memberCalls.some((url) => url.includes("/rest/v1/projects")), false);
+
+  const adminCalls = [];
+  const snapshot = await readManagementWorkspaceSnapshot("token", workspaceA, { env, fetchImpl: scopedFetch(adminCalls, "admin") });
+  assert.equal(snapshot.role, "admin");
+  assert.ok(adminCalls.some((url) => url.includes("/rest/v1/projects")));
 });
 
 test("member comments use the atomic mention RPC and notification reads stay scoped to self", async () => {

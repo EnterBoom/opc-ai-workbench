@@ -21,13 +21,19 @@ test("team snapshot maps members, owners, assignees and nested task data", () =>
     ],
     projects: [{ id: "p1", owner_id: userA, current_stage: "执行", next_action: "跟进" }],
     tasks: [{ id: "t1", project_id: "p1", assignee_id: userB, end_date: "2026-08-05", status: "planned" }],
-    task_metrics: [{ id: "m1", task_id: "t1" }], task_checklist: [{ id: "c1", task_id: "t1" }]
+    task_metrics: [{ id: "m1", task_id: "t1", target_value: 10, actual_value: 8 }],
+    task_checklist: [{ id: "c1", task_id: "t1", completed_at: "2026-08-05T00:00:00Z" }],
+    task_dependencies: [{ id: "d1", predecessor_task_id: "t1", successor_task_id: "t2", lag_days: 1 }],
+    assistant_runs: [{ id: "r1", task_id: "t1", created_at: "2026-08-05T00:00:00Z" }]
   });
   assert.equal(state.members[0].name, "阿雅");
   assert.equal(state.projects[0].ownerId, userA);
   assert.equal(state.tasks[0].assigneeId, userB);
   assert.equal(state.tasks[0].metrics.length, 1);
+  assert.equal(state.tasks[0].metrics[0].actualValue, 8);
   assert.equal(state.tasks[0].checklist.length, 1);
+  assert.equal(state.taskDependencies[0].successorTaskId, "t2");
+  assert.equal(state.runs[0].taskId, "t1");
 });
 
 test("Today is member-specific and includes their unassigned owned-project tasks", () => {

@@ -43,7 +43,7 @@ function memberName(members, id) {
 
 function ScopeBanner({ state }) {
   const isTeam = state.workspace.kind === "team";
-  return <section className={`scope-banner ${isTeam ? "team" : "personal"}`}><div><strong>{isTeam ? "团队共享范围" : "云端个人范围"}</strong><span>{isTeam ? "这里的项目、任务和团队评论对当前 Workspace 成员可见；私人知识仍只对本人开放。" : "这里只展示你的账号数据，不会自动发布到团队 Workspace。"}</span></div><span className="role-chip">我的角色 · {ROLE_LABELS[state.role] || state.role}</span></section>;
+  return <section className={`scope-banner ${isTeam ? "team" : "personal"}`}><div><strong>{isTeam ? "团队共享范围" : "云端个人范围"}</strong><span>{isTeam ? "这里的项目、任务和团队评论对当前 Workspace 成员可见；私人知识仍只对本人开放。" : "这里只展示你的账号数据，不会自动发布到团队 Workspace。"}</span></div><div className="scope-banner-actions"><span className="role-chip">我的角色 · {ROLE_LABELS[state.role] || state.role}</span>{isTeam && ["owner", "admin"].includes(state.role) ? <Link className="button ghost" href={`/management/${state.workspaceId}`}>管理驾驶舱</Link> : null}</div></section>;
 }
 
 function MemberPanel({ state }) {
@@ -76,7 +76,7 @@ function TodayView({ state }) {
 function SecondaryView({ state, view }) {
   if (view === "content") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">03 · Content Loop</div><h2>内容运营仍属于个人流程</h2><p className="section-note">团队 Workspace 不会自动读取或共享个人内容素材。</p></div><Link className="button ghost" href="/?view=content">回到本地个人工作台</Link></div></section>;
   if (view === "knowledge") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">04 · Knowledge & AI</div><h2>当前可见知识</h2><p className="section-note">团队知识对成员可见；私人知识只返回给知识本人。</p></div></div><div className="knowledge-grid">{state.knowledge.length ? state.knowledge.map((item) => <article className="knowledge-card" key={item.id}><span>{item.visibility === "team" ? "团队" : "私人"}</span><div><h3>{item.title}</h3><p>{item.status}</p></div></article>) : <p className="empty-state">当前范围没有可见知识。</p>}</div></section>;
-  return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">05 · Runs & Review</div><h2>团队执行记录</h2><p className="section-note">这里只读取任务 01 返回的团队候选记录，不在本任务建设 Runner。</p></div></div><div className="run-list">{state.runs.length ? state.runs.map((run) => <article className="card run-card" key={run.id}><span className={`status-pill status-${run.status}`}>{run.status}</span><h3>{state.tasks.find((task) => task.id === run.task_id)?.title || "团队任务"}</h3><p>{run.summary || "暂无摘要"}</p></article>) : <p className="empty-state">还没有团队执行记录。</p>}</div></section>;
+  return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">05 · Runs & Review</div><h2>团队执行记录</h2><p className="section-note">这里只读取任务 01 返回的团队候选记录，不在本任务建设 Runner。</p></div></div><div className="run-list">{state.runs.length ? state.runs.map((run) => <article className="card run-card" id={`team-run-${run.id}`} key={run.id}><span className={`status-pill status-${run.status}`}>{run.status}</span><h3>{state.tasks.find((task) => task.id === run.taskId)?.title || "团队任务"}</h3><p>{run.summary || "暂无摘要"}</p></article>) : <p className="empty-state">还没有团队执行记录。</p>}</div></section>;
 }
 
 export function TeamWorkspace({ state, currentView, notice, teamWorkspaces }) {
