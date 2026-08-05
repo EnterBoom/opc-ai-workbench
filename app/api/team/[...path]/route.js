@@ -3,12 +3,16 @@ import {
   BackendError,
   acceptWorkspaceInvitation,
   backendStatus,
+  createWorkspaceComment,
   createTeamWorkspace,
   createWorkspaceInvitation,
   listTeamWorkspaces,
+  insertWorkspaceRow,
+  markWorkspaceNotificationsRead,
   readWorkspaceSnapshot,
   removeWorkspaceMember,
-  setWorkspaceMemberRole
+  setWorkspaceMemberRole,
+  updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
 
 function accessToken(request) {
@@ -35,6 +39,27 @@ async function readJson(request) {
 
 async function parts(context) {
   return (await context.params).path || [];
+}
+
+function createRow(table, body) {
+  if (table === "projects") {
+    const name = String(body.name || "").trim().slice(0, 120);
+    const goal = String(body.goal || "").trim().slice(0, 600);
+    if (!name || !goal) throw new BackendError("项目名称和目标不能为空", 400);
+    return { id: crypto.randomUUID(), name, goal, workflow: "operations", status: "active", owner_id: body.owner_id || null, current_stage: "准备中", next_action: "", start_date: body.start_date || null, deadline: body.deadline || null };
+  }
+  const title = String(body.title || "").trim().slice(0, 180);
+  const summary = String(body.summary || "").trim().slice(0, 1200);
+  if (!title || !summary) throw new BackendError("任务标题和说明不能为空", 400);
+  return { id: crypto.randomUUID(), project_id: body.project_id, title, summary, kind: "general", status: "planned", priority: "normal", assignee_id: body.assignee_id || null, start_date: body.start_date || null, end_date: body.end_date || null };
+}
+
+function updatePatch(table, body) {
+  if (table === "projects") return { owner_id: body.owner_id || null };
+  if (!["inbox", "planned", "in_progress", "waiting", "review", "done"].includes(body.status)) {
+    throw new BackendError("任务状态无效", 400);
+  }
+  return { status: body.status, assignee_id: body.assignee_id || null };
 }
 
 export async function GET(request, context) {
@@ -68,6 +93,14 @@ export async function POST(request, context) {
       const invitation = await createWorkspaceInvitation(accessToken(request), path[1], body.email, body.role);
       return NextResponse.json({ invitation }, { status: 201 });
     }
+    if (path.length === 3 && path[0] === "workspaces" && ["projects", "tasks"].includes(path[2])) {
+      const rows = await insertWorkspaceRow(accessToken(request), path[2], path[1], createRow(path[2], body));
+      return NextResponse.json({ row: rows?.[0] || rows }, { status: 201 });
+    }
+    if (path.length === 3 && path[0] === "workspaces" && path[2] === "comments") {
+      const comment = await createWorkspaceComment(accessToken(request), path[1], body);
+      return NextResponse.json({ comment }, { status: 201 });
+    }
     if (path.length === 2 && path[0] === "invitations" && path[1] === "accept") {
       return NextResponse.json({ workspaceId: await acceptWorkspaceInvitation(accessToken(request), body.token) });
     }
@@ -83,12 +116,21 @@ export async function PATCH(request, context) {
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     const path = await parts(context);
-    if (path.length !== 4 || path[0] !== "workspaces" || path[2] !== "members") {
-      throw new BackendError("团队接口不存在", 404);
+    if (path.length === 3 && path[0] === "workspaces" && path[2] === "notifications") {
+      const body = await readJson(request);
+      await markWorkspaceNotificationsRead(accessToken(request), path[1], Array.isArray(body.ids) ? body.ids : []);
+      return NextResponse.json({ ok: true });
     }
     const body = await readJson(request);
-    await setWorkspaceMemberRole(accessToken(request), path[1], path[3], body.role);
-    return NextResponse.json({ ok: true });
+    if (path.length === 4 && path[0] === "workspaces" && path[2] === "members") {
+      await setWorkspaceMemberRole(accessToken(request), path[1], path[3], body.role);
+      return NextResponse.json({ ok: true });
+    }
+    if (path.length === 4 && path[0] === "workspaces" && ["projects", "tasks"].includes(path[2])) {
+      const rows = await updateWorkspaceRow(accessToken(request), path[2], path[1], path[3], updatePatch(path[2], body));
+      return NextResponse.json({ row: rows?.[0] || rows });
+    }
+    throw new BackendError("团队接口不存在", 404);
   } catch (error) {
     return failure(error);
   }

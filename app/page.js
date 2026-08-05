@@ -29,15 +29,19 @@ import {
 } from "@/app/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { FormDialog } from "@/components/FormDialog";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
 import { ProjectTimeline } from "@/components/ProjectTimeline";
 import { TaskEditorForm } from "@/components/TaskEditorForm";
+import { TeamWorkspace, TeamWorkspaceUnavailable } from "@/components/TeamWorkspace";
 import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
 import { analyzeTaskDependencies, getOpcDashboard, opcConstants, taskProgress } from "@/lib/opc.mjs";
 import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
+import { backendStatus, listTeamWorkspaces, readWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
+import { assertTeamIds, normalizeTeamSnapshot, normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import {
   calculateOnboardingCoverage,
   getWorkspaceBundle,
@@ -437,10 +441,35 @@ function buildProjectTimeline(projects, tasks, dependencies = [], length = 30) {
 
 export default async function HomePage({ searchParams }) {
   const params = await searchParams;
+  const currentView = OPC_VIEWS.includes(params?.view) ? params.view : "today";
+  const teamWorkspaceId = String(params?.team || "");
+  if (teamWorkspaceId) {
+    try {
+      assertTeamIds(teamWorkspaceId);
+    } catch {
+      notFound();
+    }
+    const status = backendStatus();
+    if (!status.enabled) return <TeamWorkspaceUnavailable message={status.message} />;
+    const accessToken = (await cookies()).get("opc_access_token")?.value || "";
+    try {
+      const [snapshot, rows] = await Promise.all([
+        readWorkspaceSnapshot(accessToken, teamWorkspaceId),
+        listTeamWorkspaces(accessToken)
+      ]);
+      return <TeamWorkspace
+        state={normalizeTeamSnapshot(snapshot)}
+        currentView={currentView}
+        notice={String(params?.notice || "")}
+        teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)}
+      />;
+    } catch (error) {
+      return <TeamWorkspaceUnavailable message={error?.message || "团队 Workspace 暂时不可用"} />;
+    }
+  }
   const requestedWorkspaceId = String(params?.workspace || "");
   if (requestedWorkspaceId && !isSafeWorkspaceId(requestedWorkspaceId)) notFound();
   const workspaceId = requestedWorkspaceId;
-  const currentView = OPC_VIEWS.includes(params?.view) ? params.view : "today";
   const focusTaskId = String(params?.task || "");
   const focusRunId = String(params?.run || "");
   const selectedProjectId = String(params?.project || "");
@@ -604,6 +633,7 @@ export default async function HomePage({ searchParams }) {
     notifications: workspaceToolNotifications,
     workspaceId,
     markReadAction: markOpcNotificationsReadAction,
+    view: currentView,
     showNewMenu: false
   };
   const greetingName = String(workspaceBundle?.workspace?.name || state.workspace?.name || "Vanya")
@@ -621,6 +651,7 @@ export default async function HomePage({ searchParams }) {
       />
       <div className="shell workspace-shell">
         {notice ? <p className="action-feedback" role="status">{notice}</p> : null}
+        <section className="scope-banner personal"><div><strong>本地个人范围</strong><span>项目、任务、评论和私人知识保存在当前本机 JSON，不会自动同步或发布到团队 Workspace。</span></div><span className="role-chip">个人工作台</span></section>
         <section className="opc-hero" hidden={currentView !== "today"}>
           <div className="dashboard-hero-main workspace-page-heading">
             <div className="dashboard-intro">

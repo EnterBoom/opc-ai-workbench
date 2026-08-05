@@ -6,7 +6,9 @@ import {
   BackendError,
   assertWorkspaceAccess,
   backendStatus,
+  createWorkspaceComment,
   insertWorkspaceRow,
+  markWorkspaceNotificationsRead,
   readWorkspaceSnapshot,
   roleCan
 } from "../lib/backend/supabase.mjs";
@@ -49,11 +51,20 @@ test("Supabase stays explicitly disabled until mode and public credentials are c
 
 test("role matrix and server checks reject cross-workspace access before data reads", async () => {
   assert.equal(roleCan("owner", "delete_workspace"), true);
+  assert.equal(roleCan("admin", "delete_workspace"), false);
   assert.equal(roleCan("admin", "manage_members"), true);
   assert.equal(roleCan("member", "invite"), false);
+  for (const role of ["owner", "admin", "member"]) {
+    assert.equal(roleCan(role, "read"), true);
+    assert.equal(roleCan(role, "write"), true);
+  }
   const calls = [];
   const options = { env, fetchImpl: scopedFetch(calls) };
   assert.equal((await assertWorkspaceAccess("token", workspaceA, ["member"], options)).role, "member");
+  await assert.rejects(
+    () => assertWorkspaceAccess("token", workspaceA, ["owner", "admin"], options),
+    (error) => error instanceof BackendError && error.status === 403
+  );
   await assert.rejects(
     () => assertWorkspaceAccess("token", workspaceB, ["member"], options),
     (error) => error instanceof BackendError && error.status === 403
@@ -73,6 +84,22 @@ test("workspace snapshot is always filtered and adapter rejects mismatched write
     () => insertWorkspaceRow("token", "tasks", workspaceA, { workspace_id: workspaceB }, options),
     /拒绝跨 Workspace/
   );
+});
+
+test("member comments use the atomic mention RPC and notification reads stay scoped to self", async () => {
+  const calls = [];
+  const options = { env, fetchImpl: scopedFetch(calls) };
+  await createWorkspaceComment("token", workspaceA, {
+    targetType: "task",
+    targetId: "33333333-3333-4333-8333-333333333333",
+    body: "@成员 请看"
+  }, options);
+  await markWorkspaceNotificationsRead("token", workspaceA, ["44444444-4444-4444-8444-444444444444"], options);
+  assert.ok(calls.some((url) => url.endsWith("/rest/v1/rpc/create_workspace_comment")));
+  const notificationCall = calls.find((url) => url.includes("/rest/v1/notifications?"));
+  assert.match(notificationCall, new RegExp(`workspace_id=eq.${workspaceA}`));
+  assert.match(notificationCall, /user_id=eq.user-a/);
+  await assert.rejects(() => createWorkspaceComment("token", workspaceA, { targetType: "workspace", targetId: workspaceA, body: "x" }, options), /评论对象无效/);
 });
 
 test("migration IDs are stable and private fields or local paths are not uploaded", () => {
@@ -106,4 +133,8 @@ test("RLS migration contains owner protection, scoped references, and private kn
   assert.match(sql, /invitation email does not match current user/);
   assert.match(sql, /personal workspace cannot invite members/);
   assert.match(sql, /foreign key \(workspace_id, task_id\)/);
+  const collaborationSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "003_collaboration_actions.sql"), "utf8");
+  assert.match(collaborationSql, /create_workspace_comment/);
+  assert.match(collaborationSql, /security definer/);
+  assert.match(collaborationSql, /on conflict \(workspace_id, dedupe_key\) do nothing/);
 });

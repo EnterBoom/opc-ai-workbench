@@ -1668,7 +1668,9 @@ summary:focus-visible {
 .notification-trigger b { min-width: 17px; padding: 2px 4px; border-radius: 5px; background: #a5483d; color: #fff; font-size: 9px; text-align: center; }
 .notification-popover { width: min(340px, calc(100vw - 32px)); }
 .notification-popover > strong { padding: 7px 8px; }
-.notification-popover > a { display: grid; gap: 3px; border-top: 1px solid var(--line); }
+.notification-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; border-top: 1px solid var(--line); }
+.notification-item > a { display: grid; gap: 3px; min-width: 0; padding: 8px; }
+.notification-item form { padding-right: 7px; }
 .notification-popover small { color: var(--subtle); }
 
 .command-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: start center; padding-top: min(18vh, 150px); background: rgba(17, 28, 23, .36); backdrop-filter: blur(4px); }
@@ -1760,6 +1762,50 @@ summary:focus-visible {
 .comment-list article { padding: 8px; border-radius: 7px; background: #f4f7f5; }
 .comment-list p { margin: 4px 0; white-space: pre-wrap; }
 .comment-list time { color: var(--subtle); font-size: 9px; }
+
+.scope-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border: 1px solid #cbd9d1;
+  border-radius: 9px;
+  background: #f3f7f4;
+}
+.scope-banner > div { display: grid; gap: 2px; }
+.scope-banner strong { color: var(--accent-strong); font-size: 11px; }
+.scope-banner span { color: var(--subtle); font-size: 10px; }
+.scope-banner.team { border-color: #b9d0c4; background: #edf5f0; }
+.role-chip { padding: 3px 6px; border-radius: 5px; background: #e2ebe6; color: var(--accent-strong) !important; font-size: 9px !important; font-weight: 700; white-space: nowrap; }
+.role-chip.role-owner { background: #d9e8df; }
+.role-chip.role-admin { background: #e5ebdf; }
+.role-chip.role-member { background: #ecefed; }
+.team-heading-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.team-heading-tools .workspace-tools { margin-top: 2px; }
+.team-today-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .8fr); gap: 10px; }
+.team-member-panel { padding: 12px; }
+.team-member-list { display: grid; gap: 4px; }
+.team-member-list article { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 7px 0; border-top: 1px solid var(--line); }
+.member-avatar { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 7px; background: var(--accent-soft); color: var(--accent-strong); font-size: 10px; font-weight: 800; }
+.team-member-list article > div { display: grid; min-width: 0; gap: 2px; }
+.team-member-list small { overflow: hidden; color: var(--subtle); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.permission-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 10px; line-height: 1.5; }
+.team-project-list, .team-task-list { display: grid; gap: 8px; }
+.team-project-card { padding: 13px; }
+.team-project-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.team-project-card > header h3 { margin: 5px 0 3px; }
+.team-project-card > header p { margin: 0; color: var(--muted); }
+.team-project-card > header time, .team-task-main time { color: var(--subtle); font-size: 9px; white-space: nowrap; }
+.team-project-meta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; margin: 11px 0; padding: 9px 0; border-block: 1px solid var(--line); }
+.team-project-meta .inline-form label, .team-task-controls .inline-form label { display: grid; gap: 3px; color: var(--subtle); font-size: 9px; }
+.team-task-row { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbf9; }
+.team-task-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.team-task-main > div { min-width: 0; }
+.team-task-main p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+.team-task-controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.team-task-controls .inline-form { flex-wrap: wrap; }
 .schedule-suggestions { margin: 0 0 10px; padding: 0; }
 .schedule-suggestions > summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; cursor: pointer; }
 .schedule-suggestions > summary span:first-child { display: grid; gap: 2px; }
@@ -3366,6 +3412,8 @@ summary:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .team-today-grid { grid-template-columns: 1fr; }
+
   .preview-layout {
     grid-template-columns: 1fr;
   }
@@ -3461,6 +3509,10 @@ summary:focus-visible {
   .workspace-tools { justify-content: stretch; }
   .workspace-tools > * { flex: 1; }
   .tool-button { width: 100%; justify-content: center; }
+  .team-heading-tools { grid-template-columns: 1fr; }
+  .scope-banner, .team-project-card > header, .team-task-controls { align-items: flex-start; flex-direction: column; }
+  .team-task-main { grid-template-columns: 1fr; }
+  .team-project-meta { align-items: stretch; flex-direction: column; }
   .workspace-nav .nav-index {
     display: none;
   }

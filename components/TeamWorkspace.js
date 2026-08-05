@@ -1,0 +1,94 @@
+import Link from "next/link";
+import {
+  addTeamCommentAction,
+  createTeamProjectAction,
+  createTeamTaskAction,
+  markTeamNotificationsReadAction,
+  updateTeamProjectOwnerAction,
+  updateTeamTaskAction
+} from "@/app/actions";
+import { FormDialog } from "@/components/FormDialog";
+import { TopNav } from "@/components/TopNav";
+import { WorkspaceTools } from "@/components/WorkspaceTools";
+import { tasksForMember } from "@/lib/team-collaboration.mjs";
+
+const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
+const TASK_STATUS_LABELS = {
+  inbox: "收件箱",
+  planned: "已计划",
+  in_progress: "进行中",
+  waiting: "等待中",
+  review: "待验收",
+  done: "已完成"
+};
+const NOTICES = {
+  "team-project-created": "团队项目已创建。",
+  "team-task-created": "团队任务已创建。",
+  "team-project-updated": "项目负责人已更新。",
+  "team-task-updated": "任务负责人和状态已更新。",
+  "team-comment-created": "评论已发布，@成员已收到站内通知。",
+  "notifications-read": "通知已标为已读。",
+  "permission-denied": "当前角色无权执行这项操作，服务端已拒绝。",
+  "login-required": "登录已过期，请重新登录。",
+  "team-action-failed": "操作未完成，团队数据没有被伪装成已更新。"
+};
+
+function href(workspaceId, view, extra = {}) {
+  return `/?${new URLSearchParams({ team: workspaceId, view, ...extra }).toString()}`;
+}
+
+function memberName(members, id) {
+  return members.find((member) => member.id === id)?.name || "暂未指派";
+}
+
+function ScopeBanner({ state }) {
+  const isTeam = state.workspace.kind === "team";
+  return <section className={`scope-banner ${isTeam ? "team" : "personal"}`}><div><strong>{isTeam ? "团队共享范围" : "云端个人范围"}</strong><span>{isTeam ? "这里的项目、任务和团队评论对当前 Workspace 成员可见；私人知识仍只对本人开放。" : "这里只展示你的账号数据，不会自动发布到团队 Workspace。"}</span></div><span className="role-chip">我的角色 · {ROLE_LABELS[state.role] || state.role}</span></section>;
+}
+
+function MemberPanel({ state }) {
+  const permission = state.role === "owner"
+    ? "负责人身份受保护；可管理管理员和成员。"
+    : state.role === "admin"
+      ? "可管理非负责人成员；不能转移或移除负责人。"
+      : "可推进项目、任务和评论；不能邀请或调整成员。";
+  return <section className="card team-member-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">◎</span><h2>当前成员</h2></div><span>{state.members.length} 人</span></div><div className="team-member-list">{state.members.map((member) => <article key={member.id}><span className="member-avatar" aria-hidden="true">{member.name.slice(0, 1).toUpperCase()}</span><div><strong>{member.name}{member.id === state.userId ? "（我）" : ""}</strong><small>{member.email || "未公开邮箱"}</small></div><span className={`role-chip role-${member.role}`}>{ROLE_LABELS[member.role]}</span></article>)}</div><p className="permission-note">{permission}</p></section>;
+}
+
+function CommentThread({ state, targetType, targetId, title }) {
+  const comments = state.comments.filter((item) => item.targetType === targetType && item.targetId === targetId);
+  return <FormDialog label={`评论 ${comments.length || ""}`} title={`评论：${title}`} secondary><div className="comment-list">{comments.length ? comments.map((comment) => <article key={comment.id}><strong>{memberName(state.members, comment.authorId)}</strong><p>{comment.body}</p><time>{comment.createdAt?.slice(0, 16).replace("T", " ")}</time></article>) : <p>还没有评论。</p>}</div><form action={addTeamCommentAction} className="stack-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><input type="hidden" name="targetType" value={targetType} /><input type="hidden" name="targetId" value={targetId} /><textarea name="body" rows={3} placeholder={`写评论；输入 ${state.members.filter((member) => member.id !== state.userId).slice(0, 3).map((member) => `@${member.name}`).join("、") || "@成员名"} 可提醒成员`} required /><button className="button" type="submit">发布评论</button></form></FormDialog>;
+}
+
+function TaskRow({ state, task }) {
+  return <article className="team-task-row" id={`team-task-${task.id}`}><div className="team-task-main"><span className={`status-pill status-${task.status}`}>{TASK_STATUS_LABELS[task.status] || task.status}</span><div><strong>{task.title}</strong><p>{task.summary || "待补充任务说明"}</p></div><time>{task.endDate || "未设日期"}</time></div><div className="team-task-controls"><form action={updateTeamTaskAction} className="inline-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><input type="hidden" name="taskId" value={task.id} /><label>负责人<select name="assigneeId" defaultValue={task.assigneeId}><option value="">暂不指派</option>{state.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><label>状态<select name="status" defaultValue={task.status}>{Object.entries(TASK_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button className="button ghost" type="submit">保存</button></form><CommentThread state={state} targetType="task" targetId={task.id} title={task.title} /></div></article>;
+}
+
+function ProjectsView({ state }) {
+  return <section className="workspace-section"><div className="section-heading workspace-page-heading"><div><div className="eyebrow">02 · Projects</div><h2>团队项目推进</h2><p className="section-note">成员都可推进授权 Workspace 内的项目与任务，成员管理仍按角色限制</p></div><FormDialog label="＋ 新建项目" title="新建团队项目"><form action={createTeamProjectAction} className="stack-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><label className="field-label">项目名称<input name="name" required /></label><label className="field-label">目标结果<textarea name="goal" rows={3} required /></label><label className="field-label">项目负责人<select name="ownerId" defaultValue={state.userId}><option value="">暂不指派</option>{state.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><div className="grid-2 compact-grid"><label className="field-label">开始日期<input name="startDate" type="date" /></label><label className="field-label">截止日期<input name="deadline" type="date" /></label></div><button className="button" type="submit">创建项目</button></form></FormDialog></div><div className="team-project-list">{state.projects.length ? state.projects.map((project) => { const tasks = state.tasks.filter((task) => task.projectId === project.id); return <article className="card team-project-card" id={`team-project-${project.id}`} key={project.id}><header><div><span className={`status-pill status-${project.status}`}>{project.status === "active" ? "进行中" : project.status}</span><h3>{project.name}</h3><p>{project.goal}</p></div><time>{project.deadline || "未设截止"}</time></header><div className="team-project-meta"><form action={updateTeamProjectOwnerAction} className="inline-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><input type="hidden" name="projectId" value={project.id} /><label>项目负责人<select name="ownerId" defaultValue={project.ownerId}><option value="">暂不指派</option>{state.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><button className="button ghost" type="submit">保存</button></form><CommentThread state={state} targetType="project" targetId={project.id} title={project.name} /><FormDialog label="＋ 新建任务" title={`新建任务：${project.name}`} secondary><form action={createTeamTaskAction} className="stack-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><input type="hidden" name="projectId" value={project.id} /><label className="field-label">任务标题<input name="title" required /></label><label className="field-label">任务说明<textarea name="summary" rows={3} required /></label><label className="field-label">负责人<select name="assigneeId" defaultValue=""><option value="">暂不指派</option>{state.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><div className="grid-2 compact-grid"><label className="field-label">开始日期<input name="startDate" type="date" /></label><label className="field-label">结束日期<input name="endDate" type="date" /></label></div><button className="button" type="submit">创建任务</button></form></FormDialog></div><div className="team-task-list">{tasks.length ? tasks.map((task) => <TaskRow state={state} task={task} key={task.id} />) : <p className="empty-state">这个项目还没有任务。</p>}</div></article>; }) : <section className="card empty-state">还没有团队项目。创建第一项真实工作即可开始。</section>}</div></section>;
+}
+
+function TodayView({ state }) {
+  const tasks = tasksForMember(state);
+  return <section className="workspace-section"><div className="section-heading workspace-page-heading"><div><div className="eyebrow">01 · Today</div><h1>我的 Today</h1><p className="section-note">只收拢指派给我，或由我负责且尚未指派的任务</p></div></div><div className="team-today-grid"><section className="card dashboard-focus-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">01</span><h2>与我有关</h2></div><span>{tasks.length} 项</span></div><div className="team-task-list">{tasks.length ? tasks.map((task) => <TaskRow state={state} task={task} key={task.id} />) : <p className="empty-state">今天没有指派给你的团队任务。</p>}</div></section><MemberPanel state={state} /></div></section>;
+}
+
+function SecondaryView({ state, view }) {
+  if (view === "content") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">03 · Content Loop</div><h2>内容运营仍属于个人流程</h2><p className="section-note">团队 Workspace 不会自动读取或共享个人内容素材。</p></div><Link className="button ghost" href="/?view=content">回到本地个人工作台</Link></div></section>;
+  if (view === "knowledge") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">04 · Knowledge & AI</div><h2>当前可见知识</h2><p className="section-note">团队知识对成员可见；私人知识只返回给知识本人。</p></div></div><div className="knowledge-grid">{state.knowledge.length ? state.knowledge.map((item) => <article className="knowledge-card" key={item.id}><span>{item.visibility === "team" ? "团队" : "私人"}</span><div><h3>{item.title}</h3><p>{item.status}</p></div></article>) : <p className="empty-state">当前范围没有可见知识。</p>}</div></section>;
+  return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">05 · Runs & Review</div><h2>团队执行记录</h2><p className="section-note">这里只读取任务 01 返回的团队候选记录，不在本任务建设 Runner。</p></div></div><div className="run-list">{state.runs.length ? state.runs.map((run) => <article className="card run-card" key={run.id}><span className={`status-pill status-${run.status}`}>{run.status}</span><h3>{state.tasks.find((task) => task.id === run.task_id)?.title || "团队任务"}</h3><p>{run.summary || "暂无摘要"}</p></article>) : <p className="empty-state">还没有团队执行记录。</p>}</div></section>;
+}
+
+export function TeamWorkspace({ state, currentView, notice, teamWorkspaces }) {
+  const unread = state.notifications.filter((item) => !item.readAt);
+  const items = [
+    ...state.projects.map((project) => ({ id: project.id, type: "项目", title: project.name, subtitle: memberName(state.members, project.ownerId), href: href(state.workspaceId, "projects", { project: project.id }) })),
+    ...state.tasks.map((task) => ({ id: task.id, type: "任务", title: task.title, subtitle: memberName(state.members, task.assigneeId), href: `${href(state.workspaceId, "projects", { task: task.id })}#team-task-${task.id}` }))
+  ];
+  const notifications = unread.map((item) => ({ ...item, href: item.targetType === "project" ? href(state.workspaceId, "projects", { project: item.targetId }) : item.targetType === "task" ? `${href(state.workspaceId, "projects", { task: item.targetId })}#team-task-${item.targetId}` : href(state.workspaceId, "runs") }));
+  return <main className="page-shell workspace-app"><TopNav currentPath="/" currentView={currentView} teamWorkspaceId={state.workspaceId} teamWorkspace={state.workspace} teamWorkspaces={teamWorkspaces} sidebar /><div className="shell workspace-shell">{notice ? <p className={`action-feedback${["permission-denied", "login-required", "team-action-failed"].includes(notice) ? " notice-warning" : ""}`} role="status">{NOTICES[notice]}</p> : null}<div className="team-heading-tools"><ScopeBanner state={state} /><WorkspaceTools items={items} notifications={notifications} teamWorkspaceId={state.workspaceId} view={currentView} markReadAction={markTeamNotificationsReadAction} showNewMenu={false} /></div>{currentView === "today" ? <TodayView state={state} /> : currentView === "projects" ? <ProjectsView state={state} /> : <SecondaryView state={state} view={currentView} />}</div></main>;
+}
+
+export function TeamWorkspaceUnavailable({ message }) {
+  return <main className="page-shell"><div className="shell shell-narrow auth-shell"><Link className="brand-link" href="/"><span className="brand-mark">OPC</span><span className="brand-copy"><strong>OPC 协作型工作台</strong><small>团队模式未加载</small></span></Link><section className="card auth-card"><div className="eyebrow">团队 Workspace</div><h1>当前没有连接团队后端</h1><p className="notice notice-warning">{message}</p><p className="muted">本地 JSON 个人工作台仍保持可用；这里不会用演示数据伪装在线协作。</p><div className="dialog-actions"><Link className="button" href="/">返回个人工作台</Link><Link className="button ghost" href="/login">查看团队登录</Link></div></section></div></main>;
+}

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import {
   createWorkspaceBundle,
   ensureDemoWorkspace,
@@ -51,6 +52,14 @@ import {
   generateInitialTaskProposals,
   finalizeWorkspaceOpc
 } from "@/lib/opc.mjs";
+import {
+  BackendError,
+  createWorkspaceComment,
+  insertWorkspaceRow,
+  markWorkspaceNotificationsRead,
+  updateWorkspaceRow
+} from "@/lib/backend/supabase.mjs";
+import { assertTeamIds } from "@/lib/team-collaboration.mjs";
 
 function taskMetricsFrom(formData) {
   const names = formData.getAll("metricName");
@@ -809,4 +818,147 @@ export async function deleteWorkspaceAction(formData) {
   await deleteWorkspace(id, formData.get("confirmation"));
   revalidatePath("/");
   redirect("/settings/workspaces?notice=deleted");
+}
+
+function teamUrl(workspaceId, view = "projects", extra = {}) {
+  return `/?${new URLSearchParams({ team: workspaceId, view, ...extra }).toString()}`;
+}
+
+function teamFailureNotice(error) {
+  if (error instanceof BackendError && error.status === 401) return "login-required";
+  if (error instanceof BackendError && error.status === 403) return "permission-denied";
+  return "team-action-failed";
+}
+
+async function teamAccess(formData) {
+  const workspaceId = String(formData.get("teamWorkspaceId") || "");
+  assertTeamIds(workspaceId);
+  const accessToken = (await cookies()).get("opc_access_token")?.value || "";
+  return { accessToken, workspaceId };
+}
+
+function optionalUuid(value) {
+  const id = String(value || "");
+  if (id) assertTeamIds(id);
+  return id || null;
+}
+
+function requiredTeamText(value, label, max) {
+  const text = String(value || "").trim().slice(0, max);
+  if (!text) throw new Error(`${label}不能为空`);
+  return text;
+}
+
+export async function createTeamProjectAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "team-project-created";
+  try {
+    await insertWorkspaceRow(accessToken, "projects", workspaceId, {
+      id: crypto.randomUUID(),
+      name: requiredTeamText(formData.get("name"), "项目名称", 120),
+      goal: requiredTeamText(formData.get("goal"), "项目目标", 600),
+      workflow: "operations",
+      status: "active",
+      owner_id: optionalUuid(formData.get("ownerId")),
+      current_stage: "准备中",
+      next_action: "",
+      start_date: formData.get("startDate") || null,
+      deadline: formData.get("deadline") || null
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
+}
+
+export async function createTeamTaskAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "team-task-created";
+  try {
+    const projectId = String(formData.get("projectId") || "");
+    assertTeamIds(projectId);
+    await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
+      id: crypto.randomUUID(),
+      project_id: projectId,
+      title: requiredTeamText(formData.get("title"), "任务标题", 180),
+      summary: requiredTeamText(formData.get("summary"), "任务说明", 1200),
+      kind: "general",
+      status: "planned",
+      priority: "normal",
+      assignee_id: optionalUuid(formData.get("assigneeId")),
+      start_date: formData.get("startDate") || null,
+      end_date: formData.get("endDate") || null
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
+}
+
+export async function updateTeamProjectOwnerAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(projectId);
+    await updateWorkspaceRow(accessToken, "projects", workspaceId, projectId, {
+      owner_id: optionalUuid(formData.get("ownerId"))
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function updateTeamTaskAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const taskId = String(formData.get("taskId") || "");
+  let notice = "team-task-updated";
+  try {
+    assertTeamIds(taskId);
+    const status = String(formData.get("status") || "planned");
+    if (!["inbox", "planned", "in_progress", "waiting", "review", "done"].includes(status)) throw new Error("任务状态无效");
+    await updateWorkspaceRow(accessToken, "tasks", workspaceId, taskId, {
+      status,
+      assignee_id: optionalUuid(formData.get("assigneeId"))
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(`${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+}
+
+export async function addTeamCommentAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const targetType = String(formData.get("targetType") || "task");
+  const targetId = String(formData.get("targetId") || "");
+  let notice = "team-comment-created";
+  try {
+    await createWorkspaceComment(accessToken, workspaceId, {
+      targetType,
+      targetId,
+      body: formData.get("body")
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(`${teamUrl(workspaceId, "projects", { notice, [targetType]: targetId })}#${targetType === "task" ? "team-task" : "team-project"}-${targetId}`);
+}
+
+export async function markTeamNotificationsReadAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const view = String(formData.get("view") || "today");
+  let notice = "notifications-read";
+  try {
+    await markWorkspaceNotificationsRead(accessToken, workspaceId, formData.getAll("notificationId").map(String));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, view, { notice }));
 }
