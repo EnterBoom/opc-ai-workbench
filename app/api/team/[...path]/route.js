@@ -15,6 +15,12 @@ import {
   setWorkspaceMemberRole,
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
+import {
+  acceptAssistantRun,
+  enqueueRunnerJob,
+  registerWorkspaceRunner,
+  revokeWorkspaceRunner
+} from "@/lib/backend/runner.mjs";
 
 function accessToken(request) {
   return request.cookies.get("opc_access_token")?.value || "";
@@ -108,6 +114,15 @@ export async function POST(request, context) {
     if (path.length === 2 && path[0] === "invitations" && path[1] === "accept") {
       return NextResponse.json({ workspaceId: await acceptWorkspaceInvitation(accessToken(request), body.token) });
     }
+    if (path.length === 3 && path[0] === "workspaces" && path[2] === "runners") {
+      return NextResponse.json({ runner: await registerWorkspaceRunner(accessToken(request), path[1], body.name) }, { status: 201 });
+    }
+    if (path.length === 3 && path[0] === "workspaces" && path[2] === "runner-jobs") {
+      return NextResponse.json({ job: await enqueueRunnerJob(accessToken(request), path[1], body) }, { status: 201 });
+    }
+    if (path.length === 5 && path[0] === "workspaces" && path[2] === "assistant-runs" && path[4] === "accept") {
+      return NextResponse.json({ run: await acceptAssistantRun(accessToken(request), path[1], path[3]) });
+    }
     throw new BackendError("团队接口不存在", 404);
   } catch (error) {
     return failure(error);
@@ -146,11 +161,15 @@ export async function DELETE(request, context) {
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     const path = await parts(context);
-    if (path.length !== 4 || path[0] !== "workspaces" || path[2] !== "members") {
-      throw new BackendError("团队接口不存在", 404);
+    if (path.length === 4 && path[0] === "workspaces" && path[2] === "runners") {
+      await revokeWorkspaceRunner(accessToken(request), path[1], path[3]);
+      return NextResponse.json({ ok: true });
     }
-    await removeWorkspaceMember(accessToken(request), path[1], path[3]);
-    return NextResponse.json({ ok: true });
+    if (path.length === 4 && path[0] === "workspaces" && path[2] === "members") {
+      await removeWorkspaceMember(accessToken(request), path[1], path[3]);
+      return NextResponse.json({ ok: true });
+    }
+    throw new BackendError("团队接口不存在", 404);
   } catch (error) {
     return failure(error);
   }
