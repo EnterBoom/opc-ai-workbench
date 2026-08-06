@@ -7,6 +7,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "serve": "next start -H 127.0.0.1 -p 3002",
+    "serve:lan": "next start -H 0.0.0.0 -p 3002",
+    "health": "node scripts/health-check.mjs",
+    "desktop": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
     "test": "node --test tests/*.test.mjs",
     "test:runner:sql": "node scripts/test-runner-sql.mjs",
     "migrate:supabase:dry-run": "node scripts/migrate-json-to-supabase.mjs",
@@ -18,5 +24,8 @@
     "next": "^15.5.21",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.8.5"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OPC AI Workbench",
+  "version": "0.1.0",
+  "identifier": "com.opc.workbench",
+  "build": {
+    "beforeDevCommand": "npm run dev -- -H 127.0.0.1 -p 3002",
+    "devUrl": "http://127.0.0.1:3002/desktop",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "http://127.0.0.1:3002"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"]
+  }
+}

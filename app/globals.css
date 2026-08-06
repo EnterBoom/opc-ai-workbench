@@ -42,6 +42,160 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.desktop-page {
+  width: min(100%, 440px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 18px;
+  background: #f5f6f4;
+}
+
+.desktop-header,
+.desktop-section-heading,
+.desktop-controls,
+.desktop-capture form > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.desktop-header span,
+.desktop-header time,
+.desktop-section-heading span,
+.desktop-page footer {
+  color: var(--subtle);
+  font-size: 10px;
+}
+
+.desktop-header h1 {
+  margin: 3px 0 0;
+  font-size: 19px;
+}
+
+.desktop-section {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+
+.desktop-section-heading h2 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.desktop-task-list,
+.desktop-reminders {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.desktop-task-list a {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.desktop-task-list a > b {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.desktop-task-list a > span,
+.desktop-reminders p {
+  display: grid;
+  gap: 3px;
+}
+
+.desktop-task-list small,
+.desktop-task-list i,
+.desktop-reminders span {
+  color: var(--subtle);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.desktop-task-list i.late {
+  color: #b8482d;
+}
+
+.desktop-reminders p,
+.desktop-empty {
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.desktop-reminders p:last-child,
+.desktop-empty:last-child {
+  border: 0;
+}
+
+.desktop-capture select,
+.desktop-capture input {
+  width: 100%;
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.desktop-capture form > div button,
+.desktop-controls button {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.desktop-capture form > div button {
+  margin-top: 9px;
+  padding: 0 16px;
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.desktop-controls {
+  margin-top: 12px;
+}
+
+.desktop-controls button {
+  flex: 1;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.desktop-controls button.primary {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.desktop-status,
+.desktop-success {
+  margin: 10px 0 0;
+  color: var(--accent-strong);
+  font-size: 11px;
+  text-align: center;
+}
+
+.desktop-page footer {
+  padding-top: 14px;
+  text-align: center;
+}
+
 a {
   color: inherit;
   text-decoration: none;

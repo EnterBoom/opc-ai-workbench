@@ -508,6 +508,27 @@ export async function createOpcTaskAction(formData) {
   redirect(`${opcUrl(workspaceId, "projects")}&notice=task-created&task=${task.id}#task-${task.id}`);
 }
 
+export async function createDesktopQuickTaskAction(formData) {
+  const workspaceId = workspaceFrom(formData);
+  const title = String(formData.get("title") || "").trim();
+  const projectId = String(formData.get("projectId") || "");
+  if (!title) throw new Error("快速记录不能为空");
+  await createTask({
+    projectId,
+    title,
+    summary: title,
+    kind: "general",
+    priority: "normal",
+    metrics: [{ name: "完成", operator: "gte", targetValue: 1, unit: "项" }],
+    checklist: [{ title }]
+  }, workspaceId);
+  revalidatePath("/");
+  revalidatePath("/desktop");
+  const query = new URLSearchParams({ notice: "captured" });
+  if (workspaceId) query.set("workspace", workspaceId);
+  redirect(`/desktop?${query.toString()}`);
+}
+
 export async function structureOpcTaskAction(formData) {
   const workspaceId = workspaceFrom(formData);
   const task = await structureTask({

@@ -29,6 +29,8 @@ npm run dev -- -p 3002
 
 Open `http://localhost:3002/start` for a new isolated workspace.
 
+The optional Tauri shell reuses this same service and data. See [desktop and local deployment](docs/desktop-local-deployment.md) for the small window, tray, notifications, LAN startup, health checks, backup, and restore.
+
 ## Data and privacy
 
 Runtime data, credentials, private knowledge, browser state, generated artifacts, and local experiments are excluded from Git. New workspaces are stored under `data/workspaces/<workspace-id>/` and are not committed.

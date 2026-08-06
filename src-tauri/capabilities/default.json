@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local-opc",
+  "description": "Allow the two OPC windows to call only the shell's built-in commands.",
+  "windows": ["main", "full"],
+  "remote": {
+    "urls": ["http://127.0.0.1:3002/*", "http://localhost:3002/*"]
+  },
+  "permissions": ["core:default"]
+}
