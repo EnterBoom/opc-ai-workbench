@@ -1957,6 +1957,13 @@ summary:focus-visible {
 .team-project-meta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; margin: 11px 0; padding: 9px 0; border-block: 1px solid var(--line); }
 .team-project-meta .inline-form label, .team-task-controls .inline-form label { display: grid; gap: 3px; color: var(--subtle); font-size: 9px; }
 .team-task-row { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbf9; }
+.team-task-details, .team-projects-done { margin: 10px 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.team-task-details > summary, .team-projects-done > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; cursor: pointer; list-style: none; font-weight: 600; color: var(--ink); }
+.team-task-details > summary::before, .team-projects-done > summary::before { content: "▸"; display: inline-block; transition: transform 0.15s ease; color: var(--subtle); }
+.team-task-details[open] > summary::before, .team-projects-done[open] > summary::before { transform: rotate(90deg); }
+.team-task-details .task-count, .team-projects-done .task-count { color: var(--subtle); font-size: 10px; font-weight: 400; }
+.team-task-details .team-task-list { padding: 0 12px 12px; }
+.team-projects-done .team-project-list { padding: 0 12px 12px; }
 .team-task-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }
 .team-task-main > div { min-width: 0; }
 .team-task-main p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
