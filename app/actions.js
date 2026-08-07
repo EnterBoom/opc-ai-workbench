@@ -898,18 +898,22 @@ export async function createTeamTaskAction(formData) {
   let notice = "team-task-created";
   try {
     const projectId = String(formData.get("projectId") || "");
-    assertTeamIds(projectId);
+    const workType = String(formData.get("workType") || "project");
+    if (!["project", "routine", "adhoc"].includes(workType)) throw new Error("任务类型无效");
+    if (projectId) assertTeamIds(projectId);
     await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
       id: crypto.randomUUID(),
-      project_id: projectId,
+      project_id: projectId || null,
       title: requiredTeamText(formData.get("title"), "任务标题", 180),
       summary: requiredTeamText(formData.get("summary"), "任务说明", 1200),
       kind: "general",
+      work_type: workType,
       status: "planned",
       priority: "normal",
       assignee_id: optionalUuid(formData.get("assigneeId")),
       start_date: formData.get("startDate") || null,
-      end_date: formData.get("endDate") || null
+      end_date: formData.get("endDate") || null,
+      planned_date: formData.get("plannedDate") || null
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -944,7 +948,31 @@ export async function updateTeamTaskAction(formData) {
     if (!["inbox", "planned", "in_progress", "waiting", "review", "done"].includes(status)) throw new Error("任务状态无效");
     await updateWorkspaceRow(accessToken, "tasks", workspaceId, taskId, {
       status,
-      assignee_id: optionalUuid(formData.get("assigneeId"))
+      assignee_id: optionalUuid(formData.get("assigneeId")),
+      priority: ["high", "normal", "low"].includes(String(formData.get("priority"))) ? formData.get("priority") : undefined,
+      blocker: formData.get("blocker") ? String(formData.get("blocker")).trim().slice(0, 600) : undefined
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(`${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+}
+
+export async function submitTeamWorkResultAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const taskId = String(formData.get("taskId") || "");
+  let notice = "team-task-updated";
+  try {
+    assertTeamIds(taskId);
+    const summary = requiredTeamText(formData.get("summary"), "工作结果说明", 3000);
+    await insertWorkspaceRow(accessToken, "work_results", workspaceId, {
+      id: crypto.randomUUID(),
+      work_item_id: taskId,
+      summary,
+      result_status: "submitted",
+      issues: String(formData.get("issues") || "").trim().slice(0, 2000),
+      next_action: String(formData.get("nextAction") || "").trim().slice(0, 500)
     });
   } catch (error) {
     notice = teamFailureNotice(error);
