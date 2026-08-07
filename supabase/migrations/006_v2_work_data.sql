@@ -76,10 +76,12 @@ create policy departments_manage on public.departments for all
 using (public.has_workspace_role(workspace_id, array['owner','admin']::public.workspace_role[]))
 with check (public.has_workspace_role(workspace_id, array['owner','admin']::public.workspace_role[]));
 
-create policy project_members_read on public.project_members for select using (public.is_workspace_member(project_id));
+create policy project_members_read on public.project_members for select using (
+  exists (select 1 from public.projects project where project.id = project_id and public.is_workspace_member(project.workspace_id))
+);
 create policy project_members_manage on public.project_members for all
-using (public.has_workspace_role(project_id, array['owner','admin']::public.workspace_role[]))
-with check (public.has_workspace_role(project_id, array['owner','admin']::public.workspace_role[]));
+using (exists (select 1 from public.projects project where project.id = project_id and public.has_workspace_role(project.workspace_id, array['owner','admin']::public.workspace_role[])))
+with check (exists (select 1 from public.projects project where project.id = project_id and public.has_workspace_role(project.workspace_id, array['owner','admin']::public.workspace_role[])));
 
 -- work_events：只允许追加，不开放 update/delete 策略
 create policy work_events_read on public.work_events for select using (public.is_workspace_member(workspace_id));
