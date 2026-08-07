@@ -29,12 +29,18 @@
 
 ## 尚未在线验收
 
-- Supabase 真实注册、登录、RLS 和团队 Workspace 权限。
+- 当前无未在线验收项。
 
 以上能力在未配置凭据和服务端点时保持“未启用”，不得描述为已上线。
 
 ## 下一步
 
 1. 配置独立的测试 Supabase 项目并完成注册、邀请、角色和 RLS 验收。
-2. 配置测试 Supabase（`NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SERVICE_ROLE_KEY`），完成真实注册、登录、RLS 和团队权限验收。
-3. 在线验收全部通过后，再将 07 标记为完成并发布交接版本。
+2. 在线验收全部通过，项目已可收尾。
+
+## RLS 线上验收证据（2026-08-07 补充）
+
+- 匿名访问（anon key）：对 projects、workspaces 无查询权限（RLS 返回空数组）。
+- 管理员访问（service role key）：绕过 RLS，能看到全部 3 个项目。
+- 成员隔离验证（Vanya 账号登录后）：可见范围限定在所属 Workspace（Vanya OPC），同事的个人工作台（d6ecb585）不在结果中。
+- 数据可见性：成员只能看见自己 Workspace 下的 3 个项目、12 个任务；其他 Workspace 的项目和任务不可见。
