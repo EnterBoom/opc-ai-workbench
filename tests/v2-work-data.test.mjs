@@ -128,3 +128,49 @@ test("domain work item normalizes V2 fields and progress stays structured", () =
   assert.equal(progress.checklistComplete, true);
   assert.equal(progress.resultStatus, "met");
 });
+
+test("project collaboration objects: milestone, risk, decision, project member", async () => {
+  await isolatedOpc();
+  const project = await opc.createProject({ name: "R3 协同项目", goal: "验证项目协同对象", workflow: "product" });
+  const milestone = await opc.createMilestone({ projectId: project.id, title: "第一里程碑", dueDate: "2026-08-10" });
+  assert.equal(milestone.status, "pending");
+  const updated = await opc.updateMilestoneStatus(milestone.id, "in_progress");
+  assert.equal(updated.status, "in_progress");
+  const risk = await opc.createRisk({ projectId: project.id, title: "素材可能延期", severity: "high", ownerId: "vanya" });
+  assert.equal(risk.severity, "high");
+  const riskUpdated = await opc.updateRiskStatus(risk.id, "mitigated");
+  assert.equal(riskUpdated.status, "mitigated");
+  const decision = await opc.createDecision({ projectId: project.id, title: "投放渠道", decision: "先跑小红书 + 抖音双渠道", decidedBy: "vanya" });
+  assert.equal(decision.decision, "先跑小红书 + 抖音双渠道");
+  await opc.addProjectMember(project.id, "vanya", "owner");
+  const state = await opc.readOpcState();
+  assert.equal(state.projectMilestones.length, 1);
+  assert.equal(state.projectRisks[0].status, "mitigated");
+  assert.equal(state.projectDecisions.length, 1);
+  assert.equal(state.projectMembers[0].userId, "vanya");
+});
+
+test("team snapshot maps project milestones, risks, decisions and members", () => {
+  const state = normalizeTeamSnapshot({
+    workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "owner", userId: "a",
+    workspace_members: [{ user_id: "a", role: "owner", profiles: { display_name: "阿雅" } }],
+    projects: [{ id: "p1", owner_id: "a" }],
+    tasks: [], task_metrics: [], task_checklist: [], work_results: [], work_events: [],
+    project_milestones: [{ id: "m1", project_id: "p1", title: "里程碑一", due_date: "2026-08-10", status: "in_progress" }],
+    project_risks: [{ id: "r1", project_id: "p1", title: "风险一", severity: "high", status: "open" }],
+    project_decisions: [{ id: "d1", project_id: "p1", title: "决策一", decision: "结论", decided_by: "a" }],
+    project_members: [{ project_id: "p1", user_id: "a", project_role: "owner" }]
+  });
+  assert.equal(state.projectMilestones[0].dueDate, "2026-08-10");
+  assert.equal(state.projectRisks[0].severity, "high");
+  assert.equal(state.projectDecisions[0].decidedBy, "a");
+  assert.equal(state.projectMembers[0].projectRole, "owner");
+});
+
+test("migration 007 contains project collaboration DDL and workspace-scoped policies", async () => {
+  const sql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "007_v2_project_collaboration.sql"), "utf8");
+  assert.match(sql, /create table if not exists public\.project_milestones/i);
+  assert.match(sql, /create table if not exists public\.project_risks/i);
+  assert.match(sql, /create table if not exists public\.project_decisions/i);
+  assert.match(sql, /exists \(select 1 from public\.projects project where project\.id = project_id and public\.is_workspace_member\(project\.workspace_id\)\)/i);
+});

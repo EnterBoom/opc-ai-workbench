@@ -981,6 +981,119 @@ export async function submitTeamWorkResultAction(formData) {
   redirect(`${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
 }
 
+export async function createTeamMilestoneAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(projectId);
+    await insertWorkspaceRow(accessToken, "project_milestones", workspaceId, {
+      id: crypto.randomUUID(),
+      project_id: projectId,
+      title: requiredTeamText(formData.get("title"), "里程碑名称", 180),
+      due_date: formData.get("dueDate") || null,
+      status: "pending"
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function updateTeamMilestoneStatusAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const milestoneId = String(formData.get("milestoneId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(milestoneId);
+    const status = String(formData.get("status") || "pending");
+    if (!["pending", "in_progress", "done"].includes(status)) throw new Error("里程碑状态无效");
+    await updateWorkspaceRow(accessToken, "project_milestones", workspaceId, milestoneId, { status });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
+}
+
+export async function createTeamRiskAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(projectId);
+    await insertWorkspaceRow(accessToken, "project_risks", workspaceId, {
+      id: crypto.randomUUID(),
+      project_id: projectId,
+      title: requiredTeamText(formData.get("title"), "风险描述", 180),
+      severity: ["low", "medium", "high"].includes(String(formData.get("severity"))) ? formData.get("severity") : "medium",
+      status: "open",
+      owner_id: optionalUuid(formData.get("ownerId"))
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function updateTeamRiskStatusAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const riskId = String(formData.get("riskId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(riskId);
+    const status = String(formData.get("status") || "open");
+    if (!["open", "mitigated", "closed"].includes(status)) throw new Error("风险状态无效");
+    await updateWorkspaceRow(accessToken, "project_risks", workspaceId, riskId, { status });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
+}
+
+export async function createTeamDecisionAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(projectId);
+    await insertWorkspaceRow(accessToken, "project_decisions", workspaceId, {
+      id: crypto.randomUUID(),
+      project_id: projectId,
+      title: requiredTeamText(formData.get("title"), "决策主题", 180),
+      decision: requiredTeamText(formData.get("decision"), "决策结论", 2000),
+      decided_by: optionalUuid(formData.get("decidedBy"))
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createTeamProjectMemberAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(projectId);
+    const userId = optionalUuid(formData.get("userId"));
+    if (!userId) throw new Error("请选择项目成员");
+    await insertWorkspaceRow(accessToken, "project_members", workspaceId, {
+      project_id: projectId,
+      user_id: userId,
+      project_role: String(formData.get("projectRole") || "member").trim().slice(0, 30) || "member"
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
 export async function addTeamCommentAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   const targetType = String(formData.get("targetType") || "task");

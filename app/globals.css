@@ -1964,6 +1964,15 @@ summary:focus-visible {
 .team-task-details .task-count, .team-projects-done .task-count { color: var(--subtle); font-size: 10px; font-weight: 400; }
 .team-task-details .team-task-list { padding: 0 12px 12px; }
 .team-projects-done .team-project-list { padding: 0 12px 12px; }
+.team-project-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbf9; }
+.team-project-health span { display: grid; gap: 2px; }
+.team-project-health small { color: var(--subtle); font-size: 9px; }
+.team-project-health strong { font-size: 12px; color: var(--ink); }
+.team-task-blocker { color: #a33; font-size: 11px; margin: 4px 0 0; }
+.team-task-result { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+.team-result-list { display: grid; gap: 6px; padding: 0 12px 12px; }
+.ai-today-tip { padding: 12px 14px; margin-bottom: 10px; border-left: 3px solid var(--accent); }
+.ai-today-tip p { margin: 4px 0 0; color: var(--ink); }
 .team-task-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }
 .team-task-main > div { min-width: 0; }
 .team-task-main p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
