@@ -6,6 +6,8 @@ import path from "node:path";
 import * as opc from "../lib/opc.mjs";
 import { normalizeTeamSnapshot, tasksForMember } from "../lib/team-collaboration.mjs";
 import { normalizeWorkItem, taskProgress } from "../lib/domain/work-items.mjs";
+import { buildDailyReview, buildWeeklyReview } from "../lib/review.mjs";
+import { buildManagementDashboard } from "../lib/management-dashboard.mjs";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 
@@ -173,4 +175,38 @@ test("migration 007 contains project collaboration DDL and workspace-scoped poli
   assert.match(sql, /create table if not exists public\.project_risks/i);
   assert.match(sql, /create table if not exists public\.project_decisions/i);
   assert.match(sql, /exists \(select 1 from public\.projects project where project\.id = project_id and public\.is_workspace_member\(project\.workspace_id\)\)/i);
+});
+
+test("daily and weekly review are built from results and events without mutating state", async () => {
+  const state = normalizeTeamSnapshot({
+    workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "member", userId: "a",
+    workspace_members: [{ user_id: "a", role: "member", profiles: { display_name: "阿雅" } }],
+    projects: [{ id: "p1", name: "增长项目" }],
+    tasks: [{ id: "t1", project_id: "p1", title: "素材确认", status: "in_progress", completed_at: null, end_date: "2026-08-07" }],
+    task_metrics: [], task_checklist: [],
+    work_results: [{ id: "w1", work_item_id: "t1", user_id: "a", summary: "三组素材通过", next_action: "明早投放", submitted_at: "2026-08-07T09:00:00Z" }],
+    work_events: [{ id: "e1", work_item_id: "t1", event_type: "status_changed", from_state: "planned", to_state: "in_progress", created_at: "2026-08-07T08:00:00Z" }]
+  });
+  const daily = buildDailyReview(state, new Date("2026-08-07T12:00:00+08:00"));
+  assert.equal(daily.summary.includes("提交结果 1 条"), true);
+  assert.equal(daily.evidence.length >= 1, true);
+  const weekly = buildWeeklyReview(state, new Date("2026-08-07T12:00:00+08:00"));
+  assert.equal(weekly.summary.includes("提交 1 条结果"), true);
+  assert.equal(state.tasks[0].status, "in_progress");
+});
+
+test("management dashboard exposes needs-attention and project health", () => {
+  const dashboard = buildManagementDashboard({
+    workspace: { id: workspaceId, name: "运营组" }, workspaceId, role: "owner",
+    members: [{ id: "a", name: "阿雅", role: "owner" }],
+    projects: [{ id: "p1", name: "增长项目", status: "active", currentStage: "执行" }],
+    tasks: [{ id: "t1", projectId: "p1", title: "逾期任务", status: "in_progress", endDate: "2026-08-01" }],
+    runs: [], taskDependencies: [],
+    projectRisks: [{ id: "r1", projectId: "p1", title: "素材延期", severity: "high", status: "open" }],
+    projectMilestones: [{ id: "m1", projectId: "p1", title: "上线", dueDate: "2026-08-10", status: "pending" }]
+  }, { today: "2026-08-07" });
+  assert.equal(dashboard.attention.some((item) => item.kind === "逾期任务"), true);
+  assert.equal(dashboard.attention.some((item) => item.kind === "高风险"), true);
+  assert.equal(dashboard.projectHealth[0].nextMilestone, "上线");
+  assert.equal(dashboard.projectHealth[0].needsAttention, true);
 });

@@ -13,7 +13,8 @@ function buildNavItems(workspaceId, teamWorkspaceId) {
     { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
     { href: `/?${suffix}view=content`, view: "content", label: "03 内容运营", icon: "✎" },
     { href: `/?${suffix}view=knowledge`, view: "knowledge", label: "04 知识与 AI", icon: "◇" },
-    { href: `/?${suffix}view=runs`, view: "runs", label: "05 执行记录", icon: "▷" }
+    { href: `/?${suffix}view=runs`, view: "runs", label: "05 执行记录", icon: "▷" },
+    { href: `/?${suffix}view=review`, view: "review", label: "06 复盘", icon: "↺" }
   ];
 }
 

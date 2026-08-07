@@ -32,6 +32,11 @@ export function ManagementDashboard({ dashboard, teamWorkspaces }) {
         <Link className="button ghost" href={`/?team=${workspace.id}&view=projects`}>回到团队项目</Link>
       </section>
 
+      <section className="workspace-section" id="attention">
+        <div className="section-heading workspace-page-heading"><div><div className="eyebrow">00 · Attention</div><h2>今天需要管理者介入的 {dashboard.attention.length} 件事</h2><p className="section-note">逾期、高风险、待收尾与待验收候选按优先级合并</p></div></div>
+        {dashboard.attention.length ? <div className="management-link-list">{dashboard.attention.map((item) => <Link href={item.href} key={`${item.kind}-${item.title}`}><span><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small></span><b>处理 →</b></Link>)}</div> : <Empty>当前没有需要管理者立即介入的事项。</Empty>}
+      </section>
+
       <section className="management-metric-grid" aria-label="团队执行总览">
         <a href="#projects"><span>团队项目</span><strong>{totals.projects}</strong><small>{totals.activeProjects} 个仍在推进</small></a>
         <a href="#projects"><span>任务执行完成率</span><strong>{rateText(totals.taskCompletion)}</strong><small>{totals.taskCompletion.done}/{totals.taskCompletion.total} 个任务完成</small></a>
@@ -52,7 +57,14 @@ export function ManagementDashboard({ dashboard, teamWorkspaces }) {
       </section>
 
       <section className="workspace-section" id="projects">
-        <div className="section-heading workspace-page-heading"><div><div className="eyebrow">02 · Results</div><h2>团队项目结果</h2><p className="section-note">任务完成与业务指标分开计算，待回填不会被算成达标</p></div></div>
+        <div className="section-heading workspace-page-heading"><div><div className="eyebrow">02 · Health</div><h2>项目健康度</h2><p className="section-note">下一节点、里程碑进度与开放风险；数字可下钻回原项目</p></div></div>
+        <div className="management-project-grid">{dashboard.projectHealth.length ? dashboard.projectHealth.map((project) => <article className="card management-project" key={project.id}>
+          <header><div><span className={`status-pill status-${project.status}`}>{PROJECT_STATUS[project.status] || project.status}</span><h3><Link href={project.href}>{project.name}</Link></h3></div><time>{project.nextMilestoneDue || "未设里程碑"}</time></header>
+          <p>{project.currentStage ? `当前阶段：${project.currentStage}` : "待定义阶段"}{project.milestoneOverdue ? " · 里程碑已逾期" : ""}</p>
+          <div className="management-result-grid"><span><small>下一节点</small><strong>{project.nextMilestone || "未设"}</strong><em>{project.nextMilestoneDue || ""}</em></span><span><small>里程碑</small><strong>{project.milestoneProgress}</strong><em>完成</em></span><span><small>开放风险</small><strong>{project.riskCount}</strong><em>{project.openRisks.map((risk) => risk.severity === "high" ? "高" : "中").join("、") || "项"}</em></span><span><small>需介入</small><strong>{project.needsAttention ? "是" : "否"}</strong><em>{project.openRisks.map((risk) => risk.title).join("、") || ""}</em></span></div>
+          <Link className="management-object-link" href={project.href}>查看项目原数据 →</Link>
+        </article>) : <Empty>当前 Workspace 还没有项目。</Empty>}</div>
+        <div className="section-heading workspace-page-heading"><div><div className="eyebrow">03 · Results</div><h2>团队项目结果</h2><p className="section-note">任务完成与业务指标分开计算，待回填不会被算成达标</p></div></div>
         <div className="management-project-grid">{dashboard.projectResults.length ? dashboard.projectResults.map((project) => <article className="card management-project" key={project.id}>
           <header><div><span className={`status-pill status-${project.status}`}>{PROJECT_STATUS[project.status] || project.status}</span><h3><Link href={project.href}>{project.name}</Link></h3></div><time>{project.deadline || "未设截止"}</time></header>
           <p>{project.goal || "待补充项目目标"}</p>

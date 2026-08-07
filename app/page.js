@@ -77,7 +77,7 @@ const WORKFLOW_LABELS = {
   product: "产品设计",
   delivery: "项目交付"
 };
-const OPC_VIEWS = ["today", "projects", "content", "knowledge", "runs"];
+const OPC_VIEWS = ["today", "projects", "content", "knowledge", "runs", "review"];
 const NOTICE_MESSAGES = {
   "project-created": "项目已创建。下一步把当前动作拆成一条可验收任务。",
   "task-created": "任务已加入工作台，并已打开它的执行与验收信息。",

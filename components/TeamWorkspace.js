@@ -19,6 +19,7 @@ import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
+import { buildDailyReview, buildWeeklyReview } from "@/lib/review.mjs";
 import { tasksForMember } from "@/lib/team-collaboration.mjs";
 
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
@@ -170,6 +171,11 @@ function TodayView({ state }) {
 }
 
 function SecondaryView({ state, view }) {
+  if (view === "review") {
+    const daily = buildDailyReview(state);
+    const weekly = buildWeeklyReview(state);
+    return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">06 · Review</div><h2>复盘</h2><p className="section-note">由工作事件与结果自动生成草稿；不修改任务与项目状态</p></div></div><div className="team-today-grid"><section className="card dashboard-focus-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">日</span><h2>今日复盘 · {daily.date}</h2></div><span>{daily.evidence.length} 条依据</span></div><div className="review-body"><p>{daily.summary}</p>{daily.blockers.length ? <p><strong>阻塞：</strong>{daily.blockers.join("；")}</p> : null}{daily.nextActions.length ? <p><strong>下一步：</strong>{daily.nextActions.join("；")}</p> : null}{daily.evidence.length ? <ul>{daily.evidence.slice(0, 12).map((item) => <li key={item.ref}>{item.text}</li>)}</ul> : <p className="empty-state">今天还没有可复盘的工作记录。</p>}</div></section><section className="card dashboard-focus-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">周</span><h2>本周复盘 · {weekly.range}</h2></div><span>{weekly.evidenceCount} 条事件</span></div><div className="review-body"><p>{weekly.summary}</p>{weekly.completed.length ? <p><strong>完成：</strong>{weekly.completed.join("、")}</p> : null}{weekly.recurringBlockers.length ? <p><strong>反复阻塞：</strong>{weekly.recurringBlockers.join("、")}</p> : null}</div></section></div></section>;
+  }
   if (view === "content") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">03 · Content Loop</div><h2>内容运营仍属于个人流程</h2><p className="section-note">团队 Workspace 不会自动读取或共享个人内容素材。</p></div><Link className="button ghost" href="/?view=content">回到本地个人工作台</Link></div></section>;
   if (view === "knowledge") return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">04 · Knowledge & AI</div><h2>当前可见知识</h2><p className="section-note">团队知识对成员可见；私人知识只返回给知识本人。</p></div></div><div className="knowledge-grid">{state.knowledge.length ? state.knowledge.map((item) => <article className="knowledge-card" key={item.id}><span>{item.visibility === "team" ? "团队" : "私人"}</span><div><h3>{item.title}</h3><p>{item.status}</p></div></article>) : <p className="empty-state">当前范围没有可见知识。</p>}</div></section>;
   return <section className="workspace-section"><div className="section-heading"><div><div className="eyebrow">05 · Runs & Review</div><h2>团队执行记录</h2><p className="section-note">这里只读取任务 01 返回的团队候选记录，不在本任务建设 Runner。</p></div></div><div className="run-list">{state.runs.length ? state.runs.map((run) => <article className="card run-card" id={`team-run-${run.id}`} key={run.id}><span className={`status-pill status-${run.status}`}>{run.status}</span><h3>{state.tasks.find((task) => task.id === run.taskId)?.title || "团队任务"}</h3><p>{run.summary || "暂无摘要"}</p></article>) : <p className="empty-state">还没有团队执行记录。</p>}</div></section>;
