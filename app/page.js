@@ -28,7 +28,7 @@ import {
   applyOpcDistillationBatchAction
 } from "@/app/actions";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { FormDialog } from "@/components/FormDialog";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
@@ -443,14 +443,23 @@ export default async function HomePage({ searchParams }) {
   const params = await searchParams;
   const currentView = OPC_VIEWS.includes(params?.view) ? params.view : "today";
   const teamWorkspaceId = String(params?.team || "");
+  const backend = backendStatus();
+  if (backend.enabled && !teamWorkspaceId) {
+    const accessToken = (await cookies()).get("opc_access_token")?.value || "";
+    if (!accessToken) redirect("/login");
+    const rows = await listTeamWorkspaces(accessToken).catch(() => []);
+    const personal = rows.map(normalizeTeamWorkspace).find((item) => item?.kind === "personal");
+    const target = personal || rows.map(normalizeTeamWorkspace)[0];
+    if (target?.id) redirect(`/?team=${target.id}&view=${currentView}`);
+    redirect("/settings/workspaces");
+  }
   if (teamWorkspaceId) {
     try {
       assertTeamIds(teamWorkspaceId);
     } catch {
       notFound();
     }
-    const status = backendStatus();
-    if (!status.enabled) return <TeamWorkspaceUnavailable message={status.message} />;
+    if (!backend.enabled) return <TeamWorkspaceUnavailable message={backend.message} />;
     const accessToken = (await cookies()).get("opc_access_token")?.value || "";
     try {
       const [snapshot, rows] = await Promise.all([
