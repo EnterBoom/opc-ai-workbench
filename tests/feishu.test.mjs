@@ -40,8 +40,8 @@ test("Feishu parser accepts only explicit mutation commands", () => {
   assert.deepEqual(parseFeishuCommand("绑定工作台 a1b2c3d4e5f6"), { type: "bind", code: "a1b2c3d4e5f6" });
   assert.deepEqual(parseFeishuCommand("完成 aaaaaa"), { type: "complete", reference: "aaaaaa" });
   assert.deepEqual(parseFeishuCommand("等待 数据测算 | 缺少成交率"), { type: "wait", reference: "数据测算", blocker: "缺少成交率" });
-  assert.equal(parseFeishuCommand("等待 数据测算").type, "unknown");
-  assert.equal(parseFeishuCommand("帮我把差不多做完的任务都关掉").type, "unknown");
+  assert.equal(parseFeishuCommand("等待 数据测算").type, "record");
+  assert.equal(parseFeishuCommand("帮我把差不多做完的任务都关掉").type, "record");
 });
 
 test("member Today never includes another assignee's tasks", () => {

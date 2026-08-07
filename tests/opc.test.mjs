@@ -19,7 +19,7 @@ test("month calendar keeps cross-week plans and Feishu commands stay explicit", 
   assert.equal(calendar.weeks.flatMap((week) => week.segments).length, 2);
   assert.deepEqual(parseFeishuCommand("完成 3bffc9"), { type: "complete", reference: "3bffc9" });
   assert.deepEqual(parseFeishuCommand("等待 数据测算 | 缺少成交率"), { type: "wait", reference: "数据测算", blocker: "缺少成交率" });
-  assert.equal(parseFeishuCommand("随便改一下").type, "unknown");
+  assert.equal(parseFeishuCommand("随便改一下").type, "record");
   assert.equal(normalizePlanningView("gantt"), "gantt");
   assert.equal(normalizePlanningView("unknown"), "month");
 });
