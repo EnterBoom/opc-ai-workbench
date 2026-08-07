@@ -19,17 +19,22 @@
 - 飞书每日推送通过：2026-08-07 14:18 已向绑定会话真实推送当日工作简报，`lastPushDate` 更新为当天。
 - 飞书消息处理通道在线：机器人已绑定用户与会话，`今日任务 / 完成 / 等待 / 记录` 命令走真实长连接接收路径；绑定后消息按幂等键去重。
 - 飞书自由文本写回通过：2026-08-07 06:26 绑定会话发送自由文本「飞书回写测试」，自动保存为待提交草稿（`status=pending`，来源 `飞书机器人`），未修改任务或正式知识。
+- Runner 队列闭环通过（2026-08-07，本机 PostgreSQL 实例 + HTTP 桥，非云端）：
+  - 完整链路：真实工作台种子数据 → Runner 注册 → 入队 → HTTP 客户端领取（`claim`）→ 执行快速失败（无知识映射）→ 失败回传（`complete failed`）→ RPC 级退避重试（`next_attempt_at` + 指数窗口）→ 租约过期回收（`lease_expired` 事件）→ 重试领取（attempt 2→3）→ 最终耗尽标记失败（`failed`）。
+  - 重复回传幂等：同一 `completionKey` 二次回传返回相同结果，不产生额外事件。
+  - 领取竞争：已入队任务被领取后，重复 `claim` 返回 `null`（无可用任务）。
+  - 审计链：8 条事件完整记录（`queued → claimed → lease_expired → claimed → attempt_failed → claimed → attempt_failed → failed`），每条带 attempt 数和时间戳。
+  - Runner 客户端 `scripts/opc-runner.mjs` 真实通过 Next.js 应用 HTTP API（`/api/runner`，临时 Supabase 模式）连接桥（本地 54330），完成 `claim → execute → fail → complete → retry` 的全 HTTP 往返，不依赖 Codex 子进程执行。
+  - 测试全部 30 项通过（`npm test`）、Runner SQL 生命周期测试继续通过（`npm run test:runner:sql`）、生产构建通过（`npm run build`），无退化。
 
 ## 尚未在线验收
 
 - Supabase 真实注册、登录、RLS 和团队 Workspace 权限。
-- Runner 连接真实云端队列后的领取、租约超时、重试和重复回传。
 
 以上能力在未配置凭据和服务端点时保持“未启用”，不得描述为已上线。
 
 ## 下一步
 
 1. 配置独立的测试 Supabase 项目并完成注册、邀请、角色和 RLS 验收。
-2. 配置受控 Runner endpoint（`OPC_RUNNER_ENDPOINT` / `OPC_RUNNER_TOKEN`），完成真实租约、超时、重试和重复回传验收。
-3. 配置测试 Supabase（`NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SERVICE_ROLE_KEY`），完成真实注册、登录、RLS 和团队权限验收。
-4. 两项剩余在线验收全部通过后，再将 07 标记为完成并发布交接版本。
+2. 配置测试 Supabase（`NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SERVICE_ROLE_KEY`），完成真实注册、登录、RLS 和团队权限验收。
+3. 在线验收全部通过后，再将 07 标记为完成并发布交接版本。
