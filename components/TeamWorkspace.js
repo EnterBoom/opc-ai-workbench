@@ -10,6 +10,8 @@ import {
 import { FormDialog } from "@/components/FormDialog";
 import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
+import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
+import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
 import { tasksForMember } from "@/lib/team-collaboration.mjs";
 
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
@@ -41,6 +43,68 @@ function memberName(members, id) {
   return members.find((member) => member.id === id)?.name || "暂未指派";
 }
 
+function dateFromKey(key) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function dateKey(date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function buildTimeline(projects, tasks, length = 30) {
+  const todayDate = new Date();
+  todayDate.setHours(12, 0, 0, 0);
+  const startDate = new Date(todayDate);
+  startDate.setDate(startDate.getDate() - 3);
+  const days = Array.from({ length }, (_, index) => {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + index);
+    return { key: dateKey(date), label: `${date.getMonth() + 1}/${date.getDate()}`, isToday: dateKey(date) === dateKey(todayDate) };
+  });
+  const offset = (key) => Math.round((dateFromKey(key).getTime() - startDate.getTime()) / 86400000);
+  const clamp = (value) => Math.max(0, Math.min(days.length - 1, value));
+  return {
+    days,
+    todayIndex: 3,
+    rows: projects.map((project) => {
+      const projectTasks = tasks.filter((task) => task.projectId === project.id);
+      const done = projectTasks.filter((task) => task.status === "done").length;
+      const start = project.startDate ? clamp(offset(project.startDate)) : 0;
+      const end = project.deadline ? clamp(offset(project.deadline)) : days.length - 1;
+      return {
+        project,
+        tasks: projectTasks,
+        progress: projectTasks.length ? Math.round((done / projectTasks.length) * 100) : 0,
+        start,
+        end: Math.max(start, end),
+        overdue: Boolean(project.deadline && project.deadline < dateKey(todayDate) && project.status !== "done"),
+        taskBars: projectTasks.flatMap((task) => {
+          const taskStart = task.startDate || task.endDate;
+          const taskEnd = task.endDate || task.startDate;
+          if (!taskStart || !taskEnd) return [];
+          const doneItems = (task.checklist || []).filter((item) => item.done).length;
+          return [{
+            task,
+            start: clamp(offset(taskStart)),
+            end: clamp(offset(taskEnd)),
+            progress: (task.checklist || []).length ? Math.round((doneItems / task.checklist.length) * 100) : task.status === "done" ? 100 : 0,
+            conflicts: []
+          }];
+        }),
+        nodes: days.flatMap((day, column) => {
+          const exact = projectTasks.filter((task) => task.endDate === day.key || task.dueAt === day.key);
+          const nodeTasks = day.isToday ? projectTasks.filter((task) => task.endDate || task.dueAt ? (task.dueAt || task.endDate) <= day.key : false) : exact;
+          if (!day.isToday && !exact.length) return [];
+          return [{ key: day.key, label: day.label, isToday: day.isToday, tasks: nodeTasks.slice(0, 3), column }];
+        }).filter(Boolean)
+      };
+    })
+  };
+}
+
 function ScopeBanner({ state }) {
   const isTeam = state.workspace.kind === "team";
   return <section className={`scope-banner ${isTeam ? "team" : "personal"}`}><div><strong>{isTeam ? "团队共享范围" : "云端个人范围"}</strong><span>{isTeam ? "这里的项目、任务和团队评论对当前 Workspace 成员可见；私人知识仍只对本人开放。" : "这里只展示你的账号数据，不会自动发布到团队 Workspace。"}</span></div><div className="scope-banner-actions"><span className="role-chip">我的角色 · {ROLE_LABELS[state.role] || state.role}</span>{isTeam && ["owner", "admin"].includes(state.role) ? <Link className="button ghost" href={`/management/${state.workspaceId}`}>管理驾驶舱</Link> : null}</div></section>;
@@ -70,7 +134,14 @@ function ProjectsView({ state }) {
 
 function TodayView({ state }) {
   const tasks = tasksForMember(state);
-  return <section className="workspace-section"><div className="section-heading workspace-page-heading"><div><div className="eyebrow">01 · Today</div><h1>我的 Today</h1><p className="section-note">只收拢指派给我，或由我负责且尚未指派的任务</p></div></div><div className="team-today-grid"><section className="card dashboard-focus-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">01</span><h2>与我有关</h2></div><span>{tasks.length} 项</span></div><div className="team-task-list">{tasks.length ? tasks.map((task) => <TaskRow state={state} task={task} key={task.id} />) : <p className="empty-state">今天没有指派给你的团队任务。</p>}</div></section><MemberPanel state={state} /></div></section>;
+  const activeProjects = state.projects.filter((p) => ["active", "waiting"].includes(p.status));
+  const monthEvents = [
+    ...activeProjects.map((p) => ({ id: p.id, title: p.name, kind: "project", startDate: p.startDate || p.deadline, endDate: p.deadline || p.startDate, href: href(state.workspaceId, "projects", { project: p.id }) })),
+    ...state.tasks.filter((t) => t.startDate || t.endDate).map((t) => ({ id: t.id, title: t.title, kind: "task", startDate: t.startDate || t.endDate, endDate: t.endDate || t.startDate, href: `${href(state.workspaceId, "projects", { task: t.id })}#team-task-${t.id}` }))
+  ];
+  const monthCalendar = buildMonthCalendar(monthEvents);
+  const timeline = buildTimeline(activeProjects, state.tasks);
+  return <section className="workspace-section"><div className="section-heading workspace-page-heading"><div><div className="eyebrow">01 · Today</div><h1>我的 Today</h1><p className="section-note">只收拢指派给我，或由我负责且尚未指派的任务</p></div></div><div className="team-today-grid"><section className="card dashboard-focus-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">01</span><h2>与我有关</h2></div><span>{tasks.length} 项</span></div><div className="team-task-list">{tasks.length ? tasks.map((task) => <TaskRow state={state} task={task} key={task.id} />) : <p className="empty-state">今天没有指派给你的团队任务。</p>}</div></section><MemberPanel state={state} /></div><DashboardPlanningBoard monthCalendar={monthCalendar} timeline={timeline} taskStatusLabels={TASK_STATUS_LABELS} workspaceId={state.workspaceId} projectsHref={href(state.workspaceId, "projects")} /></section>;
 }
 
 function SecondaryView({ state, view }) {
