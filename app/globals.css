@@ -1980,6 +1980,15 @@ summary:focus-visible {
 .insight-list em { color: var(--accent); font-size: 11px; font-style: normal; }
 .management-insight-list { display: grid; gap: 8px; }
 .management-insight-list .management-panel { margin: 0; }
+.task-collaboration-line { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 6px 0; padding: 6px 0; border-block: 1px solid var(--line); font-size: 10px; color: var(--subtle); }
+.project-collaboration-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #f7faf7; }
+.project-collaboration-summary span { display: grid; gap: 2px; }
+.project-collaboration-summary small { color: var(--subtle); font-size: 9px; }
+.project-collaboration-summary strong { font-size: 11px; color: var(--ink); }
+.today-items-panel { border-left: 3px solid var(--accent); }
+.member-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.member-row-actions { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbf9; }
+.member-row-actions > div { display: grid; gap: 2px; flex: 1; }
 .team-task-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }
 .team-task-main > div { min-width: 0; }
 .team-task-main p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }

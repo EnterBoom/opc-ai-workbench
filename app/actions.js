@@ -57,6 +57,8 @@ import {
   createWorkspaceComment,
   insertWorkspaceRow,
   markWorkspaceNotificationsRead,
+  replaceTaskCollaborators,
+  updateWorkspaceMemberOrg,
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds } from "@/lib/team-collaboration.mjs";
@@ -851,6 +853,10 @@ function teamFailureNotice(error) {
   return "team-action-failed";
 }
 
+function teamTodayDate() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+}
+
 async function teamAccess(formData) {
   const workspaceId = String(formData.get("teamWorkspaceId") || "");
   assertTeamIds(workspaceId);
@@ -901,25 +907,38 @@ export async function createTeamTaskAction(formData) {
     const workType = String(formData.get("workType") || "project");
     if (!["project", "routine", "adhoc"].includes(workType)) throw new Error("任务类型无效");
     if (projectId) assertTeamIds(projectId);
-    await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
+    const title = requiredTeamText(formData.get("title"), "任务标题", 180);
+    const summary = String(formData.get("summary") || "").trim().slice(0, 1200) || title;
+    const plannedDate = String(formData.get("plannedDate") || "").slice(0, 10) || teamTodayDate();
+    const waitingOnUserId = optionalUuid(formData.get("waitingOnUserId"));
+    const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
+    const task = await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
       id: crypto.randomUUID(),
       project_id: projectId || null,
-      title: requiredTeamText(formData.get("title"), "任务标题", 180),
-      summary: requiredTeamText(formData.get("summary"), "任务说明", 1200),
+      title,
+      summary,
       kind: "general",
       work_type: workType,
       status: "planned",
       priority: "normal",
       assignee_id: optionalUuid(formData.get("assigneeId")),
+      waiting_on_user_id: waitingOnUserId,
       start_date: formData.get("startDate") || null,
       end_date: formData.get("endDate") || null,
-      planned_date: formData.get("plannedDate") || null
+      planned_date: plannedDate
     });
+    const taskId = task?.[0]?.id || task?.id;
+    if (taskId && collaboratorIds.length) {
+      await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
+    }
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "projects", { notice }));
+  const returnView = String(formData.get("returnView") || "projects");
+  redirect(returnView === "today"
+    ? teamUrl(workspaceId, "today", { notice })
+    : teamUrl(workspaceId, "projects", { notice }));
 }
 
 export async function updateTeamProjectOwnerAction(formData) {
@@ -949,14 +968,23 @@ export async function updateTeamTaskAction(formData) {
     await updateWorkspaceRow(accessToken, "tasks", workspaceId, taskId, {
       status,
       assignee_id: optionalUuid(formData.get("assigneeId")),
+      waiting_on_user_id: optionalUuid(formData.get("waitingOnUserId")),
       priority: ["high", "normal", "low"].includes(String(formData.get("priority"))) ? formData.get("priority") : undefined,
-      blocker: formData.get("blocker") ? String(formData.get("blocker")).trim().slice(0, 600) : undefined
+      blocker: formData.get("blocker") ? String(formData.get("blocker")).trim().slice(0, 600) : undefined,
+      completed_at: status === "done" ? new Date().toISOString() : undefined
     });
+    const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
+    if (collaboratorIds.length) {
+      await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
+    }
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(`${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+  const returnView = String(formData.get("returnView") || "projects");
+  redirect(returnView === "today"
+    ? teamUrl(workspaceId, "today", { notice, task: taskId })
+    : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
 }
 
 export async function submitTeamWorkResultAction(formData) {
@@ -978,7 +1006,45 @@ export async function submitTeamWorkResultAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(`${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+  const returnView = String(formData.get("returnView") || "projects");
+  redirect(returnView === "today"
+    ? teamUrl(workspaceId, "today", { notice, task: taskId })
+    : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+}
+
+export async function createTeamDepartmentAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "team-project-updated";
+  try {
+    await insertWorkspaceRow(accessToken, "departments", workspaceId, {
+      id: crypto.randomUUID(),
+      name: requiredTeamText(formData.get("name"), "部门名称", 120),
+      leader_id: optionalUuid(formData.get("leaderId")),
+      parent_id: optionalUuid(formData.get("parentId"))
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
+}
+
+export async function updateTeamMemberOrgAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const userId = String(formData.get("userId") || "");
+  let notice = "team-project-updated";
+  try {
+    assertTeamIds(userId);
+    await updateWorkspaceMemberOrg(accessToken, workspaceId, userId, {
+      department_id: optionalUuid(formData.get("departmentId")),
+      manager_id: optionalUuid(formData.get("managerId")),
+      position_title: String(formData.get("positionTitle") || "").trim().slice(0, 120)
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice }));
 }
 
 export async function createTeamMilestoneAction(formData) {
