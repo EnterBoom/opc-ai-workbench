@@ -18,6 +18,7 @@
 - 飞书机器人真实长连接通过：`scripts/feishu-bot.mjs` 以本地单用户模式连接成功，工作台状态更新为 `connected`，`lastConnectedAt` 实时刷新。
 - 飞书每日推送通过：2026-08-07 14:18 已向绑定会话真实推送当日工作简报，`lastPushDate` 更新为当天。
 - 飞书消息处理通道在线：机器人已绑定用户与会话，`今日任务 / 完成 / 等待 / 记录` 命令走真实长连接接收路径；绑定后消息按幂等键去重。
+- 飞书自由文本写回通过：2026-08-07 06:26 绑定会话发送自由文本「飞书回写测试」，自动保存为待提交草稿（`status=pending`，来源 `飞书机器人`），未修改任务或正式知识。
 
 ## 尚未在线验收
 
@@ -29,6 +30,6 @@
 ## 下一步
 
 1. 配置独立的测试 Supabase 项目并完成注册、邀请、角色和 RLS 验收。
-2. 在绑定飞书会话中发送一条写回命令（如 `记录：飞书回写测试`）确认完整写回链路。
-3. 配置受控 Runner endpoint（`OPC_RUNNER_ENDPOINT` / `OPC_RUNNER_TOKEN`），完成真实租约、超时、重试和重复回传验收。
+2. 配置受控 Runner endpoint（`OPC_RUNNER_ENDPOINT` / `OPC_RUNNER_TOKEN`），完成真实租约、超时、重试和重复回传验收。
+3. 配置测试 Supabase（`NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SERVICE_ROLE_KEY`），完成真实注册、登录、RLS 和团队权限验收。
 4. 两项剩余在线验收全部通过后，再将 07 标记为完成并发布交接版本。
