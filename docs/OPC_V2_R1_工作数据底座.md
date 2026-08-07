@@ -137,3 +137,19 @@ npm run migrate:supabase:dry-run
 ```
 
 Supabase 线上库需在 SQL Editor 中执行 `supabase/migrations/006_v2_work_data.sql` 后，新字段与表才生效。
+
+## 九、V2 全轮次执行记录（R1–R5）
+
+按 `OPC_V2_REFACTOR_PLAN.md` 分轮次完成，已全部提交至本地 `main`（codex/2）：
+
+| 轮次 | 内容 | 提交 |
+|---|---|---|
+| R1 工作数据底座 | 非项目任务、work_type、work_events、work_results、组织字段、Domain 统一、团队任务补齐 | `f702daf` |
+| R2 员工 Today | AI 建议、Top 3、等待卡点、临期逾期、快速记录、今日结果，移出成员面板与全团队甘特 | `ae6e0c2` |
+| R3 Project 协同 | 项目成员、里程碑、风险、决策、项目健康度 | `23a3129` |
+| R4 Review + Management | 日/周复盘草稿、管理决策板（需介入、项目健康度） | `d6b65c5` |
+| R5 AI Coach | 员工洞察（逾期/临期/阻塞/切换/回退）与管理洞察（失速/反复阻塞/负载/长期等待） | `6181856` |
+
+线上 Supabase 已应用 `006_v2_work_data.sql` 与 `007_v2_project_collaboration.sql`，新表验证存在：work_events、work_results、departments、project_members、project_milestones、project_risks、project_decisions。
+
+最终回归：`npm test` 43/43、`npm run test:runner:sql`、`npm run build`、迁移 dry-run 全部通过。AI 洞察仍遵循「观察 → 解释 → 建议」，不直接修改任务、绩效、项目结论或正式知识。
