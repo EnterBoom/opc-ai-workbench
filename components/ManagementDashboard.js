@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TopNav } from "@/components/TopNav";
+import { buildManagerInsights } from "@/lib/insights.mjs";
 
 const PROJECT_STATUS = { active: "进行中", waiting: "等待中", closing: "待收尾", done: "已完成", archived: "已归档" };
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
@@ -24,6 +25,7 @@ function RiskPanel({ index, title, count, children }) {
 export function ManagementDashboard({ dashboard, teamWorkspaces }) {
   const { workspace, totals, risks } = dashboard;
   const riskTotal = risks.overdue.length + risks.waiting.length + risks.dependencies.length;
+  const managerInsights = buildManagerInsights(dashboard);
   return <main className="page-shell workspace-app management-page">
     <TopNav currentPath={`/management/${workspace.id}`} currentView="management" teamWorkspaceId={workspace.id} teamWorkspace={workspace} teamWorkspaces={teamWorkspaces} sidebar />
     <div className="shell workspace-shell">
@@ -35,6 +37,11 @@ export function ManagementDashboard({ dashboard, teamWorkspaces }) {
       <section className="workspace-section" id="attention">
         <div className="section-heading workspace-page-heading"><div><div className="eyebrow">00 · Attention</div><h2>今天需要管理者介入的 {dashboard.attention.length} 件事</h2><p className="section-note">逾期、高风险、待收尾与待验收候选按优先级合并</p></div></div>
         {dashboard.attention.length ? <div className="management-link-list">{dashboard.attention.map((item) => <Link href={item.href} key={`${item.kind}-${item.title}`}><span><strong>{item.title}</strong><small>{item.kind} · {item.reason}</small></span><b>处理 →</b></Link>)}</div> : <Empty>当前没有需要管理者立即介入的事项。</Empty>}
+      </section>
+
+      <section className="workspace-section" id="ai-insights">
+        <div className="section-heading workspace-page-heading"><div><div className="eyebrow">00 · AI</div><h2>AI 管理洞察</h2><p className="section-note">基于工作事件、阻塞与负载的观察，只建议不直接修改</p></div></div>
+        <div className="management-insight-list">{managerInsights.map((insight) => <article className="card management-panel" key={`${insight.type}-${insight.content}`}><div className="dashboard-panel-heading"><div><span className="panel-index">AI</span><h3>{insight.content}</h3></div><span>{insight.type}</span></div><p className="management-definition">{insight.why}</p><p className="management-definition"><strong>建议：</strong>{insight.action}</p></article>)}</div>
       </section>
 
       <section className="management-metric-grid" aria-label="团队执行总览">

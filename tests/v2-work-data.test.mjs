@@ -8,6 +8,7 @@ import { normalizeTeamSnapshot, tasksForMember } from "../lib/team-collaboration
 import { normalizeWorkItem, taskProgress } from "../lib/domain/work-items.mjs";
 import { buildDailyReview, buildWeeklyReview } from "../lib/review.mjs";
 import { buildManagementDashboard } from "../lib/management-dashboard.mjs";
+import { buildEmployeeInsights, buildManagerInsights } from "../lib/insights.mjs";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 
@@ -209,4 +210,37 @@ test("management dashboard exposes needs-attention and project health", () => {
   assert.equal(dashboard.attention.some((item) => item.kind === "高风险"), true);
   assert.equal(dashboard.projectHealth[0].nextMilestone, "上线");
   assert.equal(dashboard.projectHealth[0].needsAttention, true);
+});
+
+test("employee insights warn on overdue and blockers without mutating state", () => {
+  const state = normalizeTeamSnapshot({
+    workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "member", userId: "a",
+    workspace_members: [{ user_id: "a", role: "member", profiles: { display_name: "阿雅" } }],
+    projects: [{ id: "p1", name: "增长项目" }],
+    tasks: [
+      { id: "t1", project_id: "p1", title: "逾期任务", status: "in_progress", assignee_id: "a", end_date: "2026-08-01" },
+      { id: "t2", project_id: "p1", title: "等待素材", status: "waiting", assignee_id: "a", blocker: "等设计图", end_date: "2026-08-10" }
+    ],
+    task_metrics: [], task_checklist: [], work_results: [], work_events: []
+  });
+  const insights = buildEmployeeInsights(state, new Date("2026-08-07T12:00:00+08:00"));
+  assert.equal(insights.some((item) => item.type === "risk_warning"), true);
+  assert.equal(insights.some((item) => item.type === "blocker_reminder"), true);
+  assert.equal(state.tasks[0].status, "in_progress");
+});
+
+test("manager insights detect stalled projects and recurring blockers", () => {
+  const state = normalizeTeamSnapshot({
+    workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "owner", userId: "a",
+    workspace_members: [{ user_id: "a", role: "owner", profiles: { display_name: "阿雅" } }],
+    projects: [{ id: "p1", name: "增长项目", status: "active" }],
+    tasks: [
+      { id: "t1", project_id: "p1", title: "任务一", status: "waiting", blocker: "等设计图" },
+      { id: "t2", project_id: "p1", title: "任务二", status: "waiting", blocker: "等设计图" }
+    ],
+    task_metrics: [], task_checklist: [], work_results: [], work_events: []
+  });
+  const insights = buildManagerInsights(state, new Date("2026-08-07T12:00:00+08:00"));
+  assert.equal(insights.some((item) => item.type === "stalled_project"), true);
+  assert.equal(insights.some((item) => item.type === "recurring_blocker"), true);
 });
