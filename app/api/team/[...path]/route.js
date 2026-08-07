@@ -29,7 +29,7 @@ function accessToken(request) {
 function assertSameOrigin(request) {
   const origin = request.headers.get("origin");
   if (!origin) return;
-  const host = (value) => new URL(value).hostname.replace(/^localhost$/, "127.0.0.1");
+  const host = (value) => new URL(value).hostname.replace(/^(localhost|0\.0\.0\.0)$/, "127.0.0.1");
   if (host(origin) !== host(request.url)) throw new BackendError("请求来源无效", 403);
 }
 

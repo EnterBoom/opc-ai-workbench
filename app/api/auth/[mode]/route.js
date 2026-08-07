@@ -44,7 +44,7 @@ async function readJson(request) {
 function isSameOrigin(request) {
   const origin = request.headers.get("origin");
   if (!origin) return true;
-  const host = (value) => new URL(value).hostname.replace(/^localhost$/, "127.0.0.1");
+  const host = (value) => new URL(value).hostname.replace(/^(localhost|0\.0\.0\.0)$/, "127.0.0.1");
   return host(origin) === host(request.url);
 }
 
