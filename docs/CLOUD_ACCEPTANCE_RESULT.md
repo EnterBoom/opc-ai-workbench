@@ -2,78 +2,64 @@
 
 ## Run
 
-- Version: `V2.2.1 Cloud Multiplayer Acceptance`
-- Branch: `test/v2.2.1-cloud-multiplayer`
+- Version: `V2.2.2 Account and Team Administration Closure`
+- Branch: `codex/v2.2.2-account-workspace-admin`
 - Demo run ID: `20260808060732`
 - Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
-- Tester: `NOT_STARTED`
 - Date: `2026-08-08`
 
 ## Environment
 
-- Deployment URL: `http://127.0.0.1:3002/login` (local app connected to cloud Supabase; no separate public deployment config found)
+- Application: `http://127.0.0.1:3002`
 - Supabase project: `vijucpzkomybahtpeadw.supabase.co`
-- Browser(s): `NOT_STARTED`
-- Separate browser profiles/incognito used: `NOT_STARTED`
+- Sessions: independent owner/member HTTP cookie jars plus an in-app browser owner session.
+- Existing six Demo users and all historical Demo data were preserved.
 
 ## Summary
 
-- P0 failures: `0`
-- P1 failures: `0`
-- P2 observations: `0`
-- Overall: `BLOCKED` pending manual multiplayer acceptance; the user explicitly requested no automatic six-account acceptance.
+- Unresolved P0: `0`
+- Resolved P0 during V2.2.2: `2`
+- Unresolved P1: `0`
+- Resolved P1 during V2.2.2: `1`
+- Overall V2.2.2 account/team administration scope: `PASS`
+- V2.3: `NOT_STARTED`
 
-## Cases
+## V2.2.2 cases
 
-| Case | Status | Evidence / actual behavior | Severity if failed |
-|---|---|---|---|
-| A1 six users can log in | NOT_RUN | Six accounts seeded; manual login intentionally deferred. | P0 |
-| A2 personal + team workspace visible | NOT_RUN | Manual session check intentionally deferred. | P0 |
-| A3 personal/team isolation | NOT_RUN | Manual session check intentionally deferred. | P0 |
-| B1 owner organization structure correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| B2 member self organization context correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| B3 member cannot admin org | NOT_RUN | Manual acceptance intentionally deferred. | P0 |
-| C1 assignee Today pool correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| C2 collaborator pool correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| C3 waiting-on-me pool correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| C4 waiting-for-others semantics correct | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| D1 cross-account create + assignee + collaborator | NOT_RUN | Manual acceptance intentionally deferred. | P0/P1 |
-| D2 waiting target propagates to other user | NOT_RUN | Manual acceptance intentionally deferred. | P0/P1 |
-| D3 waiting clear persists and event recorded | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| D4 clear all collaborators persists | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| E1 assignment notification | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| E2 collaborator notification | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| E3 waiting-on-you notification | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| E4 @ mention notification | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| F1 work result attribution | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| F2 review/team visibility boundaries | NOT_RUN | Manual acceptance intentionally deferred. | P0/P1 |
-| G1 owner/admin management view | NOT_RUN | Manual acceptance intentionally deferred. | P1 |
-| G2 member manager access rejected | NOT_RUN | Manual acceptance intentionally deferred. | P0 |
-| H1 multi-session refresh consistency | NOT_RUN | Manual acceptance intentionally deferred. | P0/P1 |
+| Case | Status | Evidence |
+|---|---|---|
+| Demo owner login | PASS | Independent cloud auth session entered the application. |
+| Demo member login | PASS | Independent cloud auth session entered the application. |
+| Personal + shared workspace visibility | PASS | Both accounts receive one personal workspace and one correctly scoped Demo Workspace row. |
+| Owner organization view | PASS | Six members and five departments visible with correct roles and reporting lines. |
+| Member self context | PASS | Content member sees only own organization administration card. |
+| Member admin rejection | PASS | Forged role mutation returned HTTP 403. |
+| Owner account/member management UI | PASS | Provision, role, organization and remove-membership controls are present. |
+| Owner protection | PASS | No demotion or remove controls; organization control remains available to owner. |
+| Cross-session refresh/role consistency | PASS | Owner and member snapshots returned their own roles after sequential requests. |
+| Vanya / Demo isolation | PASS | Vanya owner is not a Demo member; no membership was added. |
+| Responsive browser check | PASS | 1005×912 has no horizontal overflow and no console issue. |
 
-## P0 failures
+## Resolved failures
 
-None recorded yet.
+### P0 — workspace role query was not scoped to the current user
 
-## Seeder / environment notes
+`listTeamWorkspaces` previously returned every visible membership row in a shared workspace, which duplicated the workspace and could assign another member's role to the current session. The query now includes `user_id = auth user id` and has a regression test.
 
-- Initial run `20260808060604` failed at `POST /rest/v1/tasks` with `400 All object keys must match`.
-- Retry `20260808060652` failed because the normalizer supplied `blocker: null` despite the database `NOT NULL` default.
-- The acceptance seeder was minimally hardened to normalize bulk rows and preserve the task blocker default. Final run `20260808060732` succeeded.
-- The two partial runs remain in cloud storage because cleanup was explicitly not run.
+### P0 — snapshot cache could collide across accounts
 
-## P2 observations
+The cache key previously used only the first 16 JWT characters. Different users commonly share that prefix, so an owner snapshot could be reused for a member. The key now uses a SHA-256 fingerprint of the complete token and has a cross-session regression test.
 
-None recorded yet.
+### P1 — account and workspace administration was missing
 
-## Screenshots / references
+`/settings/integrations` now includes current account, account switching, accessible workspaces, team creation, member provisioning/binding, role, department, position, manager and remove-membership controls. Normal members are read-only and server-rejected.
 
-Add local screenshot names, URLs or notes here. Do not commit files containing passwords, service-role keys or private credentials.
+## Historical V2.2.1 protocol status
+
+The original A–H protocol includes collaboration mutation, notification and result cases that were not all rerun in this V2.2.2 cycle. This result proves the account/team-administration repair requested by the current Active Plan; it does not claim unexecuted historical cases as PASS.
 
 ## Decision
 
-After the test, choose exactly one:
+`V2.2.2 ACCOUNT/TEAM ADMINISTRATION PASS`
 
-- `V2.2.1 PASS → merge V2.2 and begin V2.3 AI Work Coach`
-- `V2.2.1 FAIL → create V2.2.2 cloud-fix active plan`
-- `BLOCKED → fix environment/deployment before product changes`
+Do not start V2.3 until the user chooses the next Active Plan.

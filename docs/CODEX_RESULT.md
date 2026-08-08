@@ -1,104 +1,86 @@
 # Codex Execution Result
 
-> Codex must overwrite the `Latest Execution Result` section after each implementation cycle. Keep older completed cycles below under History if useful.
-
 ## Latest Execution Result
 
 ### Version
 
-`V2.2`
+`V2.2.2 Account and Team Administration Closure`
 
 ### Branch / Commit
 
-- Branch: `feat/v2.2-collaboration-loop`
-- Implementation commit: `1d82e91`
+- Branch: `codex/v2.2.2-account-workspace-admin`
+- Baseline: completed V2.2 HEAD `dd903f4`
+- Implementation commit: `c32db73`
 
 ### Active Plan
 
-`docs/exec-plans/active/V2.2.md`
+`docs/exec-plans/active/V2.2.2.md`
 
 ### Migration
 
-- Expected migration: `009_v22_collaboration_loop.sql`
-- Status: `PASS`
-- Environment: Supabase ca-central-1 pooler
-- Notes: Applied successfully with a single transaction. Verified all six collaboration triggers and three work-pool indexes. Runtime copy changed only to rename reserved PostgreSQL identifier `current_user` to `collaborator_user`; the plan asset remains verbatim.
+- Migration 009: `PASS` from the completed V2.2 baseline.
+- Migration 010: `NOT_CREATED`.
+- New business tables: `NONE`.
 
 ### Automated verification
 
-- `npm test`: `57/57 PASS`
-- Test count: `57/57`
+- `npm test`: `69/69 PASS`
 - `npm run build`: `PASS`
+- Saga failure injection: `PASS` after Auth, Personal Scope, Membership, Org and finalization.
 
-### V2.2 acceptance cases
+### V2.2.2 acceptance
 
-| Case | Status | Evidence / note |
+| Case | Status | Evidence |
 |---|---|---|
-| Project-created task without plannedDate does not enter Today | PASS | Action defaults missing planned date to null unless returnView is Today; source test covers it. |
-| Today quick-add gets current workspace-local plannedDate | PASS | Hidden plannedDate=today and Asia/Shanghai helper are covered by tests. |
-| "我主责" is distinct from "我协作" | PASS | Separate selectors and collaborator fixture test. |
-| collaborator task appears in collaborator's work flow | PASS | collaboratingTasksForMember test. |
-| waiting-on task appears in target user's "等我处理" | PASS | tasksWaitingOnMember test and trigger smoke. |
-| user can remove all collaborators | PASS | Empty replacement is unconditional; source test covers it. |
-| collaborator_added event is appended | PASS | Migration smoke transaction observed one event. |
-| collaborator_removed event is appended on DELETE | PASS | Migration smoke transaction observed one DELETE event. |
-| waiting_on_changed event is appended safely | PASS | Migration smoke transaction observed two transitions. |
-| collaborator-added notification is created | PASS | Migration smoke transaction observed one collaboration notification. |
-| waiting-on-you notification is created | PASS | Migration smoke transaction observed one waiting_on_you notification. |
-| notification uses existing outbox / Feishu path | PASS | Existing notification trigger path remains installed; migration smoke created notification through it. |
-| Management AI is built from raw normalized state | PASS | Management page builds dashboard and manager insights from the same normalized state; test covers wiring. |
-| Today / Review / AI share Asia/Shanghai date helper | PASS | workspace-time helper tests plus imports in all three modules. |
-| multi-workspace snapshot does not leak rows | PASS | Mock snapshot test filters project/result rows by fetched IDs. |
-| full organization administration removed from main Today flow | PASS | Today now renders read-only collaboration summary; MemberPanel moved to Projects. |
-| team navigation consolidated according to plan | PASS | Team nav is Today / Projects / Review / AI; historical routes remain reachable. |
-| personal workspace navigation/capabilities not regressed | PASS | Personal nav path remains unchanged; full suite/build pass. |
-| Runner / Knowledge / Feishu existing behavior not regressed | PASS | Full suite pass; no V2.3 Runner or integration changes introduced. |
+| V2.2 HEAD baseline | PASS | Branch created from `dd903f4`; V2.2.1 brought only acceptance assets. |
+| app_metadata password authority | PASS | `user_metadata` cannot block or bypass; server gate returns `PASSWORD_CHANGE_REQUIRED`. |
+| unified server authentication gate | PASS | Team pages, management pages and team API paths reject pending-password users. |
+| password change | PASS | Service-side password update clears only `app_metadata.must_change_password` and refreshes or clears the session. |
+| new-account provisioning Saga | PASS | Auth → generated personal scope → Membership → Org → finalize; five failure points leave no residue. |
+| existing account attach | PASS | Existing password/app metadata/personal workspace stay unchanged; repeat is idempotent. |
+| remove from team | PASS | Only target team membership is removed; Auth/Profile/personal/other membership remains. |
+| owner protection | PASS | Owner cannot be demoted or removed; admin cannot change owner organization fields. |
+| workspace role scoping | PASS | `listTeamWorkspaces` now filters by current `user_id`; one workspace appears once with the correct role. |
+| cross-session cache isolation | PASS | Snapshot cache key uses SHA-256 of the complete token; owner/member sessions cannot collide. |
+| Demo owner management UI | PASS | Cloud login shows six members, five departments, provisioning and organization controls. |
+| Demo member restriction | PASS | Member sees only self organization information; forged admin mutation returns 403. |
+| Vanya / Demo isolation | PASS | Vanya owner has no Demo Workspace membership and the Demo Workspace is not exposed. |
+| 1005×912 browser layout | PASS | `scrollWidth = innerWidth = 1005`; no console warnings/errors. |
+| browser multi-account persistence | NOT_IMPLEMENTED | Explicitly out of scope; account switching logs out and returns to login. |
+| V2.3 AI Work Coach | NOT_STARTED | Explicitly out of scope. |
 
-### Files changed
+### Main files changed
 
-- `app/actions.js`
-- `app/management/[id]/page.js`
-- `app/page.js`
-- `components/ManagementDashboard.js`
-- `components/TeamWorkspace.js`
-- `components/TopNav.js`
 - `lib/backend/supabase.mjs`
-- `lib/insights.mjs`
-- `lib/review.mjs`
-- `lib/team-collaboration.mjs`
-- `lib/workspace-time.mjs`
-- `supabase/migrations/009_v22_collaboration_loop.sql`
+- `app/api/auth/[mode]/route.js`
+- `app/api/team/[...path]/route.js`
+- `app/settings/integrations/page.js`
+- `app/account/password/page.js`
+- `components/ProvisionMemberForm.js`
+- `tests/v222-account-admin.test.mjs`
 - `tests/team-backend.test.mjs`
-- `tests/v21-today-collaboration.test.mjs`
-- `tests/v22-collaboration-loop.test.mjs`
 
-### Completed
+### Cloud data
 
-- Implemented planned-date semantics, collaboration work pools, collaborator clearing, date normalization, snapshot isolation, raw-state manager AI wiring, team navigation consolidation, and team AI view.
-- Applied Migration 009 and verified its trigger/index installation plus rollback smoke behavior.
-- Did not implement V2.3 AI Work Coach.
+- Existing Demo run `20260808060732` and six Demo accounts were preserved.
+- No Demo cleanup was executed.
+- No Vanya membership was added to the Demo Workspace.
 
 ### Remaining blockers
 
-- None for the V2.2 acceptance scope.
+- None for the V2.2.2 account/team-administration scope.
+- The broader historical V2.2.1 A–H collaboration protocol still contains cases not run in this cycle; V2.3 was not started.
 
-### Discovered outside scope
-
-- None.
 ## Required final summary format
 
-Codex's user-facing completion report must include exactly these facts:
-
-- Migration 009: `PASS / FAIL / NOT_APPLIED`
-- npm test: `X/X PASS` or `FAIL`
+- V2.2 baseline: `PASS / FAIL`
+- Migration 010: `NOT_CREATED / CREATED`
+- npm test: `X/X PASS / FAIL`
 - npm run build: `PASS / FAIL`
-- Today pollution: `PASS / FAIL`
-- collaborator workflow: `PASS / FAIL`
-- waiting-on workflow: `PASS / FAIL`
-- clear all collaborators: `PASS / FAIL`
-- collaboration notifications: `PASS / FAIL`
-- Management AI raw-state input: `PASS / FAIL`
-- Asia/Shanghai date boundary: `PASS / FAIL`
-- cross-workspace isolation: `PASS / FAIL`
-
-A generic statement such as "V2.2 completed" is not an acceptable completion report.
+- app_metadata auth gate: `PASS / FAIL`
+- provisioning Saga: `PASS / FAIL`
+- member removal preservation: `PASS / FAIL`
+- workspace/session isolation: `PASS / FAIL`
+- Demo owner/member cloud acceptance: `PASS / FAIL`
+- Vanya/Demo isolation: `PASS / FAIL`
+- V2.3: `NOT_STARTED / STARTED`

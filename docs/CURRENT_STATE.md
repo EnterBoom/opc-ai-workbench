@@ -8,7 +8,7 @@ Latest V2.2 acceptance record commit:
 
 `dd903f433cbb85b92d4c3c899644a49b4542d8c6`
 
-Current product stage: **V2.2 engineering implementation complete; V2.2.1 real cloud multiplayer acceptance active.**
+Current product stage: **V2.2.2 account/team administration closure implemented and accepted; V2.3 has not started.**
 
 ---
 
@@ -36,9 +36,9 @@ These are engineering facts, not proof that six independent real users behave co
 
 ---
 
-## 2. What V2.2.1 must prove
+## 2. V2.2.1 result
 
-The next acceptance layer is real cloud behavior with separate authenticated accounts.
+Six real cloud accounts and a shared Demo Workspace were seeded successfully. The Vanya account remains isolated, but the expected account/workspace/member administration entry does not exist. This is recorded as a P1 and must be fixed before multiplayer acceptance closes.
 
 Required proof:
 
@@ -60,7 +60,7 @@ Required proof:
 
 ## 3. Current active plan
 
-`docs/exec-plans/active/V2.2.1-cloud-acceptance.md`
+`docs/exec-plans/active/V2.2.2.md`
 
 Acceptance protocol:
 

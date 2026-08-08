@@ -6,7 +6,7 @@ For normal implementation work in this repository, use this instruction:
 
 Current Active Plan:
 
-`docs/exec-plans/active/V2.2.md`
+`docs/exec-plans/active/V2.2.2.md`
 
 Current status:
 
