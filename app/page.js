@@ -441,8 +441,9 @@ function buildProjectTimeline(projects, tasks, dependencies = [], length = 30) {
 
 export default async function HomePage({ searchParams }) {
   const params = await searchParams;
-  const currentView = OPC_VIEWS.includes(params?.view) ? params.view : "today";
   const teamWorkspaceId = String(params?.team || "");
+  const requestedView = String(params?.view || "today");
+  const currentView = (teamWorkspaceId ? [...OPC_VIEWS, "ai"] : OPC_VIEWS).includes(requestedView) ? requestedView : "today";
   const backend = backendStatus();
   if (backend.enabled && !teamWorkspaceId) {
     const accessToken = (await cookies()).get("opc_access_token")?.value || "";

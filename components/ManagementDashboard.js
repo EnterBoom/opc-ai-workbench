@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { TopNav } from "@/components/TopNav";
-import { buildManagerInsights } from "@/lib/insights.mjs";
 
 const PROJECT_STATUS = { active: "进行中", waiting: "等待中", closing: "待收尾", done: "已完成", archived: "已归档" };
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
@@ -22,10 +21,9 @@ function RiskPanel({ index, title, count, children }) {
   return <section className="card management-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">{index}</span><h3>{title}</h3></div><span>{count} 项</span></div>{children}</section>;
 }
 
-export function ManagementDashboard({ dashboard, teamWorkspaces }) {
+export function ManagementDashboard({ dashboard, managerInsights = [], teamWorkspaces }) {
   const { workspace, totals, risks } = dashboard;
   const riskTotal = risks.overdue.length + risks.waiting.length + risks.dependencies.length;
-  const managerInsights = buildManagerInsights(dashboard);
   return <main className="page-shell workspace-app management-page">
     <TopNav currentPath={`/management/${workspace.id}`} currentView="management" teamWorkspaceId={workspace.id} teamWorkspace={workspace} teamWorkspaces={teamWorkspaces} sidebar />
     <div className="shell workspace-shell">

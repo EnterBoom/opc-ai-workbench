@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ManagementDashboard, ManagementDashboardUnavailable } from "@/components/ManagementDashboard";
 import { backendStatus, listTeamWorkspaces, readManagementWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
 import { buildManagementDashboard } from "@/lib/management-dashboard.mjs";
+import { buildManagerInsights } from "@/lib/insights.mjs";
 import { assertTeamIds, normalizeTeamSnapshot, normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,9 @@ export default async function ManagementPage({ params }) {
       listTeamWorkspaces(accessToken)
     ]);
     const state = normalizeTeamSnapshot(snapshot);
-    return <ManagementDashboard dashboard={buildManagementDashboard(state)} teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)} />;
+    const dashboard = buildManagementDashboard(state);
+    const managerInsights = buildManagerInsights(state);
+    return <ManagementDashboard dashboard={dashboard} managerInsights={managerInsights} teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)} />;
   } catch (error) {
     return <ManagementDashboardUnavailable message={error?.message || "管理驾驶舱暂时不可用"} />;
   }

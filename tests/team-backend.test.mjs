@@ -88,6 +88,33 @@ test("workspace snapshot is always filtered and adapter rejects mismatched write
   );
 });
 
+test("workspace snapshot removes project-scoped rows from other allowed workspaces", async () => {
+  const calls = [];
+  const options = {
+    env,
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/auth/v1/user")) return json({ id: "user-a", email: "a@example.com" });
+      if (url.includes("/workspace_members?")) return json([{ role: "member" }]);
+      if (url.includes("/rest/v1/workspaces?")) return json([{ id: workspaceA, name: "A", kind: "team" }]);
+      if (url.includes("/rest/v1/projects?")) return json([{ id: "project-a", workspace_id: workspaceA }]);
+      if (url.includes("/rest/v1/tasks?")) return json([{ id: "task-a", project_id: "project-a", workspace_id: workspaceA }]);
+      if (url.includes("/rest/v1/project_members?")) return json([{ id: "pm-a", project_id: "project-a" }, { id: "pm-b", project_id: "project-b" }]);
+      if (url.includes("/rest/v1/project_milestones?")) return json([{ id: "milestone-a", project_id: "project-a" }, { id: "milestone-b", project_id: "project-b" }]);
+      if (url.includes("/rest/v1/project_risks?")) return json([{ id: "risk-a", project_id: "project-a" }, { id: "risk-b", project_id: "project-b" }]);
+      if (url.includes("/rest/v1/project_decisions?")) return json([{ id: "decision-a", project_id: "project-a" }, { id: "decision-b", project_id: "project-b" }]);
+      if (url.includes("/rest/v1/work_results?")) return json([{ id: "result-a", work_item_id: "task-a" }, { id: "result-b", work_item_id: "task-b" }]);
+      return json([]);
+    }
+  };
+  const snapshot = await readWorkspaceSnapshot("token-isolation", workspaceA, options);
+  assert.deepEqual(snapshot.project_members.map((item) => item.id), ["pm-a"]);
+  assert.deepEqual(snapshot.project_milestones.map((item) => item.id), ["milestone-a"]);
+  assert.deepEqual(snapshot.project_risks.map((item) => item.id), ["risk-a"]);
+  assert.deepEqual(snapshot.project_decisions.map((item) => item.id), ["decision-a"]);
+  assert.deepEqual(snapshot.work_results.map((item) => item.id), ["result-a"]);
+});
+
 test("management snapshot rejects members before reading workspace data", async () => {
   const memberCalls = [];
   await assert.rejects(

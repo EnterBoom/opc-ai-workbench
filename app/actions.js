@@ -62,6 +62,7 @@ import {
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds } from "@/lib/team-collaboration.mjs";
+import { workspaceDateKey } from "@/lib/workspace-time.mjs";
 
 function taskMetricsFrom(formData) {
   const names = formData.getAll("metricName");
@@ -854,7 +855,7 @@ function teamFailureNotice(error) {
 }
 
 function teamTodayDate() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+  return workspaceDateKey(new Date());
 }
 
 async function teamAccess(formData) {
@@ -901,6 +902,7 @@ export async function createTeamProjectAction(formData) {
 
 export async function createTeamTaskAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
+  const returnView = String(formData.get("returnView") || "projects");
   let notice = "team-task-created";
   try {
     const projectId = String(formData.get("projectId") || "");
@@ -909,7 +911,8 @@ export async function createTeamTaskAction(formData) {
     if (projectId) assertTeamIds(projectId);
     const title = requiredTeamText(formData.get("title"), "任务标题", 180);
     const summary = String(formData.get("summary") || "").trim().slice(0, 1200) || title;
-    const plannedDate = String(formData.get("plannedDate") || "").slice(0, 10) || teamTodayDate();
+    const plannedDateInput = String(formData.get("plannedDate") || "").trim().slice(0, 10);
+    const plannedDate = plannedDateInput || (returnView === "today" ? teamTodayDate() : null);
     const waitingOnUserId = optionalUuid(formData.get("waitingOnUserId"));
     const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
     const task = await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
@@ -928,14 +931,13 @@ export async function createTeamTaskAction(formData) {
       planned_date: plannedDate
     });
     const taskId = task?.[0]?.id || task?.id;
-    if (taskId && collaboratorIds.length) {
+    if (taskId) {
       await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
     }
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  const returnView = String(formData.get("returnView") || "projects");
   redirect(returnView === "today"
     ? teamUrl(workspaceId, "today", { notice })
     : teamUrl(workspaceId, "projects", { notice }));
@@ -974,9 +976,7 @@ export async function updateTeamTaskAction(formData) {
       completed_at: status === "done" ? new Date().toISOString() : undefined
     });
     const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
-    if (collaboratorIds.length) {
-      await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
-    }
+    await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
   } catch (error) {
     notice = teamFailureNotice(error);
   }
