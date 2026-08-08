@@ -1,209 +1,116 @@
 # OPC Current State
 
-Last reviewed against repository `main` after commit:
+Last reviewed against branch:
 
-`41bea54d260333ae5916b8b9362f9c5a08760fd1`  
-`feat(v2.1): Today quick-add with planned_date, collaboration chain, org relations`
+`feat/v2.2-collaboration-loop`
 
-Current product stage: **V2.1 implemented; V2.2 active.**
+Latest V2.2 acceptance record commit:
 
----
+`dd903f433cbb85b92d4c3c899644a49b4542d8c6`
 
-## 1. What is already materially implemented
-
-### Work data foundation
-
-- tasks can exist without a Project;
-- `work_type` supports project / routine / adhoc;
-- `planned_date` exists;
-- append-only `work_events` exists;
-- `work_results` exists;
-- minimal organization fields exist;
-- project members, milestones, risks and decisions exist.
-
-### Today
-
-Team Today now contains:
-
-- AI suggestion;
-- Top 3;
-- quick-add to Today;
-- planned Today items;
-- waiting / blockers;
-- due / overdue;
-- today's work results;
-- organization/collaboration information.
-
-`tasksPlannedForMember()` filters by `plannedDate`, so Today is no longer merely all unfinished tasks.
-
-### Task collaboration display
-
-Task cards now show:
-
-- source / creator;
-- assignee;
-- collaborators;
-- waiting-on user;
-- project / daily-work ownership.
-
-### Organization foundation
-
-The snapshot now carries:
-
-- `departmentId`;
-- `managerId`;
-- `positionTitle`;
-- departments;
-- project members;
-- task collaborators.
-
-Owner/admin can configure member organization information.
-
-### Project collaboration
-
-Projects now expose:
-
-- owner;
-- project members;
-- current stage;
-- next milestone;
-- milestones;
-- open risks;
-- decisions;
-- collaboration / waiting summary.
-
-### Review and AI foundation
-
-- daily review exists;
-- weekly review exists;
-- employee insight generator exists;
-- manager insight generator exists;
-- AI remains read-only and does not silently mutate real work state.
+Current product stage: **V2.2 engineering implementation complete; V2.2.1 real cloud multiplayer acceptance active.**
 
 ---
 
-## 2. Confirmed V2.2 gaps / bugs
+## 1. V2.2 engineering acceptance already passed
 
-These are the active problems. Do not reinterpret them as optional ideas.
+According to `docs/CODEX_RESULT.md` on the V2.2 implementation branch:
 
-### P0 — Project-created tasks can pollute Today
+- Migration 009: PASS and applied to cloud Supabase;
+- `npm test`: 57/57 PASS;
+- `npm run build`: PASS;
+- project-created tasks no longer default into Today;
+- Today quick-add uses workspace-local date;
+- assignee / collaborator / waiting-on work pools are separated;
+- collaborators can be fully cleared;
+- collaboration work events are appended;
+- collaborator / waiting notifications are generated;
+- manager AI receives raw normalized state;
+- Asia/Shanghai date semantics are unified;
+- cross-workspace snapshot isolation is hardened;
+- full organization administration is removed from the main Today flow;
+- team navigation is consolidated;
+- personal workspace, Runner, Knowledge and Feishu regression tests passed.
 
-`createTeamTaskAction()` currently defaults missing `plannedDate` to today.
-
-That means tasks created from Projects may receive today's `planned_date` even when the user never planned them for today.
-
-Required semantics:
-
-- Today quick-add → today;
-- explicit planned date → explicit date;
-- Projects task without planned date → null.
-
-### P0 — Collaborator is visible but not in collaborator's work flow
-
-`tasksForMember()` still primarily represents assignee ownership.
-
-A user listed in `task_collaborators` does not automatically get a distinct "我协作" work pool.
-
-### P0 — waiting_on is visible but not in the waiting user's work flow
-
-A task with `waitingOnUserId === currentUser` must appear in a distinct "等我处理" pool.
-
-This is more urgent than a generic collaborator relationship.
-
-### P0 — collaborators cannot be completely cleared
-
-`updateTeamTaskAction()` only calls collaborator replacement when the submitted collaborator list is non-empty.
-
-An empty list must mean "remove all collaborators".
-
-### P0 — migration 008 trigger uses NEW/OLD unsafely
-
-The task collaboration event trigger handles INSERT/UPDATE/DELETE in one function but reads transition records in ways that are unsafe for some operations.
-
-Migration 009 must replace the function and branch explicitly on `TG_OP`.
-
-Do not edit migration 008.
-
-### P0 — collaboration does not notify the other person
-
-Assignment, mentions, Codex status and due notifications exist, but collaboration-specific notifications are missing.
-
-Required notifications:
-
-- collaborator added;
-- task waiting on you.
-
-Reuse the existing notifications → outbox → Feishu delivery path.
-
-### P0 — Management AI receives the wrong object
-
-Current management UI calls the manager insight builder with the processed dashboard object.
-
-The insight builder needs normalized raw state containing tasks, projects, events, results and members.
-
-Required flow:
-
-`state -> buildManagementDashboard(state)`
-
-and separately:
-
-`state -> buildManagerInsights(state)`
-
-### P1 — cross-workspace snapshot safety should be hardened
-
-Project-scoped / result data must be normalized only into the requested workspace. RLS is not sufficient if a user belongs to multiple workspaces and a query can return rows from more than one allowed workspace.
-
-### P1 — date semantics are inconsistent
-
-Today / actions / Review / AI currently use different date calculations.
-
-The team product should use one workspace-local date helper. Current default is Asia/Shanghai unless a future plan adds configurable workspace timezone.
-
-### P1 — organization administration is too prominent in Today
-
-Employee Today should show only the employee's relevant organizational context and collaboration counts.
-
-Full department/member administration belongs in a management / organization configuration location, not the daily execution surface.
-
-### P1 — team top-level navigation still exposes historical personal-workbench modules
-
-The team experience should converge toward:
-
-- Today;
-- Projects;
-- Review;
-- AI.
-
-Do not delete Knowledge, Runs or Content capabilities. Re-home them or preserve routes as specified by the active plan.
+These are engineering facts, not proof that six independent real users behave correctly in the deployed application.
 
 ---
 
-## 3. Current implementation assessment
+## 2. What V2.2.1 must prove
 
-Approximate product readiness before V2.2:
+The next acceptance layer is real cloud behavior with separate authenticated accounts.
 
-| Area | State |
-|---|---|
-| WorkEvent / WorkResult foundation | strong enough to continue |
-| non-project daily work | implemented |
-| Today structure | mostly implemented |
-| organization data | implemented but UI placement needs refinement |
-| task collaboration display | implemented |
-| collaboration workflow | incomplete |
-| project collaboration | usable initial version |
-| Review | usable initial version |
-| employee AI | rule-based initial version |
-| manager AI | currently affected by incorrect input wiring |
-| team information architecture | still contains personal-product residue |
+Required proof:
+
+1. six independent Supabase Auth users can log in;
+2. every user has a personal workspace plus one shared demo team workspace;
+3. personal/team data does not leak across scopes;
+4. departments, positions and direct-manager relationships are correct;
+5. owner/admin permissions and normal-member restrictions work on the server;
+6. assignee work appears under primary work;
+7. collaborator work appears under `我协作`;
+8. waiting-on work appears under `等我处理` for the target user;
+9. cross-account task mutations persist after refresh;
+10. collaboration add/remove and waiting changes notify the correct person;
+11. work-result attribution and Review are correct;
+12. management dashboard is available only to authorized roles;
+13. multi-session refresh converges to the same cloud state.
 
 ---
 
-## 4. Active objective
+## 3. Current active plan
 
-**V2.2 = Collaboration Loop & Product Consolidation**
+`docs/exec-plans/active/V2.2.1-cloud-acceptance.md`
 
-Definition of done:
+Acceptance protocol:
 
-> A change made by person A can become actionable work for person B, while Today remains clean and evidence stays traceable.
+`docs/CLOUD_MULTIPLAYER_ACCEPTANCE.md`
 
-Do not start V2.3 AI Work Coach until V2.2 P0 acceptance cases pass.
+Result ledger:
+
+`docs/CLOUD_ACCEPTANCE_RESULT.md`
+
+Cloud demo utilities:
+
+- `scripts/cloud-demo-seed.mjs`
+- `scripts/cloud-demo-cleanup.mjs`
+
+---
+
+## 4. Version gate
+
+Do not start V2.3 only because V2.2 unit tests passed.
+
+Decision rule after V2.2.1:
+
+### Zero P0 + zero P1
+
+Proceed to:
+
+`V2.3 — AI Work Coach`
+
+### Any P0 / P1
+
+Create:
+
+`V2.2.2 — Cloud Collaboration Fix`
+
+The next implementation plan must be based on recorded cloud acceptance evidence, not assumptions.
+
+---
+
+## 5. Product boundary remains unchanged
+
+OPC remains an AI Work OS for employee work and team collaboration.
+
+It is not:
+
+- CRM;
+- student/customer data system;
+- attendance/online-time monitor;
+- generic OA;
+- AI activity ranking system.
+
+North star remains:
+
+> Employees know what to do today; collaborators know what needs them; managers know where intervention is needed; AI learns from real work evidence without silently changing real work state.
