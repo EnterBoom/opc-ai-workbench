@@ -2,15 +2,19 @@
 
 For normal implementation work in this repository, use this instruction:
 
-> Read `AGENTS.md` first, then execute the repository's current Active Plan exactly. Do not redesign the product. Implement, migrate, test, build, and update `docs/CODEX_RESULT.md` with factual PASS/FAIL evidence.
+> Read `AGENTS.md` first, then execute the repository's current Active Plan exactly. Do not redesign the product. Implement, test, build, run the required cloud acceptance, and update `docs/CODEX_RESULT.md` with factual PASS/FAIL evidence.
 
 Current Active Plan:
 
-`docs/exec-plans/active/V2.2.2.md`
+`docs/exec-plans/active/V2.2.3.md`
 
 Current status:
 
 `docs/CURRENT_STATE.md`
+
+Cloud acceptance protocol:
+
+`docs/CLOUD_MULTIPLAYER_ACCEPTANCE.md`
 
 Product context:
 
