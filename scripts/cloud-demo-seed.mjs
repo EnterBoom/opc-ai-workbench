@@ -50,9 +50,14 @@ async function request(endpoint, { method = "GET", body, prefer = "" } = {}) {
 }
 
 async function insert(table, rows) {
+  const isArray = Array.isArray(rows);
+  const payload = isArray ? rows : [rows];
+  const keys = [...new Set(payload.flatMap((row) => Object.keys(row)))];
+  const defaults = table === "tasks" ? { blocker: "" } : {};
+  const normalized = payload.map((row) => Object.fromEntries(keys.map((key) => [key, row[key] ?? defaults[key] ?? null])));
   return request(`/rest/v1/${table}`, {
     method: "POST",
-    body: rows,
+    body: isArray ? normalized : normalized[0],
     prefer: "return=representation"
   });
 }
