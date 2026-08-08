@@ -1,115 +1,161 @@
 # OPC Current State
 
-Last reviewed against branch:
+Current working branch:
 
-`feat/v2.2-collaboration-loop`
+`codex/v2.2.3-multiplayer-privacy-acceptance`
 
-Latest V2.2 acceptance record commit:
+Baseline implementation:
 
-`dd903f433cbb85b92d4c3c899644a49b4542d8c6`
+`codex/v2.2.2-account-workspace-admin` at commit `6b04c6715f9506592a66d38c1f49499d417e42be`
 
-Current product stage: **V2.2.2 account/team administration closure implemented and accepted; V2.3 has not started.**
+Current product stage: **V2.2.2 account/workspace/member administration passed; V2.2.3 privacy closure and full multiplayer acceptance is ACTIVE. V2.3 has not started.**
 
 ---
 
-## 1. V2.2 engineering acceptance already passed
+## 1. What is already accepted
 
-According to `docs/CODEX_RESULT.md` on the V2.2 implementation branch:
+### V2.2 collaboration engineering
 
-- Migration 009: PASS and applied to cloud Supabase;
-- `npm test`: 57/57 PASS;
+- Migration 009 applied to cloud Supabase;
+- Today planned-date semantics fixed;
+- assignee / collaborator / waiting-on work pools implemented;
+- collaborator clear-all fixed;
+- collaboration events and notifications implemented;
+- Management AI raw-state wiring fixed;
+- workspace-local date semantics unified;
+- cross-workspace result isolation hardened;
+- team navigation consolidated.
+
+### V2.2.2 account and team administration
+
+Verified implementation includes:
+
+- current account display and logout/account switching;
+- personal + team workspace listing;
+- team workspace creation;
+- owner/admin member provisioning or existing-account attachment;
+- department, position, direct-manager and system-role administration;
+- remove-membership without deleting Auth account or personal workspace;
+- `app_metadata.must_change_password` as the server authority;
+- unified server-side first-login password gate;
+- temporary password shown once only in the current client state;
+- provisioning compensation Saga across Auth / personal scope / membership / org / finalize failures;
+- owner protection and admin restrictions;
+- Vanya remains isolated from the Demo Workspace;
+- Demo owner/member cloud login and account/team administration acceptance passed.
+
+Latest V2.2.2 automated result recorded by Codex:
+
+- `npm test`: 69/69 PASS;
 - `npm run build`: PASS;
-- project-created tasks no longer default into Today;
-- Today quick-add uses workspace-local date;
-- assignee / collaborator / waiting-on work pools are separated;
-- collaborators can be fully cleared;
-- collaboration work events are appended;
-- collaborator / waiting notifications are generated;
-- manager AI receives raw normalized state;
-- Asia/Shanghai date semantics are unified;
-- cross-workspace snapshot isolation is hardened;
-- full organization administration is removed from the main Today flow;
-- team navigation is consolidated;
-- personal workspace, Runner, Knowledge and Feishu regression tests passed.
-
-These are engineering facts, not proof that six independent real users behave correctly in the deployed application.
+- Migration 010: NOT_CREATED.
 
 ---
 
-## 2. V2.2.1 result
+## 2. Remaining P1 discovered in review
 
-Six real cloud accounts and a shared Demo Workspace were seeded successfully. The Vanya account remains isolated, but the expected account/workspace/member administration entry does not exist. This is recorded as a P1 and must be fixed before multiplayer acceptance closes.
+V2.2.2 correctly hides other members' administration cards in the normal-member Settings UI, but the existing server snapshot still loads and returns full `workspace_members` details for every coworker.
 
-Required proof:
+A normal member can therefore potentially retrieve another member's:
 
-1. six independent Supabase Auth users can log in;
-2. every user has a personal workspace plus one shared demo team workspace;
-3. personal/team data does not leak across scopes;
-4. departments, positions and direct-manager relationships are correct;
-5. owner/admin permissions and normal-member restrictions work on the server;
-6. assignee work appears under primary work;
-7. collaborator work appears under `我协作`;
-8. waiting-on work appears under `等我处理` for the target user;
-9. cross-account task mutations persist after refresh;
-10. collaboration add/remove and waiting changes notify the correct person;
-11. work-result attribution and Review are correct;
-12. management dashboard is available only to authorized roles;
-13. multi-session refresh converges to the same cloud state.
+- email;
+- system role;
+- manager_id;
+- complete organization administration fields;
 
----
+through `GET /api/team/workspaces/:workspaceId`, even when the UI does not render them.
 
-## 3. Current active plan
+This is a **server-boundary privacy gap**, not a new product feature request.
 
-`docs/exec-plans/active/V2.2.2.md`
+Required rule:
 
-Acceptance protocol:
-
-`docs/CLOUD_MULTIPLAYER_ACCEPTANCE.md`
-
-Result ledger:
-
-`docs/CLOUD_ACCEPTANCE_RESULT.md`
-
-Cloud demo utilities:
-
-- `scripts/cloud-demo-seed.mjs`
-- `scripts/cloud-demo-cleanup.mjs`
+> Owner/Admin receive the full member administration directory. A normal Member receives their own full row plus a minimal coworker directory needed for collaboration: user id, display name, department and position. Other members' email, system role and reporting line must not be exposed.
 
 ---
 
-## 4. Version gate
+## 3. Active objective
 
-Do not start V2.3 only because V2.2 unit tests passed.
+Active plan:
 
-Decision rule after V2.2.1:
+`docs/exec-plans/active/V2.2.3.md`
 
-### Zero P0 + zero P1
+V2.2.3 has exactly two goals:
 
-Proceed to:
+1. close the member-directory privacy gap at the existing server snapshot boundary;
+2. execute the full real multi-account collaboration acceptance flow using the existing six-user Demo Workspace.
 
-`V2.3 — AI Work Coach`
+Existing Demo evidence:
 
-### Any P0 / P1
-
-Create:
-
-`V2.2.2 — Cloud Collaboration Fix`
-
-The next implementation plan must be based on recorded cloud acceptance evidence, not assumptions.
+- Demo run ID: `20260808060732`
+- Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
+- six Demo Auth users must remain intact;
+- Vanya must remain outside that workspace.
 
 ---
 
-## 5. Product boundary remains unchanged
+## 4. Full multiplayer acceptance still required
+
+The complete release gate must prove with independent real sessions:
+
+1. identity/workspace isolation;
+2. owner/admin versus member organization permissions;
+3. member-safe coworker directory payload;
+4. content lead creates a cross-account task;
+5. content operator receives it as primary work;
+6. design lead receives it as collaborator work;
+7. waiting-on handoff appears in the correct user's `等我处理` pool;
+8. waiting-for-others appears for the assignee;
+9. collaboration / waiting notifications reach only intended users;
+10. collaborator add/remove and waiting transitions persist and append events;
+11. WorkResult attribution is correct;
+12. Review reflects the real result;
+13. Management is authorized only for owner/admin;
+14. owner/content/design independent sessions converge after refresh;
+15. snapshot cache never crosses accounts.
+
+Do not mark unexecuted browser/session cases PASS based only on unit tests.
+
+---
+
+## 5. Version gate
+
+### V2.2.3 PASS
+
+Only when:
+
+- automated tests PASS;
+- build PASS;
+- member privacy contract PASS;
+- owner/admin full member administration still works;
+- complete multiplayer acceptance has zero unresolved P0 and zero unresolved P1.
+
+Then report:
+
+`V2.2.3 PASS — V2.3 MAY START`
+
+Do not implement V2.3 automatically.
+
+### Any P0 / P1 remains
+
+Create a narrowly scoped:
+
+`V2.2.4`
+
+based on the recorded real failure evidence.
+
+---
+
+## 6. Product boundary remains unchanged
 
 OPC remains an AI Work OS for employee work and team collaboration.
 
 It is not:
 
 - CRM;
-- student/customer data system;
+- customer/student data system;
 - attendance/online-time monitor;
 - generic OA;
-- AI activity ranking system.
+- employee surveillance system.
 
 North star remains:
 
