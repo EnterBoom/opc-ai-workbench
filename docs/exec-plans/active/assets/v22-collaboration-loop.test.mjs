@@ -6,8 +6,8 @@ import {
   collaboratingTasksForMember,
   normalizeTeamSnapshot,
   tasksWaitingOnMember
-} from "../../../../lib/team-collaboration.mjs";
-import { shiftDateKey, workspaceDateKey } from "../../../../lib/workspace-time.mjs";
+} from "../lib/team-collaboration.mjs";
+import { shiftDateKey, workspaceDateKey } from "../lib/workspace-time.mjs";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
