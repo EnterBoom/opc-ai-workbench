@@ -13,6 +13,8 @@ import {
   readWorkspaceSnapshot,
   removeWorkspaceMember,
   setWorkspaceMemberRole,
+  provisionWorkspaceMember,
+  updateWorkspaceMemberOrg,
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
 import {
@@ -35,7 +37,7 @@ function assertSameOrigin(request) {
 
 function failure(error) {
   const status = error instanceof BackendError ? error.status : 500;
-  return NextResponse.json({ error: error.message || "团队后端操作失败" }, { status });
+  return NextResponse.json({ error: error.message || "团队后端操作失败", code: error.code || "TEAM_OPERATION_FAILED" }, { status });
 }
 
 async function readJson(request) {
@@ -102,6 +104,9 @@ export async function POST(request, context) {
       const invitation = await createWorkspaceInvitation(accessToken(request), path[1], body.email, body.role);
       return NextResponse.json({ invitation }, { status: 201 });
     }
+    if (path.length === 4 && path[0] === "workspaces" && path[2] === "members" && path[3] === "provision") {
+      return NextResponse.json(await provisionWorkspaceMember(accessToken(request), path[1], body), { status: 201 });
+    }
     if (path.length === 3 && path[0] === "workspaces" && ["projects", "tasks"].includes(path[2])) {
       const rows = await insertWorkspaceRow(accessToken(request), path[2], path[1], createRow(path[2], body));
       return NextResponse.json({ row: rows?.[0] || rows }, { status: 201 });
@@ -145,6 +150,14 @@ export async function PATCH(request, context) {
     const body = await readJson(request);
     if (path.length === 4 && path[0] === "workspaces" && path[2] === "members") {
       await setWorkspaceMemberRole(accessToken(request), path[1], path[3], body.role);
+      return NextResponse.json({ ok: true });
+    }
+    if (path.length === 5 && path[0] === "workspaces" && path[2] === "members" && path[4] === "org") {
+      await updateWorkspaceMemberOrg(accessToken(request), path[1], path[3], {
+        department_id: body.departmentId || null,
+        manager_id: body.managerId || null,
+        position_title: body.positionTitle || ""
+      });
       return NextResponse.json({ ok: true });
     }
     if (path.length === 4 && path[0] === "workspaces" && ["projects", "tasks"].includes(path[2])) {

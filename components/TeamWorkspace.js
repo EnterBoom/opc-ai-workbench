@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   addTeamCommentAction,
-  createTeamDepartmentAction,
   createTeamDecisionAction,
   createTeamMilestoneAction,
   createTeamProjectAction,
@@ -10,7 +9,6 @@ import {
   createTeamTaskAction,
   markTeamNotificationsReadAction,
   submitTeamWorkResultAction,
-  updateTeamMemberOrgAction,
   updateTeamProjectOwnerAction,
   updateTeamMilestoneStatusAction,
   updateTeamRiskStatusAction,
@@ -130,15 +128,7 @@ function ScopeBanner({ state }) {
 }
 
 function MemberPanel({ state }) {
-  const permission = state.role === "owner"
-    ? "负责人身份受保护；可管理管理员和成员。"
-    : state.role === "admin"
-      ? "可管理非负责人成员；不能转移或移除负责人。"
-      : "可推进项目、任务和评论；不能邀请或调整成员。";
-  const canManage = ["owner", "admin"].includes(state.role);
-  const departmentName = (id) => state.departments?.find((item) => item.id === id)?.name || "未设置";
-  const managerName = (id) => state.members.find((item) => item.id === id)?.name || "未设置";
-  return <section className="card team-member-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">◎</span><h2>组织协同关系</h2></div><span>{state.members.length} 人 · {state.departments?.length || 0} 部门</span></div><div className="member-panel-actions">{canManage ? <><FormDialog label="＋ 新建部门" title="新建部门" secondary><form action={createTeamDepartmentAction} className="stack-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><label className="field-label">部门名称<input name="name" required /></label><label className="field-label">负责人<select name="leaderId"><option value="">暂不指定</option>{state.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><button className="button" type="submit">创建</button></form></FormDialog></> : null}</div><div className="team-member-list">{state.members.map((member) => <article className="member-row-actions" key={member.id}><span className="member-avatar" aria-hidden="true">{member.name.slice(0, 1).toUpperCase()}</span><div><strong>{member.name}{member.id === state.userId ? "（我）" : ""}</strong><small>{member.positionTitle || "未设置岗位"} · {departmentName(member.departmentId)}</small><small>直属上级：{managerName(member.managerId)}</small><small>系统角色：{ROLE_LABELS[member.role]}</small></div><span className={`role-chip role-${member.role}`}>{ROLE_LABELS[member.role]}</span>{canManage ? <FormDialog label="配置组织" title={`组织配置：${member.name}`} secondary><form action={updateTeamMemberOrgAction} className="stack-form"><input type="hidden" name="teamWorkspaceId" value={state.workspaceId} /><input type="hidden" name="userId" value={member.id} /><label className="field-label">岗位<input name="positionTitle" defaultValue={member.positionTitle || ""} placeholder="如：内容运营负责人" /></label><label className="field-label">部门<select name="departmentId" defaultValue={member.departmentId || ""}><option value="">未设置</option>{state.departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="field-label">直属上级<select name="managerId" defaultValue={member.managerId || ""}><option value="">未设置</option>{state.members.filter((item) => item.id !== member.id).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button className="button" type="submit">保存</button></form></FormDialog> : null}</article>)}</div><p className="permission-note">{permission}</p></section>;
+  return <section className="card team-member-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">◎</span><h2>协作成员</h2></div><span>{state.members.length} 人 · {state.departments?.length || 0} 部门</span></div><div className="team-member-summary-list">{state.members.slice(0, 8).map((member) => <span className="role-chip" key={member.id}>{member.name} · {member.positionTitle || ROLE_LABELS[member.role]}</span>)}</div><div className="dialog-actions"><Link className="button ghost" href={`/settings/integrations?team=${state.workspaceId}`}>{["owner", "admin"].includes(state.role) ? "管理成员与岗位" : "查看我的组织信息"}</Link></div></section>;
 }
 
 function CommentThread({ state, targetType, targetId, title }) {

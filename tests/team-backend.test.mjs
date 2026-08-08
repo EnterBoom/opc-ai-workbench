@@ -9,6 +9,7 @@ import {
   createWorkspaceComment,
   createFeishuBindingCode,
   insertWorkspaceRow,
+  listTeamWorkspaces,
   markWorkspaceNotificationsRead,
   readManagementWorkspaceSnapshot,
   readWorkspaceSnapshot,
@@ -74,6 +75,13 @@ test("role matrix and server checks reject cross-workspace access before data re
   assert.equal(calls.some((url) => url.includes("/rest/v1/projects")), false);
 });
 
+test("workspace switcher rows are scoped to the authenticated user", async () => {
+  const calls = [];
+  await listTeamWorkspaces("token", { env, fetchImpl: scopedFetch(calls, "owner") });
+  const call = calls.find((url) => url.includes("/workspace_members?"));
+  assert.match(call, /user_id=eq.user-a/);
+});
+
 test("workspace snapshot is always filtered and adapter rejects mismatched writes", async () => {
   const calls = [];
   const options = { env, fetchImpl: scopedFetch(calls) };
@@ -113,6 +121,25 @@ test("workspace snapshot removes project-scoped rows from other allowed workspac
   assert.deepEqual(snapshot.project_risks.map((item) => item.id), ["risk-a"]);
   assert.deepEqual(snapshot.project_decisions.map((item) => item.id), ["decision-a"]);
   assert.deepEqual(snapshot.work_results.map((item) => item.id), ["result-a"]);
+});
+
+test("workspace snapshot cache cannot collide across JWTs with the same prefix", async () => {
+  const prefix = "eyJhbGciOiJIUzI1Ni";
+  const fetchImpl = async (url, options = {}) => {
+    const token = options.headers?.authorization?.replace("Bearer ", "") || "";
+    const user = token.endsWith("owner") ? "owner-user" : "member-user";
+    if (url.endsWith("/auth/v1/user")) return json({ id: user, email: `${user}@example.com` });
+    if (url.includes("/workspace_members?") && url.includes("select=role")) return json([{ role: user === "owner-user" ? "owner" : "member" }]);
+    if (url.includes("/rest/v1/workspaces?")) return json([{ id: workspaceA, name: "A", kind: "team" }]);
+    if (url.includes("/workspace_members?")) return json([{ user_id: user, role: user === "owner-user" ? "owner" : "member" }]);
+    return json([]);
+  };
+  const owner = await readWorkspaceSnapshot(`${prefix}-owner`, workspaceA, { env, fetchImpl });
+  const member = await readWorkspaceSnapshot(`${prefix}-member`, workspaceA, { env, fetchImpl });
+  assert.equal(owner.role, "owner");
+  assert.equal(member.role, "member");
+  assert.equal(owner.userId, "owner-user");
+  assert.equal(member.userId, "member-user");
 });
 
 test("management snapshot rejects members before reading workspace data", async () => {

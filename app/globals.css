@@ -1987,6 +1987,44 @@ summary:focus-visible {
 .project-collaboration-summary strong { font-size: 11px; color: var(--ink); }
 .today-items-panel { border-left: 3px solid var(--accent); }
 .member-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+.account-settings-shell { display: grid; gap: 16px; }
+.account-current-card,
+.account-admin-heading,
+.account-member-summary,
+.account-member-actions,
+.account-workspaces-card .subsection-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.account-current-card h2,
+.account-current-card p,
+.account-admin-heading h2,
+.account-admin-heading p { margin: 4px 0 0; }
+.account-workspace-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+.account-workspace-list a { display: grid; gap: 3px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+.account-workspace-list a.current { border-color: var(--ink); background: var(--panel-strong); }
+.account-workspace-list small,
+.account-member-summary small,
+.account-member-summary span { color: var(--subtle); }
+.account-admin-heading { padding-top: 8px; }
+.account-member-list { display: grid; gap: 10px; }
+.account-member-row { display: grid; gap: 12px; }
+.account-member-summary { justify-content: flex-start; }
+.account-member-summary > div { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.account-member-actions { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+.inline-setting-form { display: flex; align-items: flex-end; gap: 8px; }
+.inline-setting-form .field-label { min-width: 120px; }
+.temporary-password-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel-strong); }
+.temporary-password-card code { overflow-wrap: anywhere; font-size: 1rem; }
+.team-member-summary-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+@media (max-width: 720px) {
+  .account-current-card,
+  .account-admin-heading,
+  .account-member-summary,
+  .account-workspaces-card .subsection-heading { align-items: flex-start; flex-direction: column; }
+  .account-member-actions,
+  .inline-setting-form { align-items: stretch; width: 100%; }
+  .inline-setting-form { flex-direction: column; }
+}
 .member-row-actions { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbf9; }
 .member-row-actions > div { display: grid; gap: 2px; flex: 1; }
 .team-task-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; }

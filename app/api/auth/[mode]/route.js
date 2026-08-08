@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import {
   BackendError,
   backendStatus,
+  changePasswordWithServiceRole,
   getAuthenticatedUser,
+  mustChangePassword,
   refreshAuthSession,
   signInWithPassword,
   signOut,
@@ -30,7 +32,7 @@ function clearSession(response) {
 
 function failure(error) {
   const status = error instanceof BackendError ? error.status : 500;
-  return NextResponse.json({ error: error.message || "账号操作失败" }, { status });
+  return NextResponse.json({ error: error.message || "账号操作失败", code: error.code || "AUTH_OPERATION_FAILED" }, { status });
 }
 
 async function readJson(request) {
@@ -82,6 +84,27 @@ export async function POST(request, { params }) {
       setSession(response, session);
       return response;
     }
+    if (mode === "change-password") {
+      const { password = "" } = await readJson(request);
+      const accessToken = request.cookies.get("opc_access_token")?.value || "";
+      await changePasswordWithServiceRole(accessToken, password);
+      const refreshToken = request.cookies.get("opc_refresh_token")?.value || "";
+      if (!refreshToken) {
+        const response = NextResponse.json({ ok: true, reloginRequired: true });
+        clearSession(response);
+        return response;
+      }
+      try {
+        const session = await refreshAuthSession({ refreshToken });
+        const response = NextResponse.json({ ok: true, reloginRequired: false });
+        setSession(response, session);
+        return response;
+      } catch {
+        const response = NextResponse.json({ ok: true, reloginRequired: true });
+        clearSession(response);
+        return response;
+      }
+    }
     if (!["login", "signup"].includes(mode)) throw new BackendError("无效操作", 404);
 
     const { email = "", password = "" } = await readJson(request);
@@ -98,7 +121,8 @@ export async function POST(request, { params }) {
         });
     const response = NextResponse.json({
       ok: true,
-      emailVerificationRequired: mode === "signup" && !result?.access_token
+      emailVerificationRequired: mode === "signup" && !result?.access_token,
+      mustChangePassword: mustChangePassword(result?.user)
     });
     setSession(response, result);
     return response;
@@ -113,8 +137,8 @@ export async function GET(request, { params }) {
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     if (mode !== "session") throw new BackendError("无效操作", 404);
-    const user = await getAuthenticatedUser(request.cookies.get("opc_access_token")?.value || "");
-    return NextResponse.json({ user: { id: user.id, email: user.email } });
+    const user = await getAuthenticatedUser(request.cookies.get("opc_access_token")?.value || "", { allowPasswordChangeRequired: true });
+    return NextResponse.json({ user: { id: user.id, email: user.email, displayName: user.user_metadata?.display_name || "", mustChangePassword: mustChangePassword(user) } });
   } catch (error) {
     return failure(error);
   }

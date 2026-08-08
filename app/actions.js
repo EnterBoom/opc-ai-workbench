@@ -54,10 +54,14 @@ import {
 } from "@/lib/opc.mjs";
 import {
   BackendError,
+  createTeamWorkspace,
   createWorkspaceComment,
   insertWorkspaceRow,
   markWorkspaceNotificationsRead,
   replaceTaskCollaborators,
+  removeWorkspaceMember,
+  setWorkspaceMemberRole,
+  signOut,
   updateWorkspaceMemberOrg,
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
@@ -850,8 +854,61 @@ function teamUrl(workspaceId, view = "projects", extra = {}) {
 
 function teamFailureNotice(error) {
   if (error instanceof BackendError && error.status === 401) return "login-required";
+  if (error instanceof BackendError && error.code === "PASSWORD_CHANGE_REQUIRED") return "password-change-required";
   if (error instanceof BackendError && error.status === 403) return "permission-denied";
   return "team-action-failed";
+}
+
+function teamSettingsUrl(workspaceId, notice = "") {
+  const query = new URLSearchParams({ ...(workspaceId ? { team: workspaceId } : {}), ...(notice ? { notice } : {}) });
+  return `/settings/integrations${query.size ? `?${query}` : ""}`;
+}
+
+export async function logoutTeamAccountAction() {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("opc_access_token")?.value || "";
+  if (accessToken) {
+    try { await signOut({ accessToken }); } catch {}
+  }
+  cookieStore.delete("opc_access_token");
+  cookieStore.delete("opc_refresh_token");
+  redirect("/login");
+}
+
+export async function createTeamWorkspaceSettingsAction(formData) {
+  const accessToken = (await cookies()).get("opc_access_token")?.value || "";
+  let workspaceId = "";
+  try {
+    workspaceId = await createTeamWorkspace(accessToken, formData.get("name"));
+  } catch (error) {
+    redirect(teamSettingsUrl("", teamFailureNotice(error)));
+  }
+  revalidatePath("/settings/integrations");
+  redirect(teamSettingsUrl(workspaceId, "workspace-created"));
+}
+
+export async function updateTeamMemberRoleAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "member-updated";
+  try {
+    await setWorkspaceMemberRole(accessToken, workspaceId, String(formData.get("userId") || ""), String(formData.get("role") || "member"));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/settings/integrations");
+  redirect(teamSettingsUrl(workspaceId, notice));
+}
+
+export async function removeTeamMemberAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "member-removed";
+  try {
+    await removeWorkspaceMember(accessToken, workspaceId, String(formData.get("userId") || ""));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/settings/integrations");
+  redirect(teamSettingsUrl(workspaceId, notice));
 }
 
 function teamTodayDate() {
@@ -1026,7 +1083,7 @@ export async function createTeamDepartmentAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "projects", { notice }));
+  redirect(String(formData.get("returnTo") || "") === "settings" ? teamSettingsUrl(workspaceId, notice === "team-project-updated" ? "department-created" : notice) : teamUrl(workspaceId, "projects", { notice }));
 }
 
 export async function updateTeamMemberOrgAction(formData) {
@@ -1044,7 +1101,7 @@ export async function updateTeamMemberOrgAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "projects", { notice }));
+  redirect(String(formData.get("returnTo") || "") === "settings" ? teamSettingsUrl(workspaceId, notice === "team-project-updated" ? "member-updated" : notice) : teamUrl(workspaceId, "projects", { notice }));
 }
 
 export async function createTeamMilestoneAction(formData) {

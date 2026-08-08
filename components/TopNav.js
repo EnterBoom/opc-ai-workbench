@@ -153,7 +153,7 @@ export async function TopNav({
             {workspaceId ? <Link href={`/start?workspace=${workspaceId}`}>编辑基础资料</Link> : null}
             {workspaceId ? <Link href={`/onboarding/${workspaceId}`}>编辑起始项目</Link> : null}
             {!isDemo ? <Link href="/settings/workspaces">管理工作台</Link> : null}
-            {!isDemo ? <Link href="/settings/integrations">账号与集成</Link> : null}
+            {!isDemo ? <Link href={teamWorkspaceId ? `/settings/integrations?team=${teamWorkspaceId}` : "/settings/integrations"}>账号与集成</Link> : null}
             {!isDemo ? <Link href="/login">团队账号登录</Link> : null}
             {!isDemo ? <Link href="/start">+ 初始化新工作台</Link> : null}
           </WorkspaceSwitcher>

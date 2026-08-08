@@ -40,7 +40,7 @@ import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
 import { analyzeTaskDependencies, getOpcDashboard, opcConstants, taskProgress } from "@/lib/opc.mjs";
 import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
-import { backendStatus, listTeamWorkspaces, readWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
+import { backendStatus, getAuthenticatedUser, listTeamWorkspaces, readWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds, normalizeTeamSnapshot, normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import {
   calculateOnboardingCoverage,
@@ -448,7 +448,11 @@ export default async function HomePage({ searchParams }) {
   if (backend.enabled && !teamWorkspaceId) {
     const accessToken = (await cookies()).get("opc_access_token")?.value || "";
     if (!accessToken) redirect("/login");
-    const rows = await listTeamWorkspaces(accessToken).catch(() => []);
+    try { await getAuthenticatedUser(accessToken); } catch (error) {
+      if (error?.code === "PASSWORD_CHANGE_REQUIRED") redirect("/account/password");
+      redirect("/login");
+    }
+    const rows = await listTeamWorkspaces(accessToken);
     const personal = rows.map(normalizeTeamWorkspace).find((item) => item?.kind === "personal");
     const target = personal || rows.map(normalizeTeamWorkspace)[0];
     if (target?.id) redirect(`/?team=${target.id}&view=${currentView}`);
@@ -474,6 +478,8 @@ export default async function HomePage({ searchParams }) {
         teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)}
       />;
     } catch (error) {
+      if (error?.code === "PASSWORD_CHANGE_REQUIRED") redirect("/account/password");
+      if (error?.status === 401) redirect("/login");
       return <TeamWorkspaceUnavailable message={error?.message || "团队 Workspace 暂时不可用"} />;
     }
   }

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ManagementDashboard, ManagementDashboardUnavailable } from "@/components/ManagementDashboard";
 import { backendStatus, listTeamWorkspaces, readManagementWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
 import { buildManagementDashboard } from "@/lib/management-dashboard.mjs";
@@ -24,6 +24,8 @@ export default async function ManagementPage({ params }) {
     const managerInsights = buildManagerInsights(state);
     return <ManagementDashboard dashboard={dashboard} managerInsights={managerInsights} teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)} />;
   } catch (error) {
+    if (error?.code === "PASSWORD_CHANGE_REQUIRED") redirect("/account/password");
+    if (error?.status === 401) redirect("/login");
     return <ManagementDashboardUnavailable message={error?.message || "管理驾驶舱暂时不可用"} />;
   }
 }
