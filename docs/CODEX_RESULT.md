@@ -4,83 +4,84 @@
 
 ### Version
 
-`V2.2.2 Account and Team Administration Closure`
+`V2.2.3 Multiplayer Privacy Closure & Full Acceptance`
 
 ### Branch / Commit
 
-- Branch: `codex/v2.2.2-account-workspace-admin`
-- Baseline: completed V2.2 HEAD `dd903f4`
-- Implementation commit: `c32db73`
+- Branch: `codex/v2.2.3-multiplayer-privacy-acceptance`
+- Baseline: V2.2.2 branch head `1598d13`
+- Privacy implementation commit: `44c4967`
 
 ### Active Plan
 
-`docs/exec-plans/active/V2.2.2.md`
+`docs/exec-plans/active/V2.2.3.md`
 
-### Migration
+### Scope lock
 
-- Migration 009: `PASS` from the completed V2.2 baseline.
-- Migration 010: `NOT_CREATED`.
-- New business tables: `NONE`.
+- Migration 010: `NOT_CREATED`
+- New business tables: `NONE`
+- Demo accounts reseeded: `NO`
+- Vanya added to Demo workspace: `NO`
+- V2.3 AI Work Coach: `NOT_STARTED`
 
 ### Automated verification
 
-- `npm test`: `69/69 PASS`
+- `npm test`: `72/72 PASS`
 - `npm run build`: `PASS`
-- Saga failure injection: `PASS` after Auth, Personal Scope, Membership, Org and finalization.
+- Member Directory server privacy: `PASS`
+- Owner/admin full administration payload: `PASS`
+- Normal-member self/full + coworker/safe directory: `PASS`
+- Team GET API safe-path regression: `PASS`
 
-### V2.2.2 acceptance
+### Implementation result
 
-| Case | Status | Evidence |
-|---|---|---|
-| V2.2 HEAD baseline | PASS | Branch created from `dd903f4`; V2.2.1 brought only acceptance assets. |
-| app_metadata password authority | PASS | `user_metadata` cannot block or bypass; server gate returns `PASSWORD_CHANGE_REQUIRED`. |
-| unified server authentication gate | PASS | Team pages, management pages and team API paths reject pending-password users. |
-| password change | PASS | Service-side password update clears only `app_metadata.must_change_password` and refreshes or clears the session. |
-| new-account provisioning Saga | PASS | Auth → generated personal scope → Membership → Org → finalize; five failure points leave no residue. |
-| existing account attach | PASS | Existing password/app metadata/personal workspace stay unchanged; repeat is idempotent. |
-| remove from team | PASS | Only target team membership is removed; Auth/Profile/personal/other membership remains. |
-| owner protection | PASS | Owner cannot be demoted or removed; admin cannot change owner organization fields. |
-| workspace role scoping | PASS | `listTeamWorkspaces` now filters by current `user_id`; one workspace appears once with the correct role. |
-| cross-session cache isolation | PASS | Snapshot cache key uses SHA-256 of the complete token; owner/member sessions cannot collide. |
-| Demo owner management UI | PASS | Cloud login shows six members, five departments, provisioning and organization controls. |
-| Demo member restriction | PASS | Member sees only self organization information; forged admin mutation returns 403. |
-| Vanya / Demo isolation | PASS | Vanya owner has no Demo Workspace membership and the Demo Workspace is not exposed. |
-| 1005×912 browser layout | PASS | `scrollWidth = innerWidth = 1005`; no console warnings/errors. |
-| browser multi-account persistence | NOT_IMPLEMENTED | Explicitly out of scope; account switching logs out and returns to login. |
-| V2.3 AI Work Coach | NOT_STARTED | Explicitly out of scope. |
+The privacy defect is closed at the shared `readWorkspaceSnapshot` server boundary. Owner/admin rows are unchanged. A normal member keeps their own full organization row, while every coworker row is rebuilt from the explicit collaboration-directory whitelist. The page and `/api/team/workspaces/:workspaceId` consume the same protected snapshot.
 
-### Main files changed
+### Cloud acceptance result
+
+| Scope | Status |
+|---|---|
+| A1–A6 identity, workspace scope and privacy | PASS |
+| B1–B4 organization permissions and owner protection | PASS |
+| C real assigned collaboration task creation | FAIL (P0) |
+| D–H dependent collaboration sequence | BLOCKED_BY_C |
+| Unresolved P0 | 1 |
+| Unresolved P1 | 0 |
+
+The C failure is not a Member Directory regression. The existing cross-user assignment notification/outbox trigger chain is rejected by RLS, so the task insert returns HTTP 403 and rolls back atomically. Using service role to bypass this path would not be a valid product acceptance and was not done.
+
+### Files changed
 
 - `lib/backend/supabase.mjs`
-- `app/api/auth/[mode]/route.js`
-- `app/api/team/[...path]/route.js`
-- `app/settings/integrations/page.js`
-- `app/account/password/page.js`
-- `components/ProvisionMemberForm.js`
-- `tests/v222-account-admin.test.mjs`
 - `tests/team-backend.test.mjs`
+- `docs/CLOUD_ACCEPTANCE_RESULT.md`
+- `docs/CODEX_RESULT.md`
 
 ### Cloud data
 
-- Existing Demo run `20260808060732` and six Demo accounts were preserved.
+- Existing Demo run `20260808060732` and all six Demo accounts were preserved.
 - No Demo cleanup was executed.
-- No Vanya membership was added to the Demo Workspace.
+- No Vanya membership was added.
+- The failed C transaction committed no trace task or partial business data.
 
-### Remaining blockers
+### Decision
 
-- None for the V2.2.2 account/team-administration scope.
-- The broader historical V2.2.1 A–H collaboration protocol still contains cases not run in this cycle; V2.3 was not started.
+`V2.2.3 FAIL — V2.3 MUST NOT START`
+
+Recommend a narrowly scoped V2.2.4 repair for the cross-user notification/outbox RLS path, followed by a rerun of C–H against the same Demo organization.
 
 ## Required final summary format
 
-- V2.2 baseline: `PASS / FAIL`
+- V2.2.3 baseline: `PASS / FAIL`
 - Migration 010: `NOT_CREATED / CREATED`
 - npm test: `X/X PASS / FAIL`
 - npm run build: `PASS / FAIL`
-- app_metadata auth gate: `PASS / FAIL`
-- provisioning Saga: `PASS / FAIL`
-- member removal preservation: `PASS / FAIL`
-- workspace/session isolation: `PASS / FAIL`
-- Demo owner/member cloud acceptance: `PASS / FAIL`
-- Vanya/Demo isolation: `PASS / FAIL`
+- Member Directory privacy: `PASS / FAIL`
+- Owner/admin full administration visibility: `PASS / FAIL`
+- A1–A6 identity/scope/privacy: `PASS / FAIL`
+- B1–B4 organization permissions: `PASS / FAIL`
+- C collaboration task creation: `PASS / FAIL`
+- D–H collaboration completion: `PASS / BLOCKED / FAIL`
+- Unresolved P0/P1: `N / N`
 - V2.3: `NOT_STARTED / STARTED`
+- Final decision: `V2.2.3 PASS — V2.3 MAY START / V2.2.3 FAIL — V2.3 MUST NOT START`

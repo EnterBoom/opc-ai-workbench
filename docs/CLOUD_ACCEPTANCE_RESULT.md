@@ -2,64 +2,80 @@
 
 ## Run
 
-- Version: `V2.2.2 Account and Team Administration Closure`
-- Branch: `codex/v2.2.2-account-workspace-admin`
+- Version: `V2.2.3 Multiplayer Privacy Closure & Full Acceptance`
+- Branch: `codex/v2.2.3-multiplayer-privacy-acceptance`
+- Implementation commit: `44c4967`
 - Demo run ID: `20260808060732`
 - Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
-- Date: `2026-08-08`
+- Date: `2026-08-10`
 
 ## Environment
 
 - Application: `http://127.0.0.1:3002`
 - Supabase project: `vijucpzkomybahtpeadw.supabase.co`
-- Sessions: independent owner/member HTTP cookie jars plus an in-app browser owner session.
+- Sessions: six independent Demo cloud-auth sessions plus one non-destructive Vanya magic-link session.
 - Existing six Demo users and all historical Demo data were preserved.
+- No passwords, tokens or service-role credentials are recorded here.
 
 ## Summary
 
-- Unresolved P0: `0`
-- Resolved P0 during V2.2.2: `2`
+- Automated tests: `72/72 PASS`
+- Production build: `PASS`
+- Member Directory privacy contract: `PASS`
+- A1–A6 identity/scope: `PASS`
+- B1–B4 organization permissions: `PASS`
+- C collaboration task creation: `FAIL (P0)`
+- D–H: `BLOCKED_BY_C`
+- Unresolved P0: `1`
 - Unresolved P1: `0`
-- Resolved P1 during V2.2.2: `1`
-- Overall V2.2.2 account/team administration scope: `PASS`
+- Overall V2.2.3: `FAIL`
 - V2.3: `NOT_STARTED`
 
-## V2.2.2 cases
+## Automated evidence
+
+| Check | Status | Evidence |
+|---|---|---|
+| Owner/admin member rows | PASS | Full coworker email, system role, manager and administration fields remain available. |
+| Member self row | PASS | Own email, role, manager, department and position remain available. |
+| Member coworker rows | PASS | Server whitelist returns only workspace/user IDs, department, position and display name. |
+| Team GET API path | PASS | `/api/team/workspaces/:workspaceId` uses the protected `readWorkspaceSnapshot` path. |
+| Existing authorization regressions | PASS | Owner protection, admin/member denial, password gate, Saga and V2.2 selector tests remain green. |
+
+## Real multi-session acceptance
 
 | Case | Status | Evidence |
 |---|---|---|
-| Demo owner login | PASS | Independent cloud auth session entered the application. |
-| Demo member login | PASS | Independent cloud auth session entered the application. |
-| Personal + shared workspace visibility | PASS | Both accounts receive one personal workspace and one correctly scoped Demo Workspace row. |
-| Owner organization view | PASS | Six members and five departments visible with correct roles and reporting lines. |
-| Member self context | PASS | Content member sees only own organization administration card. |
-| Member admin rejection | PASS | Forged role mutation returned HTTP 403. |
-| Owner account/member management UI | PASS | Provision, role, organization and remove-membership controls are present. |
-| Owner protection | PASS | No demotion or remove controls; organization control remains available to owner. |
-| Cross-session refresh/role consistency | PASS | Owner and member snapshots returned their own roles after sequential requests. |
-| Vanya / Demo isolation | PASS | Vanya owner is not a Demo member; no membership was added. |
-| Responsive browser check | PASS | 1005×912 has no horizontal overflow and no console issue. |
+| A1 | PASS | Demo owner authenticated in an independent real cloud session. |
+| A2 | PASS | All five non-owner Demo users authenticated independently, including normal members. |
+| A3 | PASS | Owner and normal member each see their own personal workspace plus the shared Demo workspace. |
+| A4 | PASS | A real Vanya session neither lists nor can GET the Demo workspace; no membership was added. |
+| A5 | PASS | Normal-member app GET cannot retrieve coworker email, system role or manager ID, while public directory fields remain. |
+| A6 | PASS | Owner and admin app GET retain full member administration detail. |
+| B1 | PASS | Owner sees the existing six members and five departments. |
+| B2 | PASS | Normal-member Settings renders one full organization card for self and no coworker email. |
+| B3 | PASS | Forged member role, organization and removal requests each return HTTP 403. |
+| B4 | PASS | Admin attempts to demote, modify or remove the owner fail; the owner row remains unchanged. |
+| C | FAIL (P0) | `演示·内容主管` cannot create the required assigned trace task: the task/assignment-notification transaction returns HTTP 403 and rolls back. |
+| D | BLOCKED_BY_C | Waiting handoff cannot start without the required trace task. |
+| E | BLOCKED_BY_C | Task-specific events and notifications cannot be accepted without the required trace task. |
+| F | BLOCKED_BY_C | Normal completion and WorkResult flow cannot start without the required trace task. |
+| G | BLOCKED_BY_C | The required acceptance task/result state does not exist for management verification. |
+| H | BLOCKED_BY_C | The required sequential mutation chain cannot converge across three sessions. |
 
-## Resolved failures
+## Unresolved P0
 
-### P0 — workspace role query was not scoped to the current user
+### Assigned task creation is rolled back by the notification/outbox RLS chain
 
-`listTeamWorkspaces` previously returned every visible membership row in a shared workspace, which duplicated the workspace and could assign another member's role to the current session. The query now includes `user_id = auth user id` and has a regression test.
-
-### P0 — snapshot cache could collide across accounts
-
-The cache key previously used only the first 16 JWT characters. Different users commonly share that prefix, so an owner snapshot could be reused for a member. The key now uses a SHA-256 fingerprint of the complete token and has a cross-session regression test.
-
-### P1 — account and workspace administration was missing
-
-`/settings/integrations` now includes current account, account switching, accessible workspaces, team creation, member provisioning/binding, role, department, position, manager and remove-membership controls. Normal members are read-only and server-rejected.
-
-## Historical V2.2.1 protocol status
-
-The original A–H protocol includes collaboration mutation, notification and result cases that were not all rerun in this V2.2.2 cycle. This result proves the account/team-administration repair requested by the current Active Plan; it does not claim unexecuted historical cases as PASS.
+- Actor: `演示·内容主管` (`admin`).
+- Action: create `[ACCEPTANCE V2.2.3] 跨账号协作闭环`, assign it to `演示·内容运营`, and plan it for today through the normal team backend adapter.
+- Expected: task, assignment event and targeted notification commit atomically.
+- Actual: Supabase returns HTTP 403; no task is committed.
+- Reproduction: a transaction-scoped PostgreSQL reproduction with `role=authenticated` confirms the actor is a Demo workspace member, then the assignment notification/outbox RLS chain rejects the insert and rolls back the transaction.
+- Root boundary: cross-user notification triggers use the caller's RLS context; the notification/outbox policies cannot safely read the recipient-owned notification needed by the trigger chain.
+- Severity: `P0`, because the required real cross-account collaboration flow cannot create an assigned task.
 
 ## Decision
 
-`V2.2.2 ACCOUNT/TEAM ADMINISTRATION PASS`
+`V2.2.3 FAIL — V2.3 MUST NOT START`
 
-Do not start V2.3 until the user chooses the next Active Plan.
+Recommended next step: create a narrowly scoped V2.2.4 Active Plan that repairs and tests the cross-user notification/outbox write path without widening notification read visibility, then rerun C–H with the same six Demo accounts.
