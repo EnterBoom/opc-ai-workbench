@@ -2,17 +2,13 @@
 
 Current working branch:
 
-`codex/v2.2.3-multiplayer-privacy-acceptance`
+`codex/v2.2.4-notification-rls-closure`
 
-Baseline implementation:
-
-`codex/v2.2.2-account-workspace-admin` at commit `6b04c6715f9506592a66d38c1f49499d417e42be`
-
-Current product stage: **V2.2.2 account/workspace/member administration passed; V2.2.3 privacy closure and full multiplayer acceptance is ACTIVE. V2.3 has not started.**
+Current product stage: **V2.2.3 privacy closure passed, but full multiplayer acceptance exposed one P0 in the cross-user notification/outbox RLS chain. V2.2.4 is ACTIVE. V2.3 has not started.**
 
 ---
 
-## 1. What is already accepted
+## 1. Already accepted
 
 ### V2.2 collaboration engineering
 
@@ -20,7 +16,7 @@ Current product stage: **V2.2.2 account/workspace/member administration passed; 
 - Today planned-date semantics fixed;
 - assignee / collaborator / waiting-on work pools implemented;
 - collaborator clear-all fixed;
-- collaboration events and notifications implemented;
+- collaboration events and notification logic implemented;
 - Management AI raw-state wiring fixed;
 - workspace-local date semantics unified;
 - cross-workspace result isolation hardened;
@@ -28,48 +24,58 @@ Current product stage: **V2.2.2 account/workspace/member administration passed; 
 
 ### V2.2.2 account and team administration
 
-Verified implementation includes:
-
-- current account display and logout/account switching;
+- current account and logout/account switching;
 - personal + team workspace listing;
 - team workspace creation;
-- owner/admin member provisioning or existing-account attachment;
-- department, position, direct-manager and system-role administration;
-- remove-membership without deleting Auth account or personal workspace;
-- `app_metadata.must_change_password` as the server authority;
-- unified server-side first-login password gate;
-- temporary password shown once only in the current client state;
-- provisioning compensation Saga across Auth / personal scope / membership / org / finalize failures;
+- owner/admin member provisioning and existing-account attachment;
+- department, position, manager and role administration;
+- member removal without deleting Auth account or personal workspace;
+- server-enforced `app_metadata.must_change_password` flow;
+- provisioning compensation Saga;
 - owner protection and admin restrictions;
-- Vanya remains isolated from the Demo Workspace;
-- Demo owner/member cloud login and account/team administration acceptance passed.
+- Vanya remains outside the Demo Workspace.
 
-Latest V2.2.2 automated result recorded by Codex:
+### V2.2.3 member privacy
 
-- `npm test`: 69/69 PASS;
-- `npm run build`: PASS;
-- Migration 010: NOT_CREATED.
+Implementation commit: `44c49676afac06eae873c0a8c4330df942f41ecd`
+
+Accepted behavior:
+
+- Owner/Admin receive full member administration rows;
+- normal Member receives their own full row;
+- normal Member receives only coworker collaboration-directory fields: user id, display name, department and position;
+- coworker email, system role and manager ID are removed at the shared server snapshot boundary;
+- `/api/team/workspaces/:workspaceId` uses the same protected snapshot path;
+- automated test result: `72/72 PASS`;
+- build: `PASS`;
+- A1–A6 identity/scope/privacy: PASS;
+- B1–B4 organization permissions: PASS.
 
 ---
 
-## 2. Remaining P1 discovered in review
+## 2. Unresolved P0 discovered by real multi-session acceptance
 
-V2.2.2 correctly hides other members' administration cards in the normal-member Settings UI, but the existing server snapshot still loads and returns full `workspace_members` details for every coworker.
+V2.2.3 C failed when `演示·内容主管` attempted to create the required trace task assigned to `演示·内容运营`.
 
-A normal member can therefore potentially retrieve another member's:
+Observed result:
 
-- email;
-- system role;
-- manager_id;
-- complete organization administration fields;
+- task insert returned HTTP 403;
+- transaction rolled back;
+- no partial trace task was committed;
+- D–H could not continue.
 
-through `GET /api/team/workspaces/:workspaceId`, even when the UI does not render them.
+Root boundary:
 
-This is a **server-boundary privacy gap**, not a new product feature request.
+1. normal authenticated business mutation writes a task;
+2. `tasks_assignment_notification` calls `notify_task_assignment()`;
+3. that trigger inserts a notification for another user;
+4. `notifications_feishu_outbox` then calls `enqueue_notification_outbox()`;
+5. these trigger functions currently execute under the caller's RLS context;
+6. `notifications` has recipient-scoped read/update policies but no generic authenticated client INSERT policy;
+7. `notification_outbox` has recipient-scoped read policy but no generic client INSERT policy;
+8. therefore the trusted cross-user trigger chain is rejected by RLS.
 
-Required rule:
-
-> Owner/Admin receive the full member administration directory. A normal Member receives their own full row plus a minimal coworker directory needed for collaboration: user id, display name, department and position. Other members' email, system role and reporting line must not be exposed.
+This restrictive client RLS is desirable. The fix must not let clients forge notifications or outbox rows.
 
 ---
 
@@ -77,86 +83,59 @@ Required rule:
 
 Active plan:
 
-`docs/exec-plans/active/V2.2.3.md`
+`docs/exec-plans/active/V2.2.4.md`
 
-V2.2.3 has exactly two goals:
+V2.2.4 must:
 
-1. close the member-directory privacy gap at the existing server snapshot boundary;
-2. execute the full real multi-account collaboration acceptance flow using the existing six-user Demo Workspace.
-
-Existing Demo evidence:
-
-- Demo run ID: `20260808060732`
-- Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
-- six Demo Auth users must remain intact;
-- Vanya must remain outside that workspace.
+1. create Migration 010 for trusted notification/outbox trigger execution;
+2. keep direct client notification/outbox insertion denied;
+3. use narrowly scoped `SECURITY DEFINER` trigger functions with fixed search path and membership/relationship validation;
+4. apply Migration 010 to the existing cloud Supabase project;
+5. reproduce the original assignment transaction with authenticated caller context;
+6. rerun the real C–H collaboration flow using the same six Demo accounts;
+7. finish with zero unresolved P0 and zero unresolved P1 before V2.3 may begin.
 
 ---
 
-## 4. Full multiplayer acceptance still required
+## 4. Demo acceptance state
 
-The complete release gate must prove with independent real sessions:
+Existing Demo data must be preserved:
 
-1. identity/workspace isolation;
-2. owner/admin versus member organization permissions;
-3. member-safe coworker directory payload;
-4. content lead creates a cross-account task;
-5. content operator receives it as primary work;
-6. design lead receives it as collaborator work;
-7. waiting-on handoff appears in the correct user's `等我处理` pool;
-8. waiting-for-others appears for the assignee;
-9. collaboration / waiting notifications reach only intended users;
-10. collaborator add/remove and waiting transitions persist and append events;
-11. WorkResult attribution is correct;
-12. Review reflects the real result;
-13. Management is authorized only for owner/admin;
-14. owner/content/design independent sessions converge after refresh;
-15. snapshot cache never crosses accounts.
+- Demo run ID: `20260808060732`
+- Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
+- six existing Demo Auth users;
+- Vanya remains outside the Demo Workspace.
 
-Do not mark unexecuted browser/session cases PASS based only on unit tests.
+Do not reseed another six-account organization.
 
 ---
 
 ## 5. Version gate
 
-### V2.2.3 PASS
+Only when V2.2.4 records all of the following may the next version be considered:
 
-Only when:
+- Migration 010 applied;
+- authenticated assignment transaction PASS;
+- direct client notification forgery DENIED;
+- direct client outbox forgery DENIED;
+- `npm test` PASS;
+- `npm run build` PASS;
+- C–H real multi-session acceptance PASS;
+- unresolved P0 = 0;
+- unresolved P1 = 0.
 
-- automated tests PASS;
-- build PASS;
-- member privacy contract PASS;
-- owner/admin full member administration still works;
-- complete multiplayer acceptance has zero unresolved P0 and zero unresolved P1.
+Then Codex may report:
 
-Then report:
+`V2.2.4 PASS — V2.3 MAY START`
 
-`V2.2.3 PASS — V2.3 MAY START`
-
-Do not implement V2.3 automatically.
-
-### Any P0 / P1 remains
-
-Create a narrowly scoped:
-
-`V2.2.4`
-
-based on the recorded real failure evidence.
+Codex must not implement V2.3 automatically.
 
 ---
 
-## 6. Product boundary remains unchanged
+## 6. Product boundary
 
-OPC remains an AI Work OS for employee work and team collaboration.
+OPC remains an AI Work OS for employee work and team collaboration. It is not CRM, customer/student data management, attendance tracking, generic OA or employee surveillance.
 
-It is not:
-
-- CRM;
-- customer/student data system;
-- attendance/online-time monitor;
-- generic OA;
-- employee surveillance system.
-
-North star remains:
+North star:
 
 > Employees know what to do today; collaborators know what needs them; managers know where intervention is needed; AI learns from real work evidence without silently changing real work state.
