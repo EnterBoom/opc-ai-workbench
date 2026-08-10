@@ -142,6 +142,78 @@ test("workspace snapshot cache cannot collide across JWTs with the same prefix",
   assert.equal(member.userId, "member-user");
 });
 
+function memberDirectoryFetch(role, userId) {
+  const members = [
+    {
+      workspace_id: workspaceA,
+      user_id: userId,
+      role,
+      department_id: "department-self",
+      manager_id: "manager-self",
+      position_title: "本人岗位",
+      created_at: "2026-08-10T00:00:00Z",
+      profiles: { email: `${userId}@example.com`, display_name: "本人" }
+    },
+    {
+      workspace_id: workspaceA,
+      user_id: "coworker-user",
+      role: "admin",
+      department_id: "department-coworker",
+      manager_id: "manager-coworker",
+      position_title: "同事岗位",
+      created_at: "2026-08-10T00:00:00Z",
+      profiles: { email: "coworker@example.com", display_name: "同事" }
+    }
+  ];
+  return async (url) => {
+    if (url.endsWith("/auth/v1/user")) return json({ id: userId, email: `${userId}@example.com` });
+    if (url.includes("/workspace_members?")) {
+      return json(new URL(url).searchParams.get("select") === "role" ? [{ role }] : members);
+    }
+    if (url.includes("/rest/v1/workspaces?")) return json([{ id: workspaceA, name: "A", kind: "team" }]);
+    return json([]);
+  };
+}
+
+test("member directory keeps full rows for owner and admin snapshots", async () => {
+  for (const role of ["owner", "admin"]) {
+    const snapshot = await readWorkspaceSnapshot(`directory-${role}`, workspaceA, {
+      env,
+      fetchImpl: memberDirectoryFetch(role, `${role}-user`)
+    });
+    const coworker = snapshot.workspace_members.find((member) => member.user_id === "coworker-user");
+    assert.equal(coworker.role, "admin");
+    assert.equal(coworker.manager_id, "manager-coworker");
+    assert.equal(coworker.profiles.email, "coworker@example.com");
+    assert.equal(coworker.created_at, "2026-08-10T00:00:00Z");
+  }
+});
+
+test("member directory keeps self details and strips private coworker fields", async () => {
+  const snapshot = await readWorkspaceSnapshot("directory-member", workspaceA, {
+    env,
+    fetchImpl: memberDirectoryFetch("member", "member-user")
+  });
+  const self = snapshot.workspace_members.find((member) => member.user_id === "member-user");
+  assert.equal(self.role, "member");
+  assert.equal(self.manager_id, "manager-self");
+  assert.equal(self.profiles.email, "member-user@example.com");
+
+  const coworker = snapshot.workspace_members.find((member) => member.user_id === "coworker-user");
+  assert.deepEqual(coworker, {
+    workspace_id: workspaceA,
+    user_id: "coworker-user",
+    department_id: "department-coworker",
+    position_title: "同事岗位",
+    profiles: { display_name: "同事" }
+  });
+});
+
+test("team workspace API reads the same protected server snapshot", async () => {
+  const source = await fs.readFile(path.join(process.cwd(), "app", "api", "team", "[...path]", "route.js"), "utf8");
+  assert.match(source, /NextResponse\.json\(await readWorkspaceSnapshot\(accessToken\(request\), path\[1\]\)\)/);
+});
+
 test("management snapshot rejects members before reading workspace data", async () => {
   const memberCalls = [];
   await assert.rejects(
