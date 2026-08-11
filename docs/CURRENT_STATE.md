@@ -1,134 +1,116 @@
 # OPC Current State
 
-Current working branch:
+Current stable branch:
 
-`codex/v2.2.4-notification-rls-closure`
+`main`
 
-Current product stage: **V2.2.3 privacy closure passed, but full multiplayer acceptance exposed one P0 in the cross-user notification/outbox RLS chain. V2.2.4 is ACTIVE. V2.3 has not started.**
+Current product stage: **V2.2.4 multiplayer collaboration foundation is FROZEN for manual user acceptance. V2.3 has not started.**
 
 ---
 
-## 1. Already accepted
+## 1. Frozen baseline
 
-### V2.2 collaboration engineering
+Release baseline before manual acceptance:
 
-- Migration 009 applied to cloud Supabase;
-- Today planned-date semantics fixed;
-- assignee / collaborator / waiting-on work pools implemented;
-- collaborator clear-all fixed;
-- collaboration events and notification logic implemented;
-- Management AI raw-state wiring fixed;
-- workspace-local date semantics unified;
-- cross-workspace result isolation hardened;
-- team navigation consolidated.
+- implementation commit: `ee641911f79d7f7425bcc48d9b7aca54691bdfaa`;
+- acceptance/documentation commit: `7bcb95aaa4c24579bb126c4f6dc4b3fcc01f2a0c`;
+- Migration 010 is present in the repository;
+- Codex recorded remote migration history `001–010 CONFIRMED`;
+- `npm test`: `76/76 PASS`;
+- `npm run build`: `PASS`;
+- real multi-account C–H acceptance: `PASS`;
+- unresolved P0: `0`;
+- unresolved P1: `0`.
 
-### V2.2.2 account and team administration
+GitHub source review confirms that Migration 010 keeps direct authenticated INSERT to `notifications` and `notification_outbox` denied while controlled notification/outbox trigger functions run as validated trigger-only `SECURITY DEFINER` functions.
 
-- current account and logout/account switching;
-- personal + team workspace listing;
-- team workspace creation;
-- owner/admin member provisioning and existing-account attachment;
-- department, position, manager and role administration;
-- member removal without deleting Auth account or personal workspace;
-- server-enforced `app_metadata.must_change_password` flow;
-- provisioning compensation Saga;
+---
+
+## 2. Multiplayer collaboration layer now included
+
+### Identity / workspace / organization
+
+- personal and team workspaces;
+- owner / admin / member roles;
+- member provisioning and existing-account attachment;
+- department, position and direct-manager relationships;
+- first-login password change gate;
 - owner protection and admin restrictions;
-- Vanya remains outside the Demo Workspace.
+- normal-member directory privacy boundary;
+- Vanya remains isolated from the Demo Workspace.
 
-### V2.2.3 member privacy
+### Work collaboration
 
-Implementation commit: `44c49676afac06eae873c0a8c4330df942f41ecd`
+- Today planned-date semantics;
+- project / routine / adhoc work;
+- assignee / collaborator / waiting-on work pools;
+- collaborator add/remove;
+- waiting-on set/clear and blocker flow;
+- work events;
+- targeted assignment / collaboration / waiting notifications;
+- notification outbox / Feishu delivery path;
+- WorkResult attribution;
+- Review evidence;
+- Management authorization and management view;
+- account/session snapshot isolation.
 
-Accepted behavior:
+### Security closure
 
-- Owner/Admin receive full member administration rows;
-- normal Member receives their own full row;
-- normal Member receives only coworker collaboration-directory fields: user id, display name, department and position;
-- coworker email, system role and manager ID are removed at the shared server snapshot boundary;
-- `/api/team/workspaces/:workspaceId` uses the same protected snapshot path;
-- automated test result: `72/72 PASS`;
-- build: `PASS`;
-- A1–A6 identity/scope/privacy: PASS;
-- B1–B4 organization permissions: PASS.
-
----
-
-## 2. Unresolved P0 discovered by real multi-session acceptance
-
-V2.2.3 C failed when `演示·内容主管` attempted to create the required trace task assigned to `演示·内容运营`.
-
-Observed result:
-
-- task insert returned HTTP 403;
-- transaction rolled back;
-- no partial trace task was committed;
-- D–H could not continue.
-
-Root boundary:
-
-1. normal authenticated business mutation writes a task;
-2. `tasks_assignment_notification` calls `notify_task_assignment()`;
-3. that trigger inserts a notification for another user;
-4. `notifications_feishu_outbox` then calls `enqueue_notification_outbox()`;
-5. these trigger functions currently execute under the caller's RLS context;
-6. `notifications` has recipient-scoped read/update policies but no generic authenticated client INSERT policy;
-7. `notification_outbox` has recipient-scoped read policy but no generic client INSERT policy;
-8. therefore the trusted cross-user trigger chain is rejected by RLS.
-
-This restrictive client RLS is desirable. The fix must not let clients forge notifications or outbox rows.
+- client notification forgery denied;
+- client outbox forgery denied;
+- cross-workspace assignee/collaborator/waiting targets rejected;
+- notification trigger execution is database-controlled rather than client-writable.
 
 ---
 
-## 3. Active objective
+## 3. Freeze rule
 
-Active plan:
+There is **no active implementation plan** during this freeze.
 
-`docs/exec-plans/active/V2.2.4.md`
+Until the manual acceptance round is completed:
 
-V2.2.4 must:
+- do not start V2.3;
+- do not redesign Today, Projects, Review, AI or Settings;
+- do not add new product features;
+- do not create a new migration unless a real P0/P1 found in manual testing requires it;
+- do not reseed or delete the existing six Demo accounts;
+- preserve the current Demo Workspace and acceptance evidence.
 
-1. create Migration 010 for trusted notification/outbox trigger execution;
-2. keep direct client notification/outbox insertion denied;
-3. use narrowly scoped `SECURITY DEFINER` trigger functions with fixed search path and membership/relationship validation;
-4. apply Migration 010 to the existing cloud Supabase project;
-5. reproduce the original assignment transaction with authenticated caller context;
-6. rerun the real C–H collaboration flow using the same six Demo accounts;
-7. finish with zero unresolved P0 and zero unresolved P1 before V2.3 may begin.
-
----
-
-## 4. Demo acceptance state
-
-Existing Demo data must be preserved:
-
-- Demo run ID: `20260808060732`
-- Demo workspace ID: `520d345c-73d9-44b3-8649-b760cb904333`
-- six existing Demo Auth users;
-- Vanya remains outside the Demo Workspace.
-
-Do not reseed another six-account organization.
+Only a confirmed manual-test defect may reopen the multiplayer layer.
 
 ---
 
-## 5. Version gate
+## 4. Manual acceptance gate
 
-Only when V2.2.4 records all of the following may the next version be considered:
+The next user action is a real manual product test using multiple accounts.
 
-- Migration 010 applied;
-- authenticated assignment transaction PASS;
-- direct client notification forgery DENIED;
-- direct client outbox forgery DENIED;
-- `npm test` PASS;
-- `npm run build` PASS;
-- C–H real multi-session acceptance PASS;
-- unresolved P0 = 0;
-- unresolved P1 = 0.
+Recommended minimum path:
 
-Then Codex may report:
+1. log in with owner/admin and at least two normal member accounts using independent browser sessions;
+2. confirm each account sees the correct personal + team workspace scope;
+3. create a task for another member;
+4. add a collaborator;
+5. set and clear `waiting_on` for a third member;
+6. verify `我主责`, `我协作`, `等我处理`, and `我等待别人` are correct across accounts;
+7. verify assignment / collaboration / waiting notifications reach only the intended users;
+8. remove a collaborator and confirm the work pool/event updates;
+9. complete the task and confirm WorkResult attribution;
+10. verify Review and Management show the expected final evidence and authorization;
+11. refresh all sessions and confirm the final state converges without cross-account leakage.
 
-`V2.2.4 PASS — V2.3 MAY START`
+Record any issue with reproduction steps and classify it as P0 / P1 / P2.
 
-Codex must not implement V2.3 automatically.
+---
+
+## 5. Next version gate
+
+### If manual acceptance has P0 = 0 and P1 = 0
+
+The multiplayer collaboration layer remains sealed and V2.3 planning may begin.
+
+### If manual acceptance finds P0 or P1
+
+Create a narrowly scoped `V2.2.5` hotfix plan from the real evidence. Do not enter V2.3 until that fix is accepted.
 
 ---
 
