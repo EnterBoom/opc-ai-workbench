@@ -4,84 +4,90 @@
 
 ### Version
 
-`V2.2.3 Multiplayer Privacy Closure & Full Acceptance`
+`V2.2.4 Notification Trigger Security Closure`
 
 ### Branch / Commit
 
-- Branch: `codex/v2.2.3-multiplayer-privacy-acceptance`
-- Baseline: V2.2.2 branch head `1598d13`
-- Privacy implementation commit: `44c4967`
+- Branch: `codex/v2.2.4-notification-rls-closure`
+- Baseline: `91f9756d45387b14d467defe1b61e41fed84f8c3`
+- Implementation commit: `ee641911f79d7f7425bcc48d9b7aca54691bdfaa`
 
 ### Active Plan
 
-`docs/exec-plans/active/V2.2.3.md`
+`docs/exec-plans/active/V2.2.4.md`
 
 ### Scope lock
 
-- Migration 010: `NOT_CREATED`
+- Product redesign: `NO`
 - New business tables: `NONE`
 - Demo accounts reseeded: `NO`
+- Demo cleanup: `NO`
 - Vanya added to Demo workspace: `NO`
 - V2.3 AI Work Coach: `NOT_STARTED`
 
-### Automated verification
-
-- `npm test`: `72/72 PASS`
-- `npm run build`: `PASS`
-- Member Directory server privacy: `PASS`
-- Owner/admin full administration payload: `PASS`
-- Normal-member self/full + coworker/safe directory: `PASS`
-- Team GET API safe-path regression: `PASS`
-
-### Implementation result
-
-The privacy defect is closed at the shared `readWorkspaceSnapshot` server boundary. Owner/admin rows are unchanged. A normal member keeps their own full organization row, while every coworker row is rebuilt from the explicit collaboration-directory whitelist. The page and `/api/team/workspaces/:workspaceId` consume the same protected snapshot.
-
-### Cloud acceptance result
-
-| Scope | Status |
-|---|---|
-| A1–A6 identity, workspace scope and privacy | PASS |
-| B1–B4 organization permissions and owner protection | PASS |
-| C real assigned collaboration task creation | FAIL (P0) |
-| D–H dependent collaboration sequence | BLOCKED_BY_C |
-| Unresolved P0 | 1 |
-| Unresolved P1 | 0 |
-
-The C failure is not a Member Directory regression. The existing cross-user assignment notification/outbox trigger chain is rejected by RLS, so the task insert returns HTTP 403 and rolls back atomically. Using service role to bypass this path would not be a valid product acceptance and was not done.
-
 ### Files changed
 
-- `lib/backend/supabase.mjs`
-- `tests/team-backend.test.mjs`
+- `supabase/migrations/010_v224_notification_trigger_security.sql`
+- `tests/v224-notification-security.sql`
+- `tests/v224-notification-security.test.mjs`
 - `docs/CLOUD_ACCEPTANCE_RESULT.md`
 - `docs/CODEX_RESULT.md`
 
-### Cloud data
+### Migration status
 
-- Existing Demo run `20260808060732` and all six Demo accounts were preserved.
-- No Demo cleanup was executed.
-- No Vanya membership was added.
-- The failed C transaction committed no trace task or partial business data.
+- Migration 010 local: `PRESENT`
+- Migration 010 cloud: `APPLIED`
+- Remote migration history: `001–010 CONFIRMED`
+- Live function mode: six audited notification/outbox trigger functions are `SECURITY DEFINER` with `search_path = public, pg_temp`.
+- Live function ACL: trigger owner only; execution revoked from `PUBLIC`, `anon`, `authenticated` and `service_role`.
+- Direct inserts: `notifications` and `notification_outbox` denied to authenticated clients.
 
-### Decision
+### Automated verification
 
-`V2.2.3 FAIL — V2.3 MUST NOT START`
+- `npm test`: `76/76 PASS`
+- `npm run build`: `PASS`
+- Migration immutability check for `001–009`: `PASS`
+- Migration 010 source security assertions: `PASS`
+- Authenticated transaction smoke: `PASS / ROLLBACK`
+- Real authenticated direct notification forgery: `DENIED (HTTP 403)`
+- Real authenticated direct outbox forgery: `DENIED (HTTP 403)`
 
-Recommend a narrowly scoped V2.2.4 repair for the cross-user notification/outbox RLS path, followed by a rerun of C–H against the same Demo organization.
+### Cloud multiplayer acceptance
+
+| Scope | Status |
+|---|---|
+| C assignment + collaborator + targeted notifications/outbox | PASS |
+| D waiting_on set/clear + blocker + event | PASS |
+| E collaborator removal + attribution | PASS |
+| F completion + WorkResult | PASS |
+| G Review + Management authorization | PASS |
+| H fresh multi-session convergence | PASS |
+| Unresolved P0 | 0 |
+| Unresolved P1 | 0 |
+
+The existing six Demo accounts and Demo workspace were reused. The cross-user assignment path ran with real authenticated actors; service role was not used to bypass acceptance.
+
+### Remaining blockers
+
+- P0: `NONE`
+- P1: `NONE`
+
+### Outside scope discovered
+
+- `NONE`
 
 ## Required final summary format
 
-- V2.2.3 baseline: `PASS / FAIL`
-- Migration 010: `NOT_CREATED / CREATED`
-- npm test: `X/X PASS / FAIL`
-- npm run build: `PASS / FAIL`
-- Member Directory privacy: `PASS / FAIL`
-- Owner/admin full administration visibility: `PASS / FAIL`
-- A1–A6 identity/scope/privacy: `PASS / FAIL`
-- B1–B4 organization permissions: `PASS / FAIL`
-- C collaboration task creation: `PASS / FAIL`
-- D–H collaboration completion: `PASS / BLOCKED / FAIL`
-- Unresolved P0/P1: `N / N`
-- V2.3: `NOT_STARTED / STARTED`
-- Final decision: `V2.2.3 PASS — V2.3 MAY START / V2.2.3 FAIL — V2.3 MUST NOT START`
+- Branch: `codex/v2.2.4-notification-rls-closure`
+- Implementation Commit SHA: `ee641911f79d7f7425bcc48d9b7aca54691bdfaa`
+- Local HEAD: final documentation commit SHA
+- Remote HEAD: final pushed documentation commit SHA
+- Migration 010: `LOCAL PRESENT / REMOTE APPLIED + HISTORY CONFIRMED`
+- npm test: `76/76 PASS`
+- npm run build: `PASS`
+- C–H acceptance: `PASS`
+- Unresolved P0: `0`
+- Unresolved P1: `0`
+- Final decision: `V2.2.4 PASS — V2.3 MAY START`
+
+V2.3 was not started.
