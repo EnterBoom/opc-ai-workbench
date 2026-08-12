@@ -12,7 +12,7 @@
 - Baseline: `91f9756d45387b14d467defe1b61e41fed84f8c3`
 - Implementation commit: `ee641911f79d7f7425bcc48d9b7aca54691bdfaa`
 
-### Active Plan
+### Completed Plan
 
 `docs/exec-plans/active/V2.2.4.md`
 

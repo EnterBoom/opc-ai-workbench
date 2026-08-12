@@ -4,13 +4,13 @@ Current stable branch:
 
 `main`
 
-Current product stage: **V2.2.4 multiplayer collaboration foundation is FROZEN for manual user acceptance. V2.3 has not started.**
+Current product stage: **V2.2.4 multiplayer collaboration foundation is RELEASED / ACCEPTED. V2.3 planning may begin, but implementation has not started.**
 
 ---
 
-## 1. Frozen baseline
+## 1. Released baseline
 
-Release baseline before manual acceptance:
+Accepted release baseline:
 
 - implementation commit: `ee641911f79d7f7425bcc48d9b7aca54691bdfaa`;
 - acceptance/documentation commit: `7bcb95aaa4c24579bb126c4f6dc4b3fcc01f2a0c`;
@@ -63,54 +63,42 @@ GitHub source review confirms that Migration 010 keeps direct authenticated INSE
 
 ---
 
-## 3. Freeze rule
+## 3. Release rule
 
-There is **no active implementation plan** during this freeze.
+There is **no active implementation plan** after the V2.2.4 release.
 
-Until the manual acceptance round is completed:
+Until a new Active Plan is explicitly approved:
 
 - do not start V2.3;
 - do not redesign Today, Projects, Review, AI or Settings;
 - do not add new product features;
-- do not create a new migration unless a real P0/P1 found in manual testing requires it;
+- do not create a new migration unless a real P0/P1 requires it;
 - do not reseed or delete the existing six Demo accounts;
 - preserve the current Demo Workspace and acceptance evidence.
 
-Only a confirmed manual-test defect may reopen the multiplayer layer.
+Only a confirmed defect may reopen the multiplayer layer.
 
 ---
 
-## 4. Manual acceptance gate
+## 4. Acceptance conclusion
 
-The next user action is a real manual product test using multiple accounts.
+On `2026-08-12`, the user independently reviewed the GitHub branch/commit chain, Migration 010 security model, authenticated SQL smoke coverage and recorded C–H multiplayer evidence, then formally accepted V2.2.4.
 
-Recommended minimum path:
+Accepted result:
 
-1. log in with owner/admin and at least two normal member accounts using independent browser sessions;
-2. confirm each account sees the correct personal + team workspace scope;
-3. create a task for another member;
-4. add a collaborator;
-5. set and clear `waiting_on` for a third member;
-6. verify `我主责`, `我协作`, `等我处理`, and `我等待别人` are correct across accounts;
-7. verify assignment / collaboration / waiting notifications reach only the intended users;
-8. remove a collaborator and confirm the work pool/event updates;
-9. complete the task and confirm WorkResult attribution;
-10. verify Review and Management show the expected final evidence and authorization;
-11. refresh all sessions and confirm the final state converges without cross-account leakage.
-
-Record any issue with reproduction steps and classify it as P0 / P1 / P2.
+- V2.2.4: `PASS`;
+- multiplayer collaboration foundation: `RELEASED / ACCEPTED`;
+- unresolved P0: `0`;
+- unresolved P1: `0`;
+- V2.3: `MAY BE PLANNED`, not automatically implemented.
 
 ---
 
 ## 5. Next version gate
 
-### If manual acceptance has P0 = 0 and P1 = 0
+V2.3 planning may begin. Implementation requires a new explicit Active Plan.
 
-The multiplayer collaboration layer remains sealed and V2.3 planning may begin.
-
-### If manual acceptance finds P0 or P1
-
-Create a narrowly scoped `V2.2.5` hotfix plan from the real evidence. Do not enter V2.3 until that fix is accepted.
+If a later production/manual test finds a P0 or P1 in the released multiplayer layer, create a narrowly scoped V2.2.5 hotfix plan from factual reproduction evidence.
 
 ---
 

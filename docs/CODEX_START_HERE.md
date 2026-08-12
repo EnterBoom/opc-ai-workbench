@@ -6,7 +6,7 @@ Read `AGENTS.md` first.
 
 There is **NO ACTIVE IMPLEMENTATION PLAN**.
 
-The V2.2.4 multiplayer collaboration layer is frozen for manual user acceptance.
+The V2.2.4 multiplayer collaboration layer is released and accepted. V2.3 has not started.
 
 Before doing any implementation work, read:
 

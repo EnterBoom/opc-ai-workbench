@@ -131,7 +131,7 @@ V2.1 made collaboration visible, but did not yet make collaboration a full workf
 
 # V2.2 — Collaboration Loop & Product Consolidation
 
-**STATUS: ACTIVE**
+**STATUS: RELEASED / ACCEPTED**
 
 Primary goal:
 
@@ -154,11 +154,11 @@ Required outcomes:
 9. Full organization administration is removed from the daily execution surface.
 10. Team navigation begins consolidating toward Today / Projects / Review / AI without deleting underlying capabilities.
 
-Active engineering plan:
+Historical engineering plan:
 
 `docs/exec-plans/active/V2.2.md`
 
-V2.2 must be accepted before V2.3 begins.
+V2.2.4 was accepted on `2026-08-12`. V2.3 planning may begin, but implementation still requires a new explicit Active Plan.
 
 ---
 
