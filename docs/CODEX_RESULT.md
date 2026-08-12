@@ -14,7 +14,7 @@
 
 ### Completed Plan
 
-`docs/exec-plans/active/V2.2.4.md`
+`docs/exec-plans/completed/V2.2.4.md`
 
 ### Scope lock
 

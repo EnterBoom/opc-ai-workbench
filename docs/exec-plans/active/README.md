@@ -16,7 +16,7 @@ Do not execute V2.3 or any future roadmap item until a new Active Plan is explic
 - `V2.2.1-cloud-acceptance.md` — Real Cloud Multiplayer Acceptance (`FOUND administration gap`)
 - `V2.2.2.md` — Account and Team Administration Closure (`IMPLEMENTED; account/team scope accepted`)
 - `V2.2.3.md` — Multiplayer Privacy Closure & Full Acceptance (`PRIVACY PASS; notification/outbox P0 discovered`)
-- `V2.2.4.md` — Notification RLS Closure & Full Multiplayer Re-Acceptance (`RELEASED / ACCEPTED`)
+- `../completed/V2.2.4.md` — Notification RLS Closure & Full Multiplayer Re-Acceptance (`RELEASED / ACCEPTED`)
 
 Current release status is defined in:
 
