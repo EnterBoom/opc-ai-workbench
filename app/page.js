@@ -33,13 +33,15 @@ import { cookies } from "next/headers";
 import { FormDialog } from "@/components/FormDialog";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
-import { ProjectTimeline } from "@/components/ProjectTimeline";
 import { TaskEditorForm } from "@/components/TaskEditorForm";
 import { TeamWorkspace, TeamWorkspaceUnavailable } from "@/components/TeamWorkspace";
 import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
 import { analyzeTaskDependencies, getOpcDashboard, opcConstants, taskProgress } from "@/lib/opc.mjs";
 import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
+import { buildEmployeeInsights } from "@/lib/insights.mjs";
+import { buildDailyReview, buildWeeklyReview } from "@/lib/review.mjs";
+import { buildWorkbenchView } from "@/lib/workbench-view.mjs";
 import { backendStatus, getAuthenticatedUser, listTeamWorkspaces, readWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds, normalizeTeamSnapshot, normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import {
@@ -77,7 +79,7 @@ const WORKFLOW_LABELS = {
   product: "产品设计",
   delivery: "项目交付"
 };
-const OPC_VIEWS = ["today", "projects", "content", "knowledge", "runs", "review"];
+const OPC_VIEWS = ["today", "projects", "review", "ai", "content", "knowledge", "runs"];
 const NOTICE_MESSAGES = {
   "project-created": "项目已创建。下一步把当前动作拆成一条可验收任务。",
   "task-created": "任务已加入工作台，并已打开它的执行与验收信息。",
@@ -443,7 +445,8 @@ export default async function HomePage({ searchParams }) {
   const params = await searchParams;
   const teamWorkspaceId = String(params?.team || "");
   const requestedView = String(params?.view || "today");
-  const currentView = (teamWorkspaceId ? [...OPC_VIEWS, "ai"] : OPC_VIEWS).includes(requestedView) ? requestedView : "today";
+  const currentView = OPC_VIEWS.includes(requestedView) ? requestedView : "today";
+  const requestedPerspective = String(params?.perspective || "mine");
   const backend = backendStatus();
   if (backend.enabled && !teamWorkspaceId) {
     const accessToken = (await cookies()).get("opc_access_token")?.value || "";
@@ -474,6 +477,7 @@ export default async function HomePage({ searchParams }) {
       return <TeamWorkspace
         state={normalizeTeamSnapshot(snapshot)}
         currentView={currentView}
+        requestedPerspective={requestedPerspective}
         notice={String(params?.notice || "")}
         teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)}
       />;
@@ -597,7 +601,6 @@ export default async function HomePage({ searchParams }) {
     ? `${selectedContent.nextAction}。完成后回到内容页核对状态。`
     : "";
   const todayFocusTasks = [...today.overdue, ...today.dueToday, ...today.recommended].slice(0, 5);
-  const todayFocusTotal = today.overdue.length + today.dueToday.length + today.recommended.length;
   const firstProposedRun = state.runs.find((run) => run.status === "proposed");
   const taskHref = (task) => task
     ? `${opcHref(workspaceId, "projects", { task: task.id })}#task-${task.id}`
@@ -627,8 +630,6 @@ export default async function HomePage({ searchParams }) {
       href: `${opcHref(workspaceId, "projects", { task: task.id })}#task-${task.id}`
     }))
   ], new Date(), 2);
-  const openTaskCount = state.tasks.filter((task) => task.status !== "done" && activeProjects.some((project) => project.id === task.projectId)).length;
-  const recentRuns = state.runs.slice(0, 5);
   const unreadNotifications = state.notifications.filter((item) => !item.readAt);
   const workspaceToolNotifications = unreadNotifications.map((item) => ({
     ...item,
@@ -654,6 +655,16 @@ export default async function HomePage({ searchParams }) {
   };
   const greetingName = String(workspaceBundle?.workspace?.name || state.workspace?.name || "Vanya")
     .replace(/\s*(OPC|工作台).*$/i, "") || "Vanya";
+  const personalState = { ...state, userId: state.members[0]?.id || "vanya" };
+  const employeeInsights = buildEmployeeInsights(personalState);
+  const workbench = buildWorkbenchView(personalState, {
+    focusTasks: todayFocusTasks,
+    aiInsights: employeeInsights,
+    knowledgeCount: knowledge.documents.length,
+    proposedRunCount: proposedRuns
+  });
+  const dailyReview = buildDailyReview(personalState);
+  const weeklyReview = buildWeeklyReview(personalState);
 
   return (
     <main className="page-shell workspace-app">
@@ -662,16 +673,17 @@ export default async function HomePage({ searchParams }) {
         currentView={currentView}
         knowledgeReviewCount={knowledgeReviewCount}
         workspaceId={workspaceId}
+        perspective="mine"
         setupMissingCount={coverage?.percent < 80 ? coverage.missingCount : 0}
         sidebar
       />
-      <div className="shell workspace-shell">
+      <div className="shell workspace-shell" id="main-content">
         {notice ? <p className="action-feedback" role="status">{notice}</p> : null}
         <section className="scope-banner personal"><div><strong>本地个人范围</strong><span>项目、任务、评论和私人知识保存在当前本机 JSON，不会自动同步或发布到团队 Workspace。</span></div><span className="role-chip">个人工作台</span></section>
         <section className="opc-hero" hidden={currentView !== "today"}>
           <div className="dashboard-hero-main workspace-page-heading">
             <div className="dashboard-intro">
-              <div className="eyebrow">One Person Company OS</div>
+              <div className="eyebrow">我的工作</div>
               <h1>你好，{greetingName}</h1>
               <p>{todayLabel} · 已完成 {completedTasks} / {state.tasks.length} 个任务</p>
             </div>
@@ -688,20 +700,6 @@ export default async function HomePage({ searchParams }) {
               />
             </WorkspaceTools>
           </div>
-          <nav className="metric-grid" aria-label="工作台状态">
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "active" })}>
-              <span>待推进任务</span><strong>{openTaskCount}</strong><small>{today.overdue.length + today.dueToday.length} 项今日或逾期</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "active" })}>
-              <span>进行中项目</span><strong>{activeProjects.length}</strong><small>查看阶段与节点</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "closing" })}>
-              <span>待收尾项目</span><strong>{closingProjects.length}</strong><small>{closingProjects.length ? "需要完成复盘" : "当前没有待复盘"}</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "knowledge", { review: reviewKind })}>
-              <span>知识待确认</span><strong>{knowledgeReviewCount}</strong><small>{proposedRuns} 份 Codex 产物待验收</small>
-            </Link>
-          </nav>
         </section>
 
         <section
@@ -712,12 +710,12 @@ export default async function HomePage({ searchParams }) {
           <div className="dashboard-execution-grid">
             <section className="card dashboard-focus-panel">
               <div className="dashboard-panel-heading">
-                <div><span className="panel-index">01</span><h2>今日重点</h2></div>
-                <span>{today.overdue.length} 项逾期 · {today.dueToday.length} 项今天到期</span>
+                <div><span className="panel-index">今</span><h2>最重要的 3 件事</h2></div>
+                <span>{workbench.top.length}/3</span>
               </div>
-              {todayFocusTasks.length ? (
+              {workbench.top.length ? (
                 <div className="task-stack dashboard-focus-list">
-                  {todayFocusTasks.map((task) => (
+                  {workbench.top.map((task) => (
                     <TaskCard
                       key={task.id}
                       task={task}
@@ -726,8 +724,8 @@ export default async function HomePage({ searchParams }) {
                       workspaceId={workspaceId}
                     />
                   ))}
-                  {todayFocusTotal > todayFocusTasks.length ? (
-                    <Link className="dashboard-more-link" href={opcHref(workspaceId, "projects", { scope: "active" })}>还有 {todayFocusTotal - todayFocusTasks.length} 项待推进任务 →</Link>
+                  {workbench.accountable.length > workbench.top.length ? (
+                    <Link className="dashboard-more-link" href={opcHref(workspaceId, "projects", { scope: "active" })}>还有 {workbench.accountable.length - workbench.top.length} 项待推进 →</Link>
                   ) : null}
                 </div>
               ) : (
@@ -758,13 +756,16 @@ export default async function HomePage({ searchParams }) {
             </aside>
           </div>
 
-          <DashboardPlanningBoard
-            monthCalendar={monthCalendar}
-            timeline={timeline}
-            taskStatusLabels={TASK_STATUS_LABELS}
-            workspaceId={workspaceId}
-            projectsHref={opcHref(workspaceId, "projects")}
-          />
+          {workbench.aiSuggestion ? <section className="workbench-ai-strip"><span>AI 建议</span><div><strong>{workbench.aiSuggestion.content}</strong><small>依据：{workbench.aiSuggestion.why}</small></div><em>{workbench.aiSuggestion.action}</em></section> : null}
+
+          <section className="work-pools" aria-label="工作关系">
+            {[
+              ["我主责", workbench.accountable.length, "需要我对结果负责"],
+              ["我协作", workbench.collaborating.length, "我参与但不主责"],
+              ["等我处理", workbench.waitingOnMe.length, "别人正在等我的动作"],
+              ["我等待别人", workbench.waitingForOthers.length, "需要主动推进依赖"]
+            ].map(([label, count, hint]) => <div key={label}><span>{label}</span><strong>{count}</strong><small>{hint}</small></div>)}
+          </section>
 
           <div className="today-context-grid">
             <section className="card dashboard-panel">
@@ -790,23 +791,12 @@ export default async function HomePage({ searchParams }) {
             </section>
 
             <section className="card dashboard-panel">
-              <div className="dashboard-panel-heading">
-                <div><span className="panel-index">05</span><h3>近期 Codex 执行</h3></div>
-                <Link href={opcHref(workspaceId, "runs")}>查看全部记录 →</Link>
-              </div>
-              <div className="dashboard-run-list">
-                {recentRuns.length ? recentRuns.map((run) => {
-                  const task = state.tasks.find((item) => item.id === run.taskId);
-                  return (
-                    <Link className="dashboard-run-row" href={`${opcHref(workspaceId, "runs", { run: run.id })}#run-${run.id}`} key={run.id}>
-                      <span className={`run-dot status-${run.status}`} aria-hidden="true" />
-                      <span className="run-state">{RUN_STATUS_LABELS[run.status] || run.status}</span>
-                      <time>{run.createdAt.slice(11, 16)}</time>
-                      <div><strong>{task?.title || "未知任务"}</strong><small>{run.status === "running" ? "正在生成候选产物" : run.summary || run.error || "等待查看"}</small></div>
-                    </Link>
-                  );
-                }) : <EmptyState>还没有 Codex 执行记录。</EmptyState>}
-              </div>
+              <div className="dashboard-panel-heading"><div><span className="panel-index">协</span><h3>异常与等待</h3></div><Link href={opcHref(workspaceId, "review")}>进入复盘 →</Link></div>
+              <nav className="dashboard-attention-list" aria-label="异常与等待">
+                <Link className={workbench.exceptions.overdue.length ? "is-alert" : ""} href={taskHref(workbench.exceptions.overdue[0])}><span className="attention-dot" /><span><strong>逾期任务</strong><small>重新安排或完成</small></span><b>{workbench.exceptions.overdue.length}</b></Link>
+                <Link className={workbench.exceptions.blocked.length ? "is-waiting" : ""} href={taskHref(workbench.exceptions.blocked[0])}><span className="attention-dot" /><span><strong>阻塞与等待</strong><small>确认依赖是否解除</small></span><b>{workbench.exceptions.blocked.length}</b></Link>
+                <Link className={proposedRuns ? "is-review" : ""} href={opcHref(workspaceId, "runs")}><span className="attention-dot" /><span><strong>候选产物待验收</strong><small>人工确认后才算结果</small></span><b>{proposedRuns}</b></Link>
+              </nav>
             </section>
           </div>
         </section>
@@ -862,9 +852,7 @@ export default async function HomePage({ searchParams }) {
             </WorkspaceTools>
           </div>
 
-          {timeline.rows.length ? (
-            <ProjectTimeline timeline={timeline} taskStatusLabels={TASK_STATUS_LABELS} workspaceId={workspaceId} showTasks />
-          ) : null}
+          <DashboardPlanningBoard monthCalendar={monthCalendar} timeline={timeline} taskStatusLabels={TASK_STATUS_LABELS} workspaceId={workspaceId} projectsHref={opcHref(workspaceId, "projects")} />
           {scheduleSuggestions.length ? (
             <details className="card schedule-suggestions">
               <summary><span><strong>{scheduleSuggestions.length} 条排期顺延建议</strong><small>日期变化后只预览，不会自动修改真实排期。</small></span><span>查看并确认</span></summary>
@@ -1050,6 +1038,16 @@ export default async function HomePage({ searchParams }) {
               {!visibleProjects.length ? <EmptyState>这个分层当前没有项目。</EmptyState> : null}
             </div>
           </div>
+        </section>
+
+        <section id="review" className="workspace-section" hidden={currentView !== "review"}>
+          <div className="section-heading workspace-page-heading"><div><div className="eyebrow">复盘</div><h2>从结果和事件回看工作</h2><p className="section-note">草稿来自真实工作记录，不自动修改任务、项目或知识。</p></div></div>
+          <div className="review-grid"><section className="review-sheet"><header><span>今日</span><h3>{dailyReview.date}</h3><small>{dailyReview.evidence.length} 条依据</small></header><p>{dailyReview.summary}</p>{dailyReview.blockers.length ? <p><strong>阻塞：</strong>{dailyReview.blockers.join("；")}</p> : null}{dailyReview.nextActions.length ? <p><strong>下一步：</strong>{dailyReview.nextActions.join("；")}</p> : null}<ul>{dailyReview.evidence.slice(0, 8).map((item) => <li key={item.ref}>{item.text}</li>)}</ul></section><section className="review-sheet"><header><span>本周</span><h3>{weeklyReview.range}</h3><small>{weeklyReview.evidenceCount} 条事件</small></header><p>{weeklyReview.summary}</p>{weeklyReview.completed.length ? <p><strong>完成：</strong>{weeklyReview.completed.join("、")}</p> : null}{weeklyReview.recurringBlockers.length ? <p><strong>反复阻塞：</strong>{weeklyReview.recurringBlockers.join("、")}</p> : null}</section></div>
+        </section>
+
+        <section id="ai" className="workspace-section" hidden={currentView !== "ai"}>
+          <div className="section-heading workspace-page-heading"><div><div className="eyebrow">AI 助手</div><h2>基于真实工作给建议</h2><p className="section-note">观察、解释、建议；所有业务状态仍由人确认。</p></div></div>
+          <div className="ai-workspace-grid"><section className="ai-primary-panel"><span>当前建议</span>{employeeInsights.map((insight) => <article key={`${insight.type}-${insight.content}`}><h3>{insight.content}</h3><p>{insight.why}</p><strong>{insight.action}</strong></article>)}</section><aside className="ai-context-panel"><h3>可用上下文</h3><Link href={opcHref(workspaceId, "knowledge")}>知识库 <b>{knowledge.documents.length}</b></Link><Link href={opcHref(workspaceId, "runs")}>执行记录 <b>{state.runs.length}</b></Link><Link href={opcHref(workspaceId, "review")}>工作复盘 <b>{dailyReview.evidence.length}</b></Link></aside></div>
         </section>
 
         <section

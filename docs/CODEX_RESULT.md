@@ -4,6 +4,37 @@
 
 ### Version
 
+`V2.3 Experience Foundation`
+
+### Scope
+
+- Unified personal / team / management information architecture.
+- Added shared read-only workbench presentation model.
+- Added authorized mine / team perspective switch.
+- Moved calendar and timeline from Today to Projects.
+- Preserved Content, Knowledge, Runs, Supabase, JSON, Tauri, Feishu, Runner and RLS semantics.
+- Schema migration: `NONE`.
+
+### Verification
+
+- `npm test`: `78/78 PASS`.
+- `npm run build`: `PASS`.
+- 1440x900, 1024x768 and 390x844 browser checks: `PASS`, no horizontal overflow or console errors.
+- Existing content / knowledge / runs routes: `PASS`.
+- Legacy management URL -> team perspective: `PASS`.
+- Real authenticated owner requesting team perspective: `PASS`.
+- Real authenticated member requesting team perspective: forced to mine, team switch hidden, `PASS`.
+- Service role used to bypass business acceptance: `NO`.
+
+### Remaining blockers
+
+- P0: `NONE`.
+- P1: `NONE`.
+
+### Previous result
+
+### Version
+
 `V2.2.4 Notification Trigger Security Closure`
 
 ### Branch / Commit
