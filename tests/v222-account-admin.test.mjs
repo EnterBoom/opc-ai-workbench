@@ -215,7 +215,7 @@ test("V2.2.2 service role and repository boundaries stay explicit", async () => 
     (error) => error.code === "SERVICE_ROLE_REQUIRED"
   );
   const backend = await fs.readFile(path.join(process.cwd(), "lib", "backend", "supabase.mjs"), "utf8");
-  const settings = await fs.readFile(path.join(process.cwd(), "app", "settings", "integrations", "page.js"), "utf8");
+  const settings = await fs.readFile(path.join(process.cwd(), "app", "settings", "members", "page.js"), "utf8");
   assert.match(backend, /app_metadata\?\.must_change_password === true/);
   assert.match(settings, /ProvisionMemberForm/);
   await assert.rejects(fs.access(path.join(process.cwd(), "supabase", "migrations", "010_v222_account_admin.sql")));

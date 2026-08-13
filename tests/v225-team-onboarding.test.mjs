@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import {
+  BackendError,
+  assertSelfSignupAllowed,
+  provisionWorkspaceMember,
+  removeWorkspaceMember,
+  selfSignupAllowed,
+  setWorkspaceMemberRole,
+  updateWorkspaceMemberOrg
+} from "../lib/backend/supabase.mjs";
+
+const workspaceId = "11111111-1111-4111-8111-111111111111";
+const memberId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const targetId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const env = {
+  OPC_DATA_BACKEND: "supabase",
+  NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon-key",
+  SUPABASE_SERVICE_ROLE_KEY: "server-only"
+};
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+async function memberFetch(url) {
+  const pathname = new URL(url).pathname;
+  if (pathname === "/auth/v1/user") return json({ id: memberId, app_metadata: {}, user_metadata: {} });
+  if (pathname === "/rest/v1/workspace_members") return json([{ role: "member" }]);
+  return json([]);
+}
+
+test("V2.2.5 self signup defaults off and returns the API's 403 error contract", () => {
+  assert.equal(selfSignupAllowed({}), false);
+  assert.equal(selfSignupAllowed({ OPC_ALLOW_SELF_SIGNUP: "false" }), false);
+  assert.equal(selfSignupAllowed({ OPC_ALLOW_SELF_SIGNUP: "true" }), true);
+
+  assert.throws(
+    () => assertSelfSignupAllowed({ OPC_ALLOW_SELF_SIGNUP: "false" }),
+    (error) => error instanceof BackendError && error.status === 403 && error.code === "SELF_SIGNUP_DISABLED"
+  );
+});
+
+test("V2.2.5 normal members cannot forge member administration operations", async () => {
+  const options = { env, fetchImpl: memberFetch };
+  const denied = (error) => error instanceof BackendError && error.status === 403;
+  await assert.rejects(() => provisionWorkspaceMember("token", workspaceId, { email: "new@example.com", displayName: "New", role: "member" }, options), denied);
+  await assert.rejects(() => setWorkspaceMemberRole("token", workspaceId, targetId, "admin", options), denied);
+  await assert.rejects(() => updateWorkspaceMemberOrg("token", workspaceId, targetId, { position_title: "运营" }, options), denied);
+  await assert.rejects(() => removeWorkspaceMember("token", workspaceId, targetId, options), denied);
+});
+
+test("V2.2.5 UI exposes a dedicated members page and preserves one-time password handoff", async () => {
+  const [login, authForm, memberPage, provision, passwordForm, authRoute, topNav] = await Promise.all([
+    fs.readFile(path.join(process.cwd(), "app/login/page.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "components/AuthForm.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "app/settings/members/page.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "components/ProvisionMemberForm.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "components/PasswordChangeForm.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "app/api/auth/[mode]/route.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), "components/TopNav.js"), "utf8")
+  ]);
+  assert.match(login, /selfSignupAllowed/);
+  assert.match(authForm, /allowSignup \?/);
+  assert.match(memberPage, /团队成员/);
+  assert.match(memberPage, /canManage \? <FormDialog label="＋ 添加成员"/);
+  assert.match(topNav, /settings\/members\?team=/);
+  assert.match(provision, /临时密码刷新后不能再次查看/);
+  assert.match(provision, /navigator\.clipboard\.writeText/);
+  assert.doesNotMatch(provision, /localStorage|sessionStorage/);
+  assert.match(passwordForm, /result\.redirectTo/);
+  assert.match(authRoute, /redirectTo: "\/account\/workspaces"/);
+  assert.match(authRoute, /signInWithPassword\(\{ email: user\.email, password \}\)/);
+});
+
+test("V2.2.5 does not add or rewrite migrations", async () => {
+  const migrations = (await fs.readdir(path.join(process.cwd(), "supabase/migrations"))).sort();
+  assert.equal(migrations.at(-1), "010_v224_notification_trigger_security.sql");
+  assert.equal(migrations.some((name) => name.startsWith("011")), false);
+});

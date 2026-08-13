@@ -4,7 +4,22 @@ Current stable branch:
 
 `main`
 
-Current product stage: **V2.2.4 multiplayer collaboration foundation is RELEASED / ACCEPTED. V2.3 planning may begin, but implementation has not started.**
+Current product stage: **V2.2.4 multiplayer collaboration foundation is FROZEN / ACCEPTED. V2.2.5 Team Onboarding UX is IMPLEMENTED / READY FOR REVIEW. V2.3 AI Work Coach is NOT_STARTED.**
+
+## 0. Active implementation
+
+- Active plan: `docs/exec-plans/active/V2.2.5.md`.
+- Scope: team-member entry, account provisioning UX, first-login password flow and self-signup gate.
+- Migration: `NONE`; migrations 001-010 must remain unchanged.
+- Collaboration foundation changes: `NONE`.
+- Target branch: `fix/v2.2.5-team-onboarding-ux`.
+- Dedicated `/settings/members` entry and one-time account handoff: `PASS`.
+- Real first-login password-change and Team Workspace redirect: `PASS`.
+- Self-signup UI/API disabled by default: `PASS`.
+- Normal-member forged member-administration requests: `403 PASS`.
+- Existing six Demo accounts: `6/6 LOGIN PASS`; no reseed or cleanup.
+- `npm test`: `80/80 PASS`; `npm run build`: `PASS`.
+- Company public-tunnel test: `NOT_RUN — TUNNEL NOT READY`.
 
 ---
 
@@ -65,7 +80,7 @@ GitHub source review confirms that Migration 010 keeps direct authenticated INSE
 
 ## 3. Release rule
 
-There is **no active implementation plan** after the V2.2.4 release.
+The only active implementation plan is **V2.2.5 Team Onboarding UX**.
 
 Until a new Active Plan is explicitly approved:
 
@@ -76,7 +91,7 @@ Until a new Active Plan is explicitly approved:
 - do not reseed or delete the existing six Demo accounts;
 - preserve the current Demo Workspace and acceptance evidence.
 
-Only a confirmed defect may reopen the multiplayer layer.
+Only the onboarding scope in `V2.2.5.md` may change before review.
 
 ---
 

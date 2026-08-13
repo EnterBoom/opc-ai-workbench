@@ -4,11 +4,12 @@ Only one product execution plan should be active at a time.
 
 ## Current active plan
 
-**NONE — V2.2.4 is released/accepted; V2.3 has not been activated.**
+**V2.2.5 Team Onboarding UX — IMPLEMENTED / READY FOR REVIEW**
 
-Codex must not start implementation work while this file says `NONE`.
+Active plan: `docs/exec-plans/active/V2.2.5.md`.
 
-Do not execute V2.3 or any future roadmap item until a new Active Plan is explicitly created.
+V2.2.4 Multiplayer Collaboration remains `FROZEN / ACCEPTED`.
+V2.3 AI Work Coach remains `NOT_STARTED`.
 
 ## Completed / historical plans
 
@@ -24,4 +25,4 @@ Current release status is defined in:
 
 If later testing finds a P0 or P1, create a narrowly scoped V2.2.5 Active Plan from factual reproduction evidence.
 
-V2.3 may now be planned, but it must not be implemented until this file explicitly points to a V2.3 Active Plan.
+Do not implement V2.3, add migrations or change accepted collaboration logic in this plan.
