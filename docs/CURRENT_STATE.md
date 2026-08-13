@@ -4,9 +4,21 @@ Current stable branch:
 
 `main`
 
-Current product stage: **V2.3 Experience Foundation is IMPLEMENTED / ACCEPTED on top of the released V2.2.4 multiplayer collaboration foundation. V2.4 AI Work Coach remains planned and unimplemented.**
+Current product stage: **V2.3.1 Current Work Consistency Hotfix is IMPLEMENTED / ACCEPTED on top of V2.3 Experience Foundation. V2.4 AI Work Coach remains planned and unimplemented.**
 
-## 0. V2.3 Experience Foundation
+## 0. V2.3.1 Current Work Consistency Hotfix
+
+- one current-work selector across personal, team, AI and management surfaces;
+- unfinished standalone routine/adhoc work remains current;
+- project work is current only under active/waiting projects;
+- closing/done/archived and orphaned project tasks leave current work without status mutation;
+- project history, events, results and archived task detail remain available;
+- personal and cloud due notifications use the same boundary;
+- Migration 011 is remotely applied; history 001-011 confirmed;
+- `npm test`: `82/82 PASS`; `npm run build`: `PASS`;
+- real authenticated owner/member archive flow: `PASS`, service role bypass: `NO`.
+
+## 1. V2.3 Experience Foundation
 
 - shared core navigation: Today / Projects / Review / AI Assistant;
 - personal tools retained under Workflows & Tools;
@@ -24,7 +36,7 @@ Current product stage: **V2.3 Experience Foundation is IMPLEMENTED / ACCEPTED on
 
 ---
 
-## 1. Released baseline
+## 2. Released baseline
 
 Accepted release baseline:
 
@@ -42,7 +54,7 @@ GitHub source review confirms that Migration 010 keeps direct authenticated INSE
 
 ---
 
-## 2. Multiplayer collaboration layer now included
+## 3. Multiplayer collaboration layer now included
 
 ### Identity / workspace / organization
 
@@ -79,9 +91,9 @@ GitHub source review confirms that Migration 010 keeps direct authenticated INSE
 
 ---
 
-## 3. Release rule
+## 4. Release rule
 
-There is **no active implementation plan** after the V2.3 Experience Foundation acceptance.
+There is **no active implementation plan** after the V2.3.1 acceptance.
 
 Until a new Active Plan is explicitly approved:
 
@@ -96,7 +108,7 @@ Only a confirmed defect may reopen the multiplayer layer.
 
 ---
 
-## 4. Acceptance conclusion
+## 5. Acceptance conclusion
 
 On `2026-08-12`, the user independently reviewed the GitHub branch/commit chain, Migration 010 security model, authenticated SQL smoke coverage and recorded C–H multiplayer evidence, then formally accepted V2.2.4.
 
@@ -107,11 +119,12 @@ Accepted result:
 - unresolved P0: `0`;
 - unresolved P1: `0`;
 - V2.3 Experience Foundation: `IMPLEMENTED / ACCEPTED`;
+- V2.3.1 Current Work Consistency Hotfix: `IMPLEMENTED / ACCEPTED`;
 - V2.4 AI Work Coach: `PLANNED`, not automatically implemented.
 
 ---
 
-## 5. Next version gate
+## 6. Next version gate
 
 V2.4 planning may begin. Implementation requires a new explicit Active Plan.
 
@@ -119,7 +132,7 @@ If a later production/manual test finds a P0 or P1 in the released multiplayer l
 
 ---
 
-## 6. Product boundary
+## 7. Product boundary
 
 OPC remains an AI Work OS for employee work and team collaboration. It is not CRM, customer/student data management, attendance tracking, generic OA or employee surveillance.
 

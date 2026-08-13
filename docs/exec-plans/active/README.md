@@ -4,7 +4,7 @@ Only one product execution plan should be active at a time.
 
 ## Current active plan
 
-**NONE — V2.3 Experience Foundation is implemented and accepted.**
+**NONE — V2.3.1 Current Work Consistency Hotfix is implemented and accepted.**
 
 Do not start V2.4 AI Work Coach or another product change until a new Active
 Plan is explicitly approved.
@@ -17,6 +17,7 @@ Plan is explicitly approved.
 - `V2.2.3.md` — Multiplayer Privacy Closure & Full Acceptance (`PRIVACY PASS; notification/outbox P0 discovered`)
 - `../completed/V2.2.4.md` — Notification RLS Closure & Full Multiplayer Re-Acceptance (`RELEASED / ACCEPTED`)
 - `../completed/V2.3-experience-foundation.md` — Unified personal / team / management experience (`IMPLEMENTED / ACCEPTED`)
+- `../completed/V2.3.1-current-work-consistency.md` — Archived/current-work consistency (`IMPLEMENTED / ACCEPTED`)
 
 Current release status is defined in:
 

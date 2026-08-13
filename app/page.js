@@ -42,6 +42,8 @@ import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
 import { buildEmployeeInsights } from "@/lib/insights.mjs";
 import { buildDailyReview, buildWeeklyReview } from "@/lib/review.mjs";
 import { buildWorkbenchView } from "@/lib/workbench-view.mjs";
+import { currentWorkTasks } from "@/lib/domain/work-items.mjs";
+import { workspaceDateKey } from "@/lib/workspace-time.mjs";
 import { backendStatus, getAuthenticatedUser, listTeamWorkspaces, readWorkspaceSnapshot } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds, normalizeTeamSnapshot, normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import {
@@ -512,7 +514,9 @@ export default async function HomePage({ searchParams }) {
   const dependencyAnalysis = analyzeTaskDependencies(state);
   const timeline = buildProjectTimeline(activeProjects, state.tasks, dependencyAnalysis, currentView === "today" ? 30 : 30);
   const scheduleSuggestions = dependencyAnalysis.filter((item) => item.suggestion);
-  const completedTasks = state.tasks.filter((task) => task.status === "done").length;
+  const todayKey = workspaceDateKey(new Date());
+  const completedToday = state.tasks.filter((task) => task.status === "done" && (task.completedAt || "").slice(0, 10) === todayKey).length;
+  const currentTaskCount = currentWorkTasks(state).length;
   const proposedRuns = state.runs.filter((run) => run.status === "proposed").length;
   const pendingIntakeItems = state.intakeDrafts.filter(
     (draft) => ["pending", "failed"].includes(draft.status)
@@ -685,7 +689,7 @@ export default async function HomePage({ searchParams }) {
             <div className="dashboard-intro">
               <div className="eyebrow">我的工作</div>
               <h1>你好，{greetingName}</h1>
-              <p>{todayLabel} · 已完成 {completedTasks} / {state.tasks.length} 个任务</p>
+              <p>{todayLabel} · 今日完成 {completedToday} 项 · 当前待推进 {currentTaskCount} 项</p>
             </div>
             <WorkspaceTools {...workspaceToolsProps}>
               <NewTaskDialog

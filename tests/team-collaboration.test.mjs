@@ -39,7 +39,7 @@ test("team snapshot maps members, owners, assignees and nested task data", () =>
 test("Today is member-specific and includes their unassigned owned-project tasks", () => {
   const base = {
     userId: userA,
-    projects: [{ id: "p1", ownerId: userA }, { id: "p2", ownerId: userB }],
+    projects: [{ id: "p1", ownerId: userA, status: "active" }, { id: "p2", ownerId: userB, status: "active" }],
     tasks: [
       { id: "mine", projectId: "p2", assigneeId: userA, status: "planned" },
       { id: "owned", projectId: "p1", assigneeId: "", status: "in_progress" },
