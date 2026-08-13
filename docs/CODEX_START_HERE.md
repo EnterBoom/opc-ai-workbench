@@ -4,9 +4,9 @@ Read `AGENTS.md` first.
 
 ## Current implementation status
 
-There is **NO ACTIVE IMPLEMENTATION PLAN**.
+The active implementation plan is **V2.2.5 Team Onboarding UX**.
 
-The V2.2.4 multiplayer collaboration layer is released and accepted. V2.3 has not started.
+The V2.2.4 multiplayer collaboration layer is frozen and accepted. V2.3 has not started.
 
 Before doing any implementation work, read:
 
@@ -15,7 +15,7 @@ Before doing any implementation work, read:
 3. `docs/PROJECT_CONTEXT.md`
 4. `docs/DECISIONS.md`
 
-If `docs/exec-plans/active/README.md` says `NONE`, do not change product code, database migrations, information architecture or product behavior.
+Read `docs/exec-plans/active/V2.2.5.md` and implement only that scope.
 
 Do not start V2.3 automatically.
 
@@ -28,4 +28,4 @@ Useful historical evidence:
 - latest Codex execution result: `docs/CODEX_RESULT.md`
 - roadmap: `docs/ROADMAP.md`
 
-When a future version is approved, update `docs/exec-plans/active/README.md` and `docs/CURRENT_STATE.md` before implementation starts.
+Do not add a migration or change accepted collaboration behavior for V2.2.5.

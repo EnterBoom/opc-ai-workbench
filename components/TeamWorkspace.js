@@ -128,7 +128,7 @@ function ScopeBanner({ state }) {
 }
 
 function MemberPanel({ state }) {
-  return <section className="card team-member-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">◎</span><h2>协作成员</h2></div><span>{state.members.length} 人 · {state.departments?.length || 0} 部门</span></div><div className="team-member-summary-list">{state.members.slice(0, 8).map((member) => <span className="role-chip" key={member.id}>{member.name} · {member.positionTitle || ROLE_LABELS[member.role]}</span>)}</div><div className="dialog-actions"><Link className="button ghost" href={`/settings/integrations?team=${state.workspaceId}`}>{["owner", "admin"].includes(state.role) ? "管理成员与岗位" : "查看我的组织信息"}</Link></div></section>;
+  return <section className="card team-member-panel"><div className="dashboard-panel-heading"><div><span className="panel-index">◎</span><h2>协作成员</h2></div><span>{state.members.length} 人 · {state.departments?.length || 0} 部门</span></div><div className="team-member-summary-list">{state.members.slice(0, 8).map((member) => <span className="role-chip" key={member.id}>{member.name} · {member.positionTitle || ROLE_LABELS[member.role]}</span>)}</div><div className="dialog-actions"><Link className="button ghost" href={`/settings/members?team=${state.workspaceId}`}>{["owner", "admin"].includes(state.role) ? "管理成员与岗位" : "查看我的组织信息"}</Link></div></section>;
 }
 
 function CommentThread({ state, targetType, targetId, title }) {

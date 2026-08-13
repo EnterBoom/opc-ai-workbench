@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
-import { backendStatus } from "@/lib/backend/supabase.mjs";
+import { backendStatus, selfSignupAllowed } from "@/lib/backend/supabase.mjs";
 
 export default async function LoginPage({ searchParams }) {
   const status = backendStatus();
   const params = await searchParams;
-  return <main className="page-shell"><div className="shell shell-narrow auth-shell"><Link className="brand-link" href="/"><span className="brand-mark">OPC</span><span className="brand-copy"><strong>OPC 协作型工作台</strong><small>邮箱账号</small></span></Link><section className="card auth-card"><div className="eyebrow">账号</div><h1>登录或创建个人工作台</h1><p className="muted">每位用户拥有个人工作台，也可以加入团队工作台。</p>{params?.verified ? <p className="notice">邮箱已验证，请登录。</p> : null}{params?.passwordChanged ? <p className="notice">密码已更新，请使用新密码重新登录。</p> : null}<AuthForm enabled={status.enabled} disabledReason={status.message} /></section></div></main>;
+  const allowSignup = selfSignupAllowed();
+  return <main className="page-shell"><div className="shell shell-narrow auth-shell"><Link className="brand-link" href="/"><span className="brand-mark">OPC</span><span className="brand-copy"><strong>OPC 工作台</strong><small>团队账号</small></span></Link><section className="card auth-card"><div className="eyebrow">账号</div><h1>{allowSignup ? "登录或创建账号" : "登录"}</h1><p className="muted">使用团队管理员提供的邮箱和密码登录。</p>{params?.verified ? <p className="notice">邮箱已验证，请登录。</p> : null}{params?.passwordChanged ? <p className="notice">密码已更新，请使用新密码重新登录。</p> : null}<AuthForm enabled={status.enabled} disabledReason={status.message} allowSignup={allowSignup} /></section></div></main>;
 }

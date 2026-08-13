@@ -23,7 +23,7 @@ export function PasswordChangeForm() {
       setMessage(result.error || "密码更新失败");
       return;
     }
-    window.location.href = result.reloginRequired ? "/login?passwordChanged=1" : "/";
+    window.location.href = result.redirectTo || (result.reloginRequired ? "/login?passwordChanged=1" : "/account/workspaces");
   };
   return <form className="stack-form auth-form" onSubmit={submit}><label className="field-label">新密码<input name="password" type="password" minLength={8} autoComplete="new-password" required /></label><label className="field-label">再次输入<input name="confirmation" type="password" minLength={8} autoComplete="new-password" required /></label><button className="button" type="submit">保存新密码</button>{message ? <p role="status">{message}</p> : null}</form>;
 }

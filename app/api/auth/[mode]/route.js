@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   BackendError,
+  assertSelfSignupAllowed,
   backendStatus,
   changePasswordWithServiceRole,
   getAuthenticatedUser,
@@ -47,6 +48,7 @@ async function readJson(request) {
 export async function POST(request, { params }) {
   try {
     const { mode } = await params;
+    if (mode === "signup") assertSelfSignupAllowed();
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     if (!isSameRequestOrigin(request)) throw new BackendError("请求来源无效", 403);
@@ -81,20 +83,14 @@ export async function POST(request, { params }) {
     if (mode === "change-password") {
       const { password = "" } = await readJson(request);
       const accessToken = request.cookies.get("opc_access_token")?.value || "";
-      await changePasswordWithServiceRole(accessToken, password);
-      const refreshToken = request.cookies.get("opc_refresh_token")?.value || "";
-      if (!refreshToken) {
-        const response = NextResponse.json({ ok: true, reloginRequired: true });
-        clearSession(response);
-        return response;
-      }
+      const user = await changePasswordWithServiceRole(accessToken, password);
       try {
-        const session = await refreshAuthSession({ refreshToken });
-        const response = NextResponse.json({ ok: true, reloginRequired: false });
+        const session = await signInWithPassword({ email: user.email, password });
+        const response = NextResponse.json({ ok: true, reloginRequired: false, redirectTo: "/account/workspaces" });
         setSession(response, session);
         return response;
       } catch {
-        const response = NextResponse.json({ ok: true, reloginRequired: true });
+        const response = NextResponse.json({ ok: true, reloginRequired: true, redirectTo: "/login?passwordChanged=1" });
         clearSession(response);
         return response;
       }
@@ -116,7 +112,8 @@ export async function POST(request, { params }) {
     const response = NextResponse.json({
       ok: true,
       emailVerificationRequired: mode === "signup" && !result?.access_token,
-      mustChangePassword: mustChangePassword(result?.user)
+      mustChangePassword: mustChangePassword(result?.user),
+      redirectTo: mustChangePassword(result?.user) ? "/account/password" : "/account/workspaces"
     });
     setSession(response, result);
     return response;

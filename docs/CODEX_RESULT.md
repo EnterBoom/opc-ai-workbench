@@ -21,6 +21,65 @@
 
 ### Version
 
+`V2.2.5 Team Onboarding UX`
+
+### Branch / Baseline
+
+- Branch: `fix/v2.2.5-team-onboarding-ux`
+- Baseline: `35d9bc63733e85d899c466a39f575023b62f94aa` (`origin/main`)
+- Active Plan: `docs/exec-plans/active/V2.2.5.md`
+
+### Scope delivered
+
+- Added a clear `/settings/members` owner/admin entry and reused the existing
+  Provision Member backend, form and member-management actions.
+- Added one-time account handoff content with copy, continue and finish actions.
+- Added `OPC_ALLOW_SELF_SIGNUP`, default `false`; login UI hides signup and the
+  signup API returns `403 SELF_SIGNUP_DISABLED`.
+- Preserved the server-side password gate and fixed the real post-password-change
+  session by signing in with the new password before routing to Team Workspace selection.
+- Added unique-team direct routing, multi-team selection and no-team contact-admin state.
+- No collaboration model, RLS, notification/outbox or migration change.
+
+### Real authenticated acceptance
+
+| Case | Status |
+|---|---|
+| Owner creates employee with role and organization data | PASS |
+| Temporary password returned once | PASS |
+| Existing account attach / already-member idempotency | PASS |
+| Temporary login forced to `/account/password` | PASS |
+| Password change creates a fresh session | PASS |
+| One Team Workspace redirects directly to Today | PASS |
+| New-password relogin skips password gate | PASS |
+| Member forged provision/role/org/remove | 403 PASS |
+| Admin attempts to change/remove Owner | REJECTED; OWNER UNCHANGED |
+| Member directory privacy | PASS |
+| Existing Demo accounts | 6/6 LOGIN PASS |
+| Direct signup with default config | 403 SELF_SIGNUP_DISABLED |
+
+### Verification
+
+- `npm test`: `80/80 PASS`.
+- `npm run build`: `PASS`.
+- Workspace isolation / directory privacy: `PASS`.
+- V2.2.4 collaboration and notification-security regression: `PASS`.
+- Migration: `NONE`; migrations 001-010 changed: `NO`.
+- Business collaboration logic changed: `NO`.
+- V2.3 started: `NO`.
+- Company public-tunnel test: `NOT_RUN — TUNNEL NOT READY`.
+
+### Remaining blockers
+
+- P0: `0`.
+- P1: `0`.
+- Company-wide public-network test remains pending until the tunnel branch is
+  completed and reviewed separately.
+
+## Previous Execution Result
+
+### Version
+
 `V2.2.4 Notification Trigger Security Closure`
 
 ### Branch / Commit

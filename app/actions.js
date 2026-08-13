@@ -864,6 +864,13 @@ function teamSettingsUrl(workspaceId, notice = "") {
   return `/settings/integrations${query.size ? `?${query}` : ""}`;
 }
 
+function teamMemberSettingsUrl(formData, workspaceId, notice = "") {
+  const query = new URLSearchParams({ team: workspaceId, ...(notice ? { notice } : {}) });
+  return String(formData.get("returnTo") || "") === "members"
+    ? `/settings/members?${query}`
+    : teamSettingsUrl(workspaceId, notice);
+}
+
 export async function logoutTeamAccountAction() {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("opc_access_token")?.value || "";
@@ -896,7 +903,8 @@ export async function updateTeamMemberRoleAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/settings/integrations");
-  redirect(teamSettingsUrl(workspaceId, notice));
+  revalidatePath("/settings/members");
+  redirect(teamMemberSettingsUrl(formData, workspaceId, notice));
 }
 
 export async function removeTeamMemberAction(formData) {
@@ -908,7 +916,8 @@ export async function removeTeamMemberAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/settings/integrations");
-  redirect(teamSettingsUrl(workspaceId, notice));
+  revalidatePath("/settings/members");
+  redirect(teamMemberSettingsUrl(formData, workspaceId, notice));
 }
 
 function teamTodayDate() {
@@ -1101,7 +1110,8 @@ export async function updateTeamMemberOrgAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(String(formData.get("returnTo") || "") === "settings" ? teamSettingsUrl(workspaceId, notice === "team-project-updated" ? "member-updated" : notice) : teamUrl(workspaceId, "projects", { notice }));
+  revalidatePath("/settings/members");
+  redirect(["settings", "members"].includes(String(formData.get("returnTo") || "")) ? teamMemberSettingsUrl(formData, workspaceId, notice === "team-project-updated" ? "member-updated" : notice) : teamUrl(workspaceId, "projects", { notice }));
 }
 
 export async function createTeamMilestoneAction(formData) {
