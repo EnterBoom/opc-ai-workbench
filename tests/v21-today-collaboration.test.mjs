@@ -84,7 +84,8 @@ test("V2.1 Today quick-add form pins returnView=today and plannedDate=today", as
   assert.match(source, /name="returnView" value="today"/);
   assert.match(source, /name="plannedDate" value=\{today\}/);
   assert.match(source, /name="assigneeId" value=\{state\.userId\}/);
-  assert.match(source, /name="summary" rows=\{2\} \/><\/label><label className="field-label">协作人/);
+  assert.match(source, /name="title" placeholder="今天要推进什么"/);
+  assert.match(source, /action=\{createTeamTaskAction\}/);
   assert.match(actionSource, /const plannedDateInput = String\(formData\.get\("plannedDate"\) \|\| ""\)\.trim\(\)\.slice\(0, 10\);/);
   assert.match(actionSource, /const plannedDate = plannedDateInput \|\| \(returnView === "today" \? teamTodayDate\(\) : null\);/);
   assert.match(actionSource, /redirect\(returnView === "today"/);

@@ -109,15 +109,16 @@ test("V2.2 migration uses safe OLD/NEW branches and adds collaboration notificat
 
 test("V2.2 management page feeds raw state into manager insights", async () => {
   const page = await fs.readFile(path.join(process.cwd(), "app", "management", "[id]", "page.js"), "utf8");
-  const component = await fs.readFile(path.join(process.cwd(), "components", "ManagementDashboard.js"), "utf8");
-  assert.match(page, /buildManagerInsights\(state\)/);
-  assert.match(page, /managerInsights=/);
+  const component = await fs.readFile(path.join(process.cwd(), "components", "TeamWorkspace.js"), "utf8");
+  assert.match(page, /perspective=team/);
+  assert.match(component, /buildManagerInsights\(state\)/);
   assert.doesNotMatch(component, /buildManagerInsights\(dashboard\)/);
 });
 
 test("V2.2 team navigation exposes only collaboration-facing top-level modules", async () => {
-  const source = await fs.readFile(path.join(process.cwd(), "components", "TopNav.js"), "utf8");
-  assert.match(source, /label: "03 复盘"/);
-  assert.match(source, /label: "04 AI"/);
-  assert.match(source, /if \(teamWorkspaceId\)/);
+  const nav = await fs.readFile(path.join(process.cwd(), "components", "TopNav.js"), "utf8");
+  const model = await fs.readFile(path.join(process.cwd(), "lib", "workbench-view.mjs"), "utf8");
+  assert.match(model, /view: "review", label: "复盘"/);
+  assert.match(model, /view: "ai", label: "AI 助手"/);
+  assert.match(nav, /if \(teamWorkspaceId\) return core/);
 });

@@ -5,25 +5,20 @@ import { backendStatus, listTeamWorkspaces } from "@/lib/backend/supabase.mjs";
 import { normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { SidebarToggle } from "@/components/SidebarToggle";
+import { CORE_WORKBENCH_VIEWS, PERSONAL_TOOL_VIEWS, canViewTeamPerspective } from "@/lib/workbench-view.mjs";
 
-function buildNavItems(workspaceId, teamWorkspaceId) {
+function buildNavItems(workspaceId, teamWorkspaceId, perspective) {
   const suffix = teamWorkspaceId ? `team=${teamWorkspaceId}&` : workspaceId ? `workspace=${workspaceId}&` : "";
-  if (teamWorkspaceId) {
-    return [
-      { href: `/?${suffix}view=today`, view: "today", label: "01 Today", icon: "⌂" },
-      { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
-      { href: `/?${suffix}view=review`, view: "review", label: "03 复盘", icon: "↺" },
-      { href: `/?${suffix}view=ai`, view: "ai", label: "04 AI", icon: "◇" }
-    ];
-  }
-  return [
-    { href: `/?${suffix}view=today`, view: "today", label: "01 Today", icon: "⌂" },
-    { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
-    { href: `/?${suffix}view=content`, view: "content", label: "03 内容运营", icon: "✎" },
-    { href: `/?${suffix}view=knowledge`, view: "knowledge", label: "04 知识与 AI", icon: "◇" },
-    { href: `/?${suffix}view=runs`, view: "runs", label: "05 执行记录", icon: "▷" },
-    { href: `/?${suffix}view=review`, view: "review", label: "06 复盘", icon: "↺" }
-  ];
+  const core = CORE_WORKBENCH_VIEWS.map((item) => ({
+    ...item,
+    href: `/?${suffix}view=${item.view}&perspective=${perspective}`
+  }));
+  if (teamWorkspaceId) return core;
+  return [...core, ...PERSONAL_TOOL_VIEWS.map((item) => ({
+    ...item,
+    group: "tools",
+    href: `/?${suffix}view=${item.view}&perspective=mine`
+  }))];
 }
 
 function onboardingItems(id) {
@@ -52,7 +47,9 @@ export async function TopNav({
   knowledgeReviewCount = 0,
   setupMissingCount = 0,
   setupMode = false,
-  sidebar = false
+  sidebar = false,
+  perspective = "mine",
+  role = ""
 }) {
   const isStart = currentPath === "/start";
   const isOnboarding = Boolean(workspaceId && setupMode);
@@ -73,11 +70,13 @@ export async function TopNav({
     }
   }
   const currentTeamWorkspace = teamWorkspace || accessibleTeamWorkspaces.find((item) => item.id === teamWorkspaceId);
+  const canManage = Boolean(teamWorkspaceId && canViewTeamPerspective(role || currentTeamWorkspace?.role));
+  const activePerspective = perspective === "team" && canManage ? "team" : "mine";
   const navItems = isStart && !workspaceId
     ? [{ href: "/start", label: "01 基础资料" }]
     : isOnboarding
       ? onboardingItems(workspaceId)
-      : buildNavItems(workspaceId, teamWorkspaceId);
+      : buildNavItems(workspaceId, teamWorkspaceId, activePerspective);
 
   return (
     <div className={`top-nav-wrap${sidebar ? " workspace-nav" : ""}`}>
@@ -86,14 +85,15 @@ export async function TopNav({
           <Link className="brand-link" href={teamWorkspaceId ? `/?team=${teamWorkspaceId}&view=today` : workspaceId ? `/?workspace=${workspaceId}&view=today` : "/"}>
             <span className="brand-mark">OPC</span>
             <span className="brand-copy">
-              <strong>{teamWorkspaceId ? "OPC 协作型工作台" : "OPC 个人工作台"}</strong>
-              <small>Knowledge-driven operating console</small>
+              <strong>OPC 工作台</strong>
+              <small>{teamWorkspaceId ? "团队协作与每日推进" : "个人工作与知识协作"}</small>
             </span>
           </Link>
           {sidebar ? <SidebarToggle /> : null}
         </div>
 
         <div className="nav-links">
+          {!isOnboarding && !isStart ? <span className="nav-section-label">核心工作</span> : null}
           {navItems.map((item) => {
             const labelParts = item.label.match(/^(\d{2})\s+(.+)$/);
             const itemPath = item.href.split("?")[0];
@@ -104,8 +104,9 @@ export async function TopNav({
                 ? currentPath === itemPath
                 : currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
             return (
+              <span className={item.group === "tools" ? "nav-tool-item" : "nav-core-item"} key={item.href}>
+                {item.group === "tools" && navItems.findIndex((entry) => entry.href === item.href) === navItems.findIndex((entry) => entry.group === "tools") ? <span className="nav-section-label">工作流与工具</span> : null}
               <Link
-                key={item.href}
                 className={`nav-link${isActive ? " active" : ""}`}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
@@ -123,6 +124,7 @@ export async function TopNav({
                   </span>
                 ) : null}
               </Link>
+              </span>
             );
           })}
           {!isOnboarding && workspaceId && setupMissingCount > 0 ? (
@@ -157,6 +159,10 @@ export async function TopNav({
             {!isDemo ? <Link href="/login">团队账号登录</Link> : null}
             {!isDemo ? <Link href="/start">+ 初始化新工作台</Link> : null}
           </WorkspaceSwitcher>
+          {!isOnboarding && !isStart && teamWorkspaceId ? <div className="perspective-switch" aria-label="工作视角">
+            <Link className={activePerspective === "mine" ? "active" : ""} href={`/?team=${teamWorkspaceId}&view=${currentView}&perspective=mine`}>我的工作</Link>
+            {canManage ? <Link className={activePerspective === "team" ? "active" : ""} href={`/?team=${teamWorkspaceId}&view=${currentView}&perspective=team`}>团队态势</Link> : null}
+          </div> : null}
         </div>
       </nav>
     </div>

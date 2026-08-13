@@ -162,7 +162,27 @@ V2.2.4 was accepted on `2026-08-12`. V2.3 planning may begin, but implementation
 
 ---
 
-# V2.3 — AI Work Coach
+# V2.3 — Experience Foundation
+
+**STATUS: IMPLEMENTED / ACCEPTED**
+
+Goal: make personal execution, team collaboration and management intervention
+feel like perspectives over one work system instead of three separate products.
+
+Delivered:
+
+- one sidebar with Today / Projects / Review / AI Assistant;
+- personal workflow tools retained in a secondary group;
+- mine / team perspective switch with owner/admin authorization;
+- shared read-only presentation model for personal and team work;
+- Today focused on Top 3, four collaboration pools, exceptions, one AI suggestion and project movement;
+- calendar and timeline moved into Projects;
+- legacy management URL consolidated into the team perspective;
+- no schema, RLS, Runner, Feishu or AI-authority change.
+
+---
+
+# V2.4 — AI Work Coach
 
 **STATUS: PLANNED — DO NOT IMPLEMENT YET**
 

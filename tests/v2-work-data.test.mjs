@@ -182,7 +182,7 @@ test("daily and weekly review are built from results and events without mutating
   const state = normalizeTeamSnapshot({
     workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "member", userId: "a",
     workspace_members: [{ user_id: "a", role: "member", profiles: { display_name: "阿雅" } }],
-    projects: [{ id: "p1", name: "增长项目" }],
+    projects: [{ id: "p1", name: "增长项目", status: "active" }],
     tasks: [{ id: "t1", project_id: "p1", title: "素材确认", status: "in_progress", completed_at: null, end_date: "2026-08-07" }],
     task_metrics: [], task_checklist: [],
     work_results: [{ id: "w1", work_item_id: "t1", user_id: "a", summary: "三组素材通过", next_action: "明早投放", submitted_at: "2026-08-07T09:00:00Z" }],
@@ -216,7 +216,7 @@ test("employee insights warn on overdue and blockers without mutating state", ()
   const state = normalizeTeamSnapshot({
     workspace: { id: workspaceId, name: "运营组", kind: "team" }, workspaceId, role: "member", userId: "a",
     workspace_members: [{ user_id: "a", role: "member", profiles: { display_name: "阿雅" } }],
-    projects: [{ id: "p1", name: "增长项目" }],
+    projects: [{ id: "p1", name: "增长项目", status: "active" }],
     tasks: [
       { id: "t1", project_id: "p1", title: "逾期任务", status: "in_progress", assignee_id: "a", end_date: "2026-08-01" },
       { id: "t2", project_id: "p1", title: "等待素材", status: "waiting", assignee_id: "a", blocker: "等设计图", end_date: "2026-08-10" }

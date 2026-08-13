@@ -1,5 +1,18 @@
 # OPC Cloud Multiplayer Acceptance Result
 
+## V2.3.1 Current Work Consistency Acceptance
+
+- Date: `2026-08-13`
+- Branch: `codex/v23-experience-foundation`
+- Migration 011: `REMOTE APPLIED`; history `001-011 CONFIRMED`.
+- Live due-notification function: `SECURITY DEFINER`, fixed `search_path`, only `service_role` may execute.
+- Real authenticated owner/member archive flow: `PASS`.
+- Before archive, the member could see the trace task; after archive it left member Top 3/current pools and owner management attention.
+- The archived project and task remained readable in project history; task status remained `planned`.
+- Owner team perspective: `PASS`; normal member requesting team perspective was forced to mine: `PASS`.
+- Service role used to bypass business acceptance: `NO`.
+- Invalid unread due notifications: `0`; invalid pending/processing outbox rows: `0`.
+
 ## Run
 
 - Version: `V2.2.4 Notification Trigger Security Closure`

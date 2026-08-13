@@ -4,6 +4,77 @@
 
 ### Version
 
+`V2.3.1 Current Work Consistency Hotfix`
+
+### Scope
+
+- Added one read-only current-work task selector for personal/team Today, AI and management.
+- Excluded closing/done/archived/orphaned project tasks without changing task state.
+- Preserved standalone routine/adhoc work and all project/review history.
+- Added Migration 011 for due notifications and historical invalid-reminder retirement.
+- New business tables/fields/dependencies: `NONE`.
+
+### Migration
+
+- Migration 011 local: `PRESENT`.
+- Migration 011 cloud: `APPLIED`.
+- Remote migration history: `001-011 CONFIRMED`.
+- `enqueue_due_notifications(date)`: `SECURITY DEFINER`, `search_path=public, pg_temp`, only `service_role` EXECUTE.
+- Invalid unread due notifications after migration: `0`.
+- Invalid pending/processing outbox rows after migration: `0`.
+
+### Verification
+
+- `npm test`: `82/82 PASS`.
+- `npm run build`: `PASS`.
+- Personal archived-data regression: Top 3 `0`, current work `0`, invalid unread `0`, AI/page consistent.
+- Archived project history: project plus all three original tasks remain visible.
+- 1440x900 / 1024x768 / 390x844: `PASS`, no horizontal overflow or console errors.
+- Real authenticated owner/member flow: task visible before archive; absent from member Top 3/current pools and owner attention after archive; history retained; task status remains `planned`.
+- Owner team perspective: `PASS`; normal member forced to mine perspective: `PASS`.
+- Service role used to bypass business acceptance: `NO`.
+
+### Remaining blockers
+
+- P0: `NONE`.
+- P1: `NONE`.
+- Outside scope: health script defaults to port 3002; the 3006 preview must be checked directly.
+
+### Previous result
+
+### Version
+
+`V2.3 Experience Foundation`
+
+### Scope
+
+- Unified personal / team / management information architecture.
+- Added shared read-only workbench presentation model.
+- Added authorized mine / team perspective switch.
+- Moved calendar and timeline from Today to Projects.
+- Preserved Content, Knowledge, Runs, Supabase, JSON, Tauri, Feishu, Runner and RLS semantics.
+- Schema migration: `NONE`.
+
+### Verification
+
+- `npm test`: `78/78 PASS`.
+- `npm run build`: `PASS`.
+- 1440x900, 1024x768 and 390x844 browser checks: `PASS`, no horizontal overflow or console errors.
+- Existing content / knowledge / runs routes: `PASS`.
+- Legacy management URL -> team perspective: `PASS`.
+- Real authenticated owner requesting team perspective: `PASS`.
+- Real authenticated member requesting team perspective: forced to mine, team switch hidden, `PASS`.
+- Service role used to bypass business acceptance: `NO`.
+
+### Remaining blockers
+
+- P0: `NONE`.
+- P1: `NONE`.
+
+### Previous result
+
+### Version
+
 `V2.2.4 Notification Trigger Security Closure`
 
 ### Branch / Commit
