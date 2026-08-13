@@ -9,6 +9,7 @@
     "start": "next start",
     "serve": "next start -H 127.0.0.1 -p 3002",
     "serve:lan": "next start -H 0.0.0.0 -p 3002",
+    "company-test": "node scripts/company-test.mjs",
     "health": "node scripts/health-check.mjs",
     "desktop": "tauri",
     "desktop:dev": "tauri dev",

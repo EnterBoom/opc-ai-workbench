@@ -11,6 +11,7 @@ import {
   signUpWithEmail,
   verifyEmailToken
 } from "@/lib/backend/supabase.mjs";
+import { isSameRequestOrigin } from "@/lib/request-origin.mjs";
 
 function setSession(response, session) {
   if (!session?.access_token) return;
@@ -43,19 +44,12 @@ async function readJson(request) {
   }
 }
 
-function isSameOrigin(request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  const host = (value) => new URL(value).hostname.replace(/^(localhost|0\.0\.0\.0)$/, "127.0.0.1");
-  return host(origin) === host(request.url);
-}
-
 export async function POST(request, { params }) {
   try {
     const { mode } = await params;
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
-    if (!isSameOrigin(request)) throw new BackendError("请求来源无效", 403);
+    if (!isSameRequestOrigin(request)) throw new BackendError("请求来源无效", 403);
 
     if (mode === "logout") {
       const token = request.cookies.get("opc_access_token")?.value || "";

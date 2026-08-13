@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Company Test Tunnel Result
+
+- Branch: `chore/company-test-tunnel`.
+- Scope: temporary Cloudflare Quick Tunnel startup tooling only; no collaboration business or database change.
+- `cloudflared`: `2026.7.3`, installed with Homebrew.
+- OPC local production mode: `PASS` on `http://127.0.0.1:3002`.
+- Public HTTPS Tunnel: `PASS`.
+- Existing Demo account login/session refresh: `PASS`.
+- Workspace / Today / Projects: `PASS`.
+- Task API same-origin handling through Tunnel: `PASS`; verification performed without changing Supabase data.
+- Two independent Demo sessions retained their own user/workspace scope: `PASS`.
+- Origin compatibility change: compare browser Origin to the real HTTP Host; arbitrary and forwarded-only hosts remain rejected.
+- `npm test`: `77/77 PASS`.
+- `npm run build`: `PASS`.
+- Database migration: `NONE`.
+- Business logic changed: `NO`.
+
 ## Latest Execution Result
 
 ### Version

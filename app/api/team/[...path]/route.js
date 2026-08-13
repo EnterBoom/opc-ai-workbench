@@ -17,6 +17,7 @@ import {
   updateWorkspaceMemberOrg,
   updateWorkspaceRow
 } from "@/lib/backend/supabase.mjs";
+import { isSameRequestOrigin } from "@/lib/request-origin.mjs";
 import {
   acceptAssistantRun,
   enqueueRunnerJob,
@@ -26,13 +27,6 @@ import {
 
 function accessToken(request) {
   return request.cookies.get("opc_access_token")?.value || "";
-}
-
-function assertSameOrigin(request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return;
-  const host = (value) => new URL(value).hostname.replace(/^(localhost|0\.0\.0\.0)$/, "127.0.0.1");
-  if (host(origin) !== host(request.url)) throw new BackendError("请求来源无效", 403);
 }
 
 function failure(error) {
@@ -92,7 +86,7 @@ export async function GET(request, context) {
 
 export async function POST(request, context) {
   try {
-    assertSameOrigin(request);
+    if (!isSameRequestOrigin(request)) throw new BackendError("请求来源无效", 403);
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     const path = await parts(context);
@@ -138,7 +132,7 @@ export async function POST(request, context) {
 
 export async function PATCH(request, context) {
   try {
-    assertSameOrigin(request);
+    if (!isSameRequestOrigin(request)) throw new BackendError("请求来源无效", 403);
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     const path = await parts(context);
@@ -172,7 +166,7 @@ export async function PATCH(request, context) {
 
 export async function DELETE(request, context) {
   try {
-    assertSameOrigin(request);
+    if (!isSameRequestOrigin(request)) throw new BackendError("请求来源无效", 403);
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
     const path = await parts(context);
