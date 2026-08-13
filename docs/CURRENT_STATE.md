@@ -20,6 +20,10 @@ Current product stage: **V2.2.4 multiplayer collaboration foundation is FROZEN /
 - Existing six Demo accounts: `6/6 LOGIN PASS`; no reseed or cleanup.
 - `npm test`: `80/80 PASS`; `npm run build`: `PASS`.
 - Company public-tunnel test: `NOT_RUN — TUNNEL NOT READY`.
+- Supabase project public signup: `DISABLED`; direct anon signup: `DENIED`.
+- Owner/admin provisioning remains on the Auth Admin API and passed with signup disabled.
+- P0 security closure tests: `81/81 PASS`; production build: `PASS`.
+- Local Cloudflare Quick Tunnel client and residual process/service/config: `REMOVED / NONE`.
 
 ---
 
