@@ -73,8 +73,32 @@
 
 - P0: `0`.
 - P1: `0`.
-- Company-wide public-network test remains pending until the tunnel branch is
-  completed and reviewed separately.
+- Company-wide public-network deployment remains a separate domestic-cloud task.
+
+### P0 security re-acceptance
+
+- Supabase project `vijucpzkomybahtpeadw`: `disable_signup=true`.
+- Email/password provider: `ENABLED`.
+- Direct anonymous signup: `DENIED (422 signup_disabled)`; created profiles: `0`.
+- OPC signup API: `403 SELF_SIGNUP_DISABLED`.
+- Provisioning Auth path: service-role Auth Admin `POST /auth/v1/admin/users`;
+  `email_confirm=true`; public signup is not used.
+- Real Owner provisioning after project signup was disabled: `PASS`.
+- Auth user, email identity, Profile, personal Workspace, team membership and
+  organization configuration: `PASS`.
+- Temporary password login → `/account/password` → new session → unique Team
+  Workspace Today → new-password relogin: `PASS`.
+- Existing-account attach: `PASS`; second Auth user not created.
+- Member forged provision/role/org/remove: `403 PASS`.
+- Admin Owner role/removal attempts: `REJECTED`; Owner unchanged.
+- Existing six Demo accounts: `6/6 LOGIN PASS`.
+- Test account cleanup: Auth/Profile/Workspace/membership all `0` remaining.
+- Service Role client exposure: `NONE`.
+- `npm test`: `81/81 PASS`; `npm run build`: `PASS`.
+- Migration: `NONE`; migrations 001-010 changed: `NO`.
+- Local Cloudflare cleanup: Homebrew `cloudflared` removed; remaining process,
+  service and `~/.cloudflared` residue: `NONE`.
+- Tunnel-related files are already in `main@8730b0e` and were preserved.
 
 ## Previous Execution Result
 

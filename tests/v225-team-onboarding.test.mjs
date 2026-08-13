@@ -76,6 +76,18 @@ test("V2.2.5 UI exposes a dedicated members page and preserves one-time password
   assert.match(authRoute, /signInWithPassword\(\{ email: user\.email, password \}\)/);
 });
 
+test("V2.2.5 provisioning uses the server-only Auth Admin path, never public signup", async () => {
+  const backend = await fs.readFile(path.join(process.cwd(), "lib", "backend", "supabase.mjs"), "utf8");
+  const start = backend.indexOf("export async function provisionWorkspaceMember");
+  const end = backend.indexOf("export async function changePasswordWithServiceRole", start);
+  const provision = backend.slice(start, end);
+  assert.match(provision, /serviceRequest\("\/auth\/v1\/admin\/users"/);
+  assert.match(provision, /email_confirm:\s*true/);
+  assert.match(provision, /must_change_password:\s*true/);
+  assert.doesNotMatch(provision, /\/auth\/v1\/signup|signUpWithEmail/);
+  assert.equal(backend.includes("NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY"), false);
+});
+
 test("V2.2.5 does not add or rewrite migrations", async () => {
   const migrations = (await fs.readdir(path.join(process.cwd(), "supabase/migrations"))).sort();
   assert.equal(migrations.at(-1), "010_v224_notification_trigger_security.sql");
