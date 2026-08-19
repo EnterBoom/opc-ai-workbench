@@ -11,7 +11,7 @@ const allowedOpenId = process.env.FEISHU_ALLOWED_OPEN_ID || "";
 const status = teamFeishuStatus();
 
 if (!appId || !appSecret || (status.teamMode && !status.enabled)) {
-  console.error(`飞书机器人未启用：缺少 ${status.missing.join("、") || "FEISHU_APP_ID、FEISHU_APP_SECRET"}。`);
+  console.error(`珠峰 AI 工作助理未启用：缺少 ${status.missing.join("、") || "FEISHU_APP_ID、FEISHU_APP_SECRET"}。`);
   process.exit(2);
 }
 
@@ -47,11 +47,11 @@ async function handleLocalMessage(data) {
   try { text = JSON.parse(message.content || "{}").text || ""; } catch {}
   const command = parseFeishuCommand(text);
   if (!feishu.boundOpenId && command.type !== "bind") {
-    await sendText(chatId, "这台 OPC 还没有绑定飞书用户。请先发送：绑定工作台");
+    await sendText(chatId, "这台工作台还没有绑定飞书用户。请先发送：绑定工作台");
     return;
   }
   if (feishu.boundOpenId && feishu.boundOpenId !== openId) {
-    await sendText(chatId, "这个本地 JSON 工作台已绑定其他用户，未修改工作台。");
+    await sendText(chatId, "这个本地工作台已绑定其他用户，未修改工作台。");
     return;
   }
   await bindFeishuChat(openId, chatId, workspaceId);
@@ -95,7 +95,12 @@ async function handleMessage(data) {
     data,
     service: teamService,
     sendText,
-    recordLocal: ({ workspaceId: targetWorkspace, content }) => createIntakeDraft({ title: `飞书记录：${content.replace(/\s+/g, " ").slice(0, 32)}`, content, sourcePath: "飞书机器人", kind: "feishu_capture" }, targetWorkspace)
+    recordLocal: ({ workspaceId: targetWorkspace, content }) => createIntakeDraft({
+      title: `工作记录：${content.replace(/\s+/g, " ").slice(0, 32)}`,
+      content,
+      sourcePath: "珠峰 AI 工作助理",
+      kind: "feishu_work_record"
+    }, targetWorkspace)
   });
 }
 
@@ -106,7 +111,7 @@ const wsClient = new Lark.WSClient({
   wsConfig: { pingTimeout: 10 },
   loggerLevel: Lark.LoggerLevel.info,
   onReady: () => {
-    console.log(`飞书机器人已连接；${status.teamMode ? "多成员通知队列" : "本地单用户模式"}，每日 ${pushTime} 推送。`);
+    console.log(`珠峰 AI 工作助理已连接；${status.teamMode ? "多成员工作记录与通知模式" : "本地单用户模式"}，每日 ${pushTime} 推送。`);
     if (!teamService) updateFeishuIntegration({ connectionStatus: "connected", lastConnectedAt: new Date().toISOString(), lastError: "" }, workspaceId).catch(console.error);
   },
   onReconnecting: () => !teamService && updateFeishuIntegration({ connectionStatus: "reconnecting" }, workspaceId).catch(console.error),
