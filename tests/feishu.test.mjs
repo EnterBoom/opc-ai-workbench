@@ -105,10 +105,13 @@ test("help works before binding while work writes stay bound", async () => {
   const sent = [];
   const sendText = async (_chatId, text) => sent.push(text);
   assert.equal((await processTeamFeishuMessage({ data: event("open-new", "help-unbound", "帮助"), service, sendText })).command, "help");
-  assert.match(sent[0], /我是珠峰 AI 工作助理/);
+  assert.match(sent[0], /你还没有绑定珠峰 AI Work OS/);
+  assert.match(sent[0], /联系团队管理员/);
+  assert.match(sent[0], /账号与集成/);
+  assert.match(sent[0], /绑定工作台 12位绑定码/);
   assert.deepEqual(await processTeamFeishuMessage({ data: event("open-new", "record-unbound", "今天完成两个脚本"), service, sendText }), { unbound: true });
   assert.equal(service.calls.records.length, 0);
-  assert.match(sent[1], /尚未绑定珠峰工作台成员/);
+  assert.match(sent[1], /你还没有绑定珠峰 AI Work OS/);
 });
 
 test("different Feishu users receive only their own Today", async () => {

@@ -84,10 +84,10 @@ export async function TopNav({
       <nav className="top-nav">
         <div className="sidebar-brand-row">
           <Link className="brand-link" href={teamWorkspaceId ? `/?team=${teamWorkspaceId}&view=today` : workspaceId ? `/?workspace=${workspaceId}&view=today` : "/"}>
-            <span className="brand-mark">OPC</span>
+            <span className="brand-mark">AI</span>
             <span className="brand-copy">
-              <strong>{teamWorkspaceId ? "OPC 协作型工作台" : "OPC 个人工作台"}</strong>
-              <small>Knowledge-driven operating console</small>
+              <strong>珠峰 AI Work OS</strong>
+              <small>{teamWorkspaceId ? "团队协作" : "个人工作"}</small>
             </span>
           </Link>
           {sidebar ? <SidebarToggle /> : null}

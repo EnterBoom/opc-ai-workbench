@@ -1,5 +1,18 @@
 # Codex Execution Result
 
+## 珠峰 AI Work OS 品牌与飞书首次绑定引导（2026-08-19）
+
+- 用户可见产品名：`珠峰 AI Work OS`；内部 `OPC_*` 环境变量和代码兼容名保留。
+- 未绑定用户首次发送“帮助”：返回账号开通、首次改密、账号与集成、飞书绑定四步引导。
+- 未绑定用户发送普通工作文本：不写入数据，返回同一绑定引导。
+- 当前本机地址不会发送给同事；公司测试仍需要可访问的 HTTPS 部署地址。
+- 当前账号系统：Supabase Auth 邮箱 + 密码，管理员创建账号，首次强制改密。
+- 跃迁计划参考实现：Cloudflare Access 邮箱一次性验证码 + 应用成员白名单。
+- 珠峰 AI Work OS 推荐迁移：Supabase Email OTP，保持现有 Supabase Session、RLS 和 Workspace 权限。
+- Email OTP 真实启用状态：`NOT_ENABLED`；待配置自定义 SMTP、OTP 邮件模板和可访问的 HTTPS 地址。
+- `npm test`: `85/85 PASS`.
+- `npm run build`: `PASS`.
+
 ## 珠峰 AI 工作助理 V0.1 真实环境验收（2026-08-19）
 
 ### Git scope

@@ -1,6 +1,6 @@
-# OPC AI Workbench
+# 珠峰 AI Work OS
 
-OPC is a local-first, human-confirmed AI workbench that connects real work, projects, tasks, Codex candidate outputs, project retrospectives, and knowledge distillation.
+珠峰 AI Work OS（内部兼容名 OPC）连接真实工作、项目、任务、Codex 候选产物、项目复盘与知识蒸馏，并保留人工确认边界。
 
 ## What it does
 

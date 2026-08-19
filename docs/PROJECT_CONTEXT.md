@@ -1,8 +1,8 @@
-# OPC Project Context
+# 珠峰 AI Work OS Project Context
 
 ## 1. Product definition
 
-OPC is an **AI Work OS for real employee work and team collaboration**.
+珠峰 AI Work OS（内部兼容名 OPC）是一个面向真实员工工作与团队协作的 **AI Work OS**。
 
 It is not a traditional project-management tool, CRM, OA, attendance system, customer/student database, or employee-surveillance product.
 
