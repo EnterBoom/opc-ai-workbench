@@ -2,6 +2,7 @@ import * as Lark from "@larksuiteoapi/node-sdk";
 import { executeFeishuCommand, formatFeishuDailyBrief, parseFeishuCommand } from "../lib/feishu.mjs";
 import { createTeamFeishuService, deliverTeamOutbox, processTeamFeishuMessage, queueTeamDailyBriefs, teamFeishuStatus } from "../lib/feishu-team.mjs";
 import { bindFeishuChat, createIntakeDraft, readOpcState, updateFeishuIntegration } from "../lib/opc.mjs";
+import { syncFeishuDirectory } from "../lib/feishu-directory.mjs";
 
 const appId = process.env.FEISHU_APP_ID;
 const appSecret = process.env.FEISHU_APP_SECRET;
@@ -20,6 +21,7 @@ const client = new Lark.Client(baseConfig);
 const teamService = status.teamMode ? createTeamFeishuService() : null;
 let queue = Promise.resolve();
 let lastDailyQueueDate = "";
+let lastDirectorySyncAt = 0;
 
 function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -85,6 +87,14 @@ async function runTeamQueue() {
     lastDailyQueueDate = today;
   }
   await deliverTeamOutbox(teamService, sendText);
+  await teamService.queueReportReminders(now);
+  if (Date.now() - lastDirectorySyncAt >= 60 * 60 * 1000) {
+    const workspaceIds = process.env.FEISHU_TEAM_WORKSPACE_ID ? [process.env.FEISHU_TEAM_WORKSPACE_ID] : await teamService.bindingWorkspaceIds();
+    for (const targetWorkspaceId of workspaceIds) {
+      await syncFeishuDirectory({ workspaceId: targetWorkspaceId, client });
+    }
+    lastDirectorySyncAt = Date.now();
+  }
 }
 
 async function handleMessage(data) {

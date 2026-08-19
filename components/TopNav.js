@@ -10,10 +10,11 @@ function buildNavItems(workspaceId, teamWorkspaceId) {
   const suffix = teamWorkspaceId ? `team=${teamWorkspaceId}&` : workspaceId ? `workspace=${workspaceId}&` : "";
   if (teamWorkspaceId) {
     return [
-      { href: `/?${suffix}view=today`, view: "today", label: "01 Today", icon: "⌂" },
+      { href: `/?${suffix}view=today`, view: "today", label: "01 今日工作", icon: "⌂" },
       { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
-      { href: `/?${suffix}view=review`, view: "review", label: "03 复盘", icon: "↺" },
-      { href: `/?${suffix}view=ai`, view: "ai", label: "04 AI", icon: "◇" }
+      { href: `/?${suffix}view=reports`, view: "reports", label: "03 报告", icon: "↺" },
+      { href: `/?${suffix}view=tools`, view: "tools", label: "04 工具库", icon: "◇" },
+      { href: `/management/${teamWorkspaceId}`, view: "management", label: "05 管理", icon: "◎" }
     ];
   }
   return [

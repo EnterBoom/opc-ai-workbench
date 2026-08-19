@@ -117,7 +117,9 @@ test("V2.2 management page feeds raw state into manager insights", async () => {
 
 test("V2.2 team navigation exposes only collaboration-facing top-level modules", async () => {
   const source = await fs.readFile(path.join(process.cwd(), "components", "TopNav.js"), "utf8");
-  assert.match(source, /label: "03 复盘"/);
-  assert.match(source, /label: "04 AI"/);
+  assert.match(source, /label: "01 今日工作"/);
+  assert.match(source, /label: "03 报告"/);
+  assert.match(source, /label: "04 工具库"/);
+  assert.match(source, /label: "05 管理"/);
   assert.match(source, /if \(teamWorkspaceId\)/);
 });

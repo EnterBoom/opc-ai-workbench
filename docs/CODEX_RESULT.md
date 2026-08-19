@@ -1,5 +1,62 @@
 # Codex Execution Result
 
+## 珠峰 AI Work OS 公司试点合体（2026-08-19）
+
+### Scope
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Active plan: `docs/exec-plans/active/COMPANY_PILOT_V01.md`.
+- Supabase migration: `015_company_pilot_work_os.sql` — `APPLIED` in the configured real project.
+- Sales assistant migration: `0005_work_os_tool_integration.sql` — `APPLIED` in the local sales-assistant database.
+- No SCRM merge and no new Feishu App.
+
+### Real environment acceptance
+
+| Case | Status |
+|---|---|
+| Feishu contacts read | PASS — 2 departments / 30 active employees |
+| Idempotent directory sync | PASS — 30/30 stable-ID mappings |
+| Automatic Work OS Auth/member provisioning | PASS — 30/30 |
+| Empty-chat binding prevention | PASS — only a real chat keeps a binding |
+| Feishu → Supabase server session | PASS — independent of disabled phone OTP provider |
+| Worker long connection | PASS — `ws client ready`, no invalid receiver retry loop |
+| Migration 015 tables / RLS | PASS — 15/15 tables, 15/15 RLS enabled |
+| Cross-user work-record read/write isolation | PASS — authenticated transaction, rolled back |
+| Workspace-visible vs restricted report RLS | PASS — authenticated transaction, rolled back |
+| Default daily-plan policy | PASS — 30/30 Feishu employees covered, 11:00 deadline |
+| D1 delivery migration | PASS — 2 cohorts / 1 group / 50 plans / 1 publication |
+| D1 source mutation | NONE |
+| Work OS → sales assistant invalid signature | 401 PASS |
+| Work OS → sales assistant valid signature | 302 `/copilot` + session cookie PASS |
+| Authenticated Work OS SSR | PASS — new Chinese nav and brand rendered |
+
+The phone-only Feishu members use an internal non-deliverable Auth email only
+for the server-side Supabase session exchange. It is not shown to employees and
+does not replace a real email address. Real-email OTP remains the backup login.
+
+### Verification
+
+- Work OS `npm test`: `89/89 PASS`.
+- Work OS `npm run build`: `PASS`.
+- Sales assistant `pnpm test`: `PASS`.
+- Sales assistant `pnpm build`: `PASS`.
+- Sales assistant `pnpm typecheck`: `PASS`.
+- Delivery migration dry run and applied row-count verification: `PASS`.
+
+### Remaining production acceptance
+
+- `OPC_PUBLIC_URL` is not configured. Feishu browser SSO still needs the final
+  public HTTPS domain added to the Feishu redirect allowlist.
+- Supabase custom SMTP is not configured, so real-email OTP delivery is not yet
+  a production acceptance pass.
+- Aliyun Nginx / HTTPS / systemd deployment cannot be completed until the server
+  and domain are available.
+- A newly invited colleague must still send the real Feishu acceptance messages
+  after first contact; the worker is online and waiting for those events.
+- Weekly/biweekly policy member assignments and the restricted boss viewer are
+  administrator configuration, not guessed from the current directory because
+  Feishu returned no usable job-title or manager fields.
+
 ## 珠峰 AI Work OS 品牌与飞书首次绑定引导（2026-08-19）
 
 - 用户可见产品名：`珠峰 AI Work OS`；内部 `OPC_*` 环境变量和代码兼容名保留。

@@ -2,16 +2,19 @@
 
 ## Current active plan
 
-**NONE — awaiting domestic cloud deployment / manual company acceptance**
+**COMPANY_PILOT_V01 — ACTIVE**
+
+Source: `COMPANY_PILOT_V01.md`.
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.
 - Company test deployment: `NEXT — DOMESTIC CLOUD SERVER`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
 
-Do not start V2.3 because the Active Plan is empty. Domestic-cloud deployment
-must be opened as a separate explicit plan and must not change accepted product
-or collaboration semantics.
+Do not start the broader V2.3 AI Work Coach. The active company pilot only
+implements the explicitly approved Feishu identity, reports, delivery module,
+tool-library and deployment path while preserving accepted collaboration
+semantics.
 
 ## Completed / historical plans
 

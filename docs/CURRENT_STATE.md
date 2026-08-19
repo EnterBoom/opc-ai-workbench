@@ -8,7 +8,7 @@ Current stable branch: `main`
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.
 - Company test deployment: `NEXT — DOMESTIC CLOUD SERVER`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
-- Current Active Plan: `NONE — awaiting domestic cloud deployment / manual company acceptance`.
+- Current Active Plan: `COMPANY_PILOT_V01 — ACTIVE`.
 
 V2.2.5 includes the dedicated Team Members page, server-only employee
 provisioning, one-time temporary password handoff, forced first password
@@ -32,8 +32,8 @@ temporary Quick Tunnel runtime tooling has been removed.
 
 ## Release rule
 
-Do not start V2.3 automatically. The next work item is a separate domestic
-cloud deployment/manual company-acceptance plan. Preserve the accepted Task,
+Do not start the broader V2.3 automatically. Execute the explicit company
+pilot plan and preserve the accepted Task,
 Project, Collaborator, Waiting_on, WorkEvent, WorkResult, Review, Management,
 Notification and Notification Outbox behavior.
 
