@@ -24,24 +24,29 @@ function event(openId, messageId, text) {
 
 function fakeService({ tasks = [], bindings } = {}) {
   const claimed = new Set();
-  const calls = { complete: 0, wait: 0, finish: [] };
+  const calls = { complete: 0, wait: 0, records: [], finish: [] };
   return {
     calls,
     async getBinding(openId) { return bindings?.[openId] || { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
     async claimEvent(messageId) { if (claimed.has(messageId)) return false; claimed.add(messageId); return true; },
     async finishEvent(...args) { calls.finish.push(args); },
     async readSnapshot() { return { projects: [{ id: projectId, name: "项目", status: "active" }], tasks, checklist: [] }; },
+    async createWorkRecord(binding, content, messageId) { calls.records.push({ binding, content, messageId }); return { id: "record-1" }; },
     async completeTask(_binding, id) { calls.complete += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
     async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; }
   };
 }
 
-test("Feishu parser accepts only explicit mutation commands", () => {
+test("Feishu parser keeps explicit mutations and recognizes work-assistant entries", () => {
   assert.deepEqual(parseFeishuCommand("绑定工作台 a1b2c3d4e5f6"), { type: "bind", code: "a1b2c3d4e5f6" });
   assert.deepEqual(parseFeishuCommand("完成 aaaaaa"), { type: "complete", reference: "aaaaaa" });
   assert.deepEqual(parseFeishuCommand("等待 数据测算 | 缺少成交率"), { type: "wait", reference: "数据测算", blocker: "缺少成交率" });
   assert.equal(parseFeishuCommand("等待 数据测算").type, "record");
   assert.equal(parseFeishuCommand("帮我把差不多做完的任务都关掉").type, "record");
+  assert.equal(parseFeishuCommand("日报").type, "today");
+  assert.equal(parseFeishuCommand("周报").type, "weekly");
+  assert.equal(parseFeishuCommand("复盘").type, "review");
+  assert.deepEqual(parseFeishuCommand("工作记录：今天完成两个脚本"), { type: "record", content: "今天完成两个脚本" });
 });
 
 test("member Today never includes another assignee's tasks", () => {
@@ -71,6 +76,20 @@ test("duplicate events do not repeat business mutations and ambiguous references
   const result = await processTeamFeishuMessage({ data: event("open-a", "message-2", "完成 数据测算"), service: ambiguous, sendText });
   assert.equal(result.userError, true);
   assert.equal(ambiguous.calls.complete, 0);
+});
+
+test("free work text is persisted as a member work record", async () => {
+  const service = fakeService();
+  const sent = [];
+  await processTeamFeishuMessage({
+    data: event("open-a", "record-message", "今天完成两个脚本，第三个在等资料"),
+    service,
+    sendText: async (chatId, text) => sent.push({ chatId, text })
+  });
+  assert.equal(service.calls.records.length, 1);
+  assert.equal(service.calls.records[0].content, "今天完成两个脚本，第三个在等资料");
+  assert.equal(service.calls.records[0].messageId, "record-message");
+  assert.match(sent[0].text, /个人工作记录/);
 });
 
 test("different Feishu users receive only their own Today", async () => {
@@ -108,20 +127,26 @@ test("outbox failures are logged for retry without throwing or rolling back busi
   assert.match(finishes[0][2], /network down/);
 });
 
-test("unconfigured state and privacy redaction stay explicit", async () => {
+test("unconfigured state, privacy redaction and work-record migration stay explicit", async () => {
   assert.deepEqual(teamFeishuStatus({ OPC_DATA_BACKEND: "json" }).missing, ["FEISHU_APP_ID", "FEISHU_APP_SECRET"]);
   const team = teamFeishuStatus({ OPC_DATA_BACKEND: "supabase", FEISHU_APP_ID: "id", FEISHU_APP_SECRET: "secret" });
   assert.equal(team.enabled, false);
   assert.deepEqual(team.missing, ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
   assert.equal(redactFeishuText("读取 /Users/example/private/note.md"), "读取 [已隐藏本机路径]");
-  const sql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "004_feishu_notification_loop.sql"), "utf8");
-  assert.match(sql, /claim_feishu_event/);
-  assert.match(sql, /for update of outbox skip locked/i);
-  assert.match(sql, /attempts >= 5/);
-  assert.match(sql, /tasks_assignment_notification/);
-  assert.match(sql, /comment_mentions_notification/);
-  assert.match(sql, /assistant_runs_status_notification/);
-  assert.match(sql, /if tg_table_name = 'tasks' then/);
-  assert.match(sql, /blocker = left\(btrim\(blocker_text\), 600\)/);
-  assert.doesNotMatch(sql, /left\(comment_row\.body/);
+
+  const notificationSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "004_feishu_notification_loop.sql"), "utf8");
+  assert.match(notificationSql, /claim_feishu_event/);
+  assert.match(notificationSql, /for update of outbox skip locked/i);
+  assert.match(notificationSql, /attempts >= 5/);
+  assert.match(notificationSql, /tasks_assignment_notification/);
+  assert.match(notificationSql, /comment_mentions_notification/);
+  assert.match(notificationSql, /assistant_runs_status_notification/);
+  assert.match(notificationSql, /if tg_table_name = 'tasks' then/);
+  assert.match(notificationSql, /blocker = left\(btrim\(blocker_text\), 600\)/);
+  assert.doesNotMatch(notificationSql, /left\(comment_row\.body/);
+
+  const workRecordSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "005_feishu_work_records.sql"), "utf8");
+  assert.match(workRecordSql, /create table if not exists public\.work_records/i);
+  assert.match(workRecordSql, /feishu_create_work_record/i);
+  assert.match(workRecordSql, /unique \(workspace_id, source, source_message_id\)/i);
 });
