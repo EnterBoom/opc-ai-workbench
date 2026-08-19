@@ -1,5 +1,59 @@
 # Codex Execution Result
 
+## 珠峰 AI 工作助理 V0.1 真实环境验收（2026-08-19）
+
+### Git scope
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Existing PR: `#4` (draft).
+- Existing Feishu enterprise self-built app: reused; no new app created.
+
+### Environment and database
+
+- Required Feishu/Supabase variables: `5/5 CONFIGURED`; values were not printed.
+- Supabase REST connection: `PASS`.
+- Migration 004: `APPLIED / VERIFIED`.
+- PR migration renumbered from conflicting 005 to `012_feishu_work_records.sql`.
+- Migrations 012–014: `APPLIED / VERIFIED`.
+- `work_records` columns, source-message uniqueness, workspace/user index, RLS and RPC execute privileges: `PASS`.
+- Binding-code pgcrypto schema qualification: `PASS`.
+- Enterprise bot binding to personal Workspace: `REJECTED / PASS`.
+
+### Real Feishu acceptance
+
+| Case | Status |
+|---|---|
+| Official SDK long connection | PASS |
+| `im.message.receive_v1` | PASS |
+| `帮助` response | PASS |
+| Feishu sender identity → Workspace member | PASS |
+| Free work text → `work_records` | PASS |
+| Reply starts with `已保存为个人工作记录。` | PASS |
+| `今日工作` includes the member's same-day record | PASS |
+| Cross-user records/tasks excluded by query and tests | PASS |
+| Existing complete/wait command paths | PRESERVED / TESTED |
+
+All three live events completed once with `status=succeeded` and
+`attempts=1`. The stored record is linked to the source message and matches
+the bound member and team Workspace. The actual Feishu chat history was read
+back to verify both bot replies.
+
+### Regression and build
+
+- `npm test`: `85/85 PASS`.
+- `npm run build`: `PASS`.
+- Live bot process after acceptance: `ONLINE`.
+- Unresolved V0.1 acceptance blocker: `0`.
+
+### Organization boundary
+
+- Team Workspace: `珠峰学苑`.
+- Cross-department Project: `跃迁计划`.
+- Feishu contacts range: `all`, live root-department read `PASS`.
+- Two visible Feishu departments were mirrored into the team Workspace.
+- The bound owner is a root-department member; no false child-department
+  assignment was created.
+
 ## V2.2.5 release closure
 
 ### Git scope

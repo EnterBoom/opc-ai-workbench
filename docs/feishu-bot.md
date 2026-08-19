@@ -24,7 +24,9 @@
 团队模式依赖：
 
 - `004_feishu_notification_loop.sql`
-- `005_feishu_work_records.sql`
+- `012_feishu_work_records.sql`
+- `013_feishu_binding_code_pgcrypto.sql`
+- `014_feishu_team_workspace_binding.sql`
 
 并要求下列变量只存在于服务端 `.env.local`：
 
@@ -49,7 +51,7 @@ npm run feishu
 ## 成员绑定
 
 1. 成员登录珠峰工作台，打开“账号与集成”。
-2. 选择自己有权访问的 Workspace，生成 10 分钟有效的一次性绑定码。
+2. 选择自己有权访问的团队 Workspace，生成 10 分钟有效的一次性绑定码；个人 Workspace 不允许绑定企业机器人。
 3. 私聊机器人发送 `绑定工作台 12位绑定码`。
 
 不同飞书 `open_id` 映射到不同成员。Today、任务回写和工作记录都按绑定成员隔离。
@@ -100,6 +102,7 @@ npm run feishu
 
 机器人可以读取绑定成员自己的 Today，并展示：
 
+- 当天保存的个人工作记录；
 - 到期 / 逾期任务；
 - 推荐任务；
 - 等待事项。

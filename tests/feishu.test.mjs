@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { parseFeishuCommand } from "../lib/feishu.mjs";
+import { workspaceDateKey } from "../lib/workspace-time.mjs";
 import {
   buildMemberToday,
   deliverTeamOutbox,
@@ -22,15 +23,15 @@ function event(openId, messageId, text) {
   };
 }
 
-function fakeService({ tasks = [], bindings } = {}) {
+function fakeService({ tasks = [], workRecords = [], bindings } = {}) {
   const claimed = new Set();
   const calls = { complete: 0, wait: 0, records: [], finish: [] };
   return {
     calls,
-    async getBinding(openId) { return bindings?.[openId] || { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
+    async getBinding(openId) { return bindings ? bindings[openId] || null : { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
     async claimEvent(messageId) { if (claimed.has(messageId)) return false; claimed.add(messageId); return true; },
     async finishEvent(...args) { calls.finish.push(args); },
-    async readSnapshot() { return { projects: [{ id: projectId, name: "项目", status: "active" }], tasks, checklist: [] }; },
+    async readSnapshot() { return { projects: [{ id: projectId, name: "项目", status: "active" }], tasks, workRecords, checklist: [] }; },
     async createWorkRecord(binding, content, messageId) { calls.records.push({ binding, content, messageId }); return { id: "record-1" }; },
     async completeTask(_binding, id) { calls.complete += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
     async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; }
@@ -58,6 +59,13 @@ test("member Today never includes another assignee's tasks", () => {
     ]
   }, "user-a", "2026-08-05");
   assert.deepEqual(today.overdue.map((task) => task.id), [taskA]);
+});
+
+test("member Today keeps assigned work that has no project", () => {
+  const today = buildMemberToday({ projects: [], tasks: [
+    { id: taskA, project_id: null, title: "临时事项", status: "in_progress", priority: "normal", assignee_id: "user-a" }
+  ] }, "user-a", "2026-08-19");
+  assert.deepEqual(today.recommended.map((task) => task.id), [taskA]);
 });
 
 test("duplicate events do not repeat business mutations and ambiguous references do not mutate", async () => {
@@ -89,7 +97,18 @@ test("free work text is persisted as a member work record", async () => {
   assert.equal(service.calls.records.length, 1);
   assert.equal(service.calls.records[0].content, "今天完成两个脚本，第三个在等资料");
   assert.equal(service.calls.records[0].messageId, "record-message");
-  assert.match(sent[0].text, /个人工作记录/);
+  assert.match(sent[0].text, /^已保存为个人工作记录。/);
+});
+
+test("help works before binding while work writes stay bound", async () => {
+  const service = fakeService({ bindings: {} });
+  const sent = [];
+  const sendText = async (_chatId, text) => sent.push(text);
+  assert.equal((await processTeamFeishuMessage({ data: event("open-new", "help-unbound", "帮助"), service, sendText })).command, "help");
+  assert.match(sent[0], /我是珠峰 AI 工作助理/);
+  assert.deepEqual(await processTeamFeishuMessage({ data: event("open-new", "record-unbound", "今天完成两个脚本"), service, sendText }), { unbound: true });
+  assert.equal(service.calls.records.length, 0);
+  assert.match(sent[1], /尚未绑定珠峰工作台成员/);
 });
 
 test("different Feishu users receive only their own Today", async () => {
@@ -101,15 +120,23 @@ test("different Feishu users receive only their own Today", async () => {
     { id: taskA, project_id: projectId, title: "只给 A", status: "in_progress", assignee_id: "user-a" },
     { id: taskB, project_id: projectId, title: "只给 B", status: "in_progress", assignee_id: "user-b" }
   ];
-  const service = fakeService({ tasks, bindings });
+  const workRecords = [
+    { id: "record-a", user_id: "user-a", raw_text: "A 的跃迁知识库记录", record_date: workspaceDateKey() },
+    { id: "record-b", user_id: "user-b", raw_text: "B 的私密工作记录", record_date: workspaceDateKey() }
+  ];
+  const service = fakeService({ tasks, workRecords, bindings });
   const sent = [];
   const sendText = async (chatId, text) => sent.push({ chatId, text });
   await processTeamFeishuMessage({ data: event("open-a", "today-a", "今日任务"), service, sendText });
   await processTeamFeishuMessage({ data: event("open-b", "today-b", "今日任务"), service, sendText });
   assert.match(sent[0].text, /只给 A/);
   assert.doesNotMatch(sent[0].text, /只给 B/);
+  assert.match(sent[0].text, /A 的跃迁知识库记录/);
+  assert.doesNotMatch(sent[0].text, /B 的私密工作记录/);
   assert.match(sent[1].text, /只给 B/);
   assert.doesNotMatch(sent[1].text, /只给 A/);
+  assert.match(sent[1].text, /B 的私密工作记录/);
+  assert.doesNotMatch(sent[1].text, /A 的跃迁知识库记录/);
 });
 
 test("outbox failures are logged for retry without throwing or rolling back business data", async () => {
@@ -145,8 +172,20 @@ test("unconfigured state, privacy redaction and work-record migration stay expli
   assert.match(notificationSql, /blocker = left\(btrim\(blocker_text\), 600\)/);
   assert.doesNotMatch(notificationSql, /left\(comment_row\.body/);
 
-  const workRecordSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "005_feishu_work_records.sql"), "utf8");
+  const workRecordSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "012_feishu_work_records.sql"), "utf8");
   assert.match(workRecordSql, /create table if not exists public\.work_records/i);
   assert.match(workRecordSql, /feishu_create_work_record/i);
   assert.match(workRecordSql, /unique \(workspace_id, source, source_message_id\)/i);
+  assert.match(workRecordSql, /workspace_members member/i);
+  assert.match(workRecordSql, /revoke execute on function public\.feishu_create_work_record\(text, text, text\) from public, anon, authenticated/i);
+
+  const bindingFixSql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "013_feishu_binding_code_pgcrypto.sql"), "utf8");
+  assert.match(bindingFixSql, /extensions\.gen_random_bytes\(6\)/i);
+  assert.match(bindingFixSql, /extensions\.digest\(raw_code, 'sha256'\)/i);
+  assert.match(bindingFixSql, /extensions\.digest\(lower\(btrim\(raw_code\)\), 'sha256'\)/i);
+
+  const bindingBoundarySql = await fs.readFile(path.join(process.cwd(), "supabase", "migrations", "014_feishu_team_workspace_binding.sql"), "utf8");
+  assert.match(bindingBoundarySql, /kind = 'team'/i);
+  const bindingPanel = await fs.readFile(path.join(process.cwd(), "app", "settings", "integrations", "FeishuBindingPanel.js"), "utf8");
+  assert.match(bindingPanel, /workspace\?\.kind === "team"/);
 });
