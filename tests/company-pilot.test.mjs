@@ -49,6 +49,8 @@ test("Feishu SSO, directory sync and tool launch stay server controlled", async 
   assert.match(directory, /provisionDirectoryMember/);
   assert.match(directory, /accounts\.zhufeng\.invalid/);
   assert.match(directory, /report_policy_members\?on_conflict=policy_id,user_id/);
+  assert.match(directory, /role: memberRoles\.get\(item\.user_id\) \|\| "member"/);
+  assert.match(directory, /if \(chatId\) \{\s+await service\("\/rest\/v1\/feishu_user_bindings\?on_conflict=user_id"/);
   assert.doesNotMatch(directory, /body: JSON\.stringify\(\{ \.\.\.identity, password \}\)/);
   assert.match(tool, /createHmac\("sha256"/);
   assert.match(tool, /exp: Math\.floor\(Date\.now\(\) \/ 1000\) \+ 300/);
