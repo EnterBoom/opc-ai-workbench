@@ -1,5 +1,280 @@
 # Codex Execution Result
 
+## 安全清理与最终交接（2026-08-22）
+
+- Security Cleanup + Handoff: `PASS`; company-pilot deployment phases 1–5 are
+  complete and the site is ready for company trial.
+- Production code release: `cc402aa`; documentation-only closure commits do
+  not change the running release.
+- Server cleanup: deployment archives and transfer copies of `build.env` and
+  `opc.env` under `/home/admin` were removed. The exact one-time public key
+  `codex-opc-deploy-2026-08-21` was removed from `authorized_keys`.
+- Key revocation acceptance: `PASS`. A fresh BatchMode connection using the
+  one-time private key was denied before the local key was deleted.
+- Local cleanup: the one-time private/public key, environment transfer files,
+  deployment archives, checksum and temporary PR body were removed from
+  `/private/tmp`.
+- Rollback state: `READY`. `/opt/opc-ai-workbench`, the release directories
+  including `/opt/opc-releases/cc402aa`, and
+  `/etc/opc/backups/20260821-180243` were deliberately retained. The active
+  runtime environment remains `/etc/opc/opc.env` with root-only permissions.
+- Final public verification: `https://opc.chengfengjiaoyu.cn/api/health` returned
+  `status=ok`; HTTP returned `301` to HTTPS and the HTTPS login page returned
+  `200`. Application, Nginx, cloud Worker and certificate renewal remained
+  healthy after server cleanup.
+- Final code verification from phase 4: `npm test` `92/92 PASS`; `npm run build`
+  `PASS`; production deployment Migration: `NONE`.
+- Unresolved P0: `0`. Non-blocking follow-ups remain custom SMTP / Email OTP,
+  sales-assistant cloud deployment, public-security filing, four known high
+  dependency advisories and the later member-facing `账号与绑定` IA refinement.
+
+## GitHub 与发布记录收口（2026-08-21）
+
+- GitHub CLI authentication: `PASS` as `EnterBoom`.
+- Branch: `agent/zhufeng-ai-work-assistant-v01`; the production and acceptance
+  commits were pushed to the matching remote branch without force-push.
+- Draft PR #4: `OPEN / DRAFT`; title and body updated to the company-pilot and
+  Aliyun production scope.
+- PR base/head: `main` ← `agent/zhufeng-ai-work-assistant-v01`; mergeable:
+  `MERGEABLE`; `main` merge: `NOT_PERFORMED`.
+- GitHub status checks: none configured on the PR at the time of verification.
+- Production code release remains `cc402aa`; documentation-only closure commits
+  do not change the server release.
+- Final `npm test`: `92/92 PASS`.
+- Final `npm run build`: `PASS`.
+- Production deployment Migration: `NONE`; company-pilot migrations 012–015
+  remain applied and historical migrations remain unchanged.
+- Next release phase: `COMPLETED` on 2026-08-22.
+
+## 生产账号与权限验收（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `cc402aa`; previous `6a7ca1b` release and
+  `/etc/opc/backups/20260821-231811-cc402aa` are retained for rollback.
+- Supabase project signup: `DISABLED`. OPC signup returned
+  `403 SELF_SIGNUP_DISABLED`; direct anonymous Supabase signup returned
+  `422 Signups not allowed for this instance`; test residue: `0`.
+- Real Owner provisioning: `PASS`. The Owner created the dedicated temporary
+  employee through `/settings/members`; Auth, confirmed email, Profile,
+  personal Workspace, team membership and `must_change_password=true` were
+  all verified.
+- Temporary-password login: `PASS`; forced first password change: `PASS`;
+  fresh-session new-password relogin: `PASS`. Auth login timestamps changed on
+  both real logins and `must_change_password` became `false` only after the
+  user submitted the final password change.
+- Member authorization: `PASS`. The member saw only self organization data,
+  received the management permission denial and had only the account's own
+  cloud-personal Workspace plus `珠峰学苑`.
+- P0 fixes found during acceptance:
+  - Feishu directory sync now preserves an existing `owner/admin` role instead
+    of overwriting every member as `member`.
+  - Feishu SSO no longer overwrites a real binding with an empty `chat_id`.
+  - Cloud accounts no longer see server-local JSON Workspace names or local
+    workspace-management entries in the switcher.
+- User-authorized Owner recovery changed exactly one existing membership row.
+  A post-fix real `帮助` event completed once (`succeeded`, `attempts=1`),
+  restored the real conversation ID, and left the Owner role unchanged.
+- Test-account cleanup: `PASS`. The exact test Auth user, Profile, personal
+  Workspace, all memberships, Feishu binding/directory rows and report-policy
+  assignment counts are `0`; totals returned to `53` Auth users and `31` team
+  members with `1` active Owner.
+- `npm test`: `92/92 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Application and cloud Worker: `active`; Mac Worker: `disabled / no process`.
+- Migration: `NONE`.
+- Non-blocking UX follow-up: the member-facing `集成` label is technical; a
+  future IA pass may rename it to `账号与绑定` while retaining admin integration
+  diagnostics.
+
+## 生产飞书 SSO 与 Worker 闭环（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `ff2fec6`; previous `cf06520` release and
+  `/etc/opc/backups/20260821-215624-ff2fec6` are retained for rollback.
+- Feishu redirect allowlist contains
+  `https://opc.chengfengjiaoyu.cn/api/auth/feishu-callback`.
+- Feishu SSO: `PASS`. The public-origin callback fix in `cf06520` removed the
+  incorrect `https://localhost:3002` post-login redirect.
+- Real Owner session: `PASS`. After a user-authorized recovery of the single
+  existing Vanya Workspace membership from `member` to `owner`, the same real
+  browser session opened the Workspace management dashboard. No Auth account,
+  other membership, schema, or migration was changed.
+- Real Feishu messages: `帮助`, one deployment work record, and `今日工作` all
+  reached `succeeded` with `attempts=1`; the exact test work record exists once.
+- Existing bindings with an empty `chat_id` now refresh from the current inbound
+  conversation in the shared message path. Post-deployment `帮助` acceptance:
+  `succeeded`, `attempts=1`, binding conversation backfilled.
+- Cloud Worker: `active / enabled / ws client ready`; Mac Worker:
+  `disabled / no process`.
+- `npm test`: `92/92 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Migration: `NONE`.
+
+## 生产登录页比例热修复（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `4d64004`; previous `f9cfa34` release retained for rollback.
+- Scope: login/account shell width, spacing, heading and form-control sizing;
+  authentication behavior and data paths were not changed.
+- Added the existing brand mark as `/icon.svg`; production request returns `200`.
+- Responsive acceptance:
+  - `1440x900`: auth/card width `520px`, heading `40px`, no horizontal overflow;
+  - `1024x768`: auth/card width `520px`, heading `40px`, no horizontal overflow;
+  - `390x844`: auth/card width `362px`, heading `30px`, no horizontal overflow.
+- `npm test`: `91/91 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Production health, Nginx, application and Feishu Worker: `PASS / active`.
+- Migration: `NONE`.
+
+## 飞书 Worker 持久运行修复（2026-08-21）
+
+- Incident root cause: Work OS and Feishu Worker were started inside a Codex
+  task session and were reclaimed after that session ended.
+- User symptom matched the runtime evidence: Worker process count `0`, Work OS
+  health `502`, and no same-day `feishu_events`, `work_records`, or report
+  notifications existed before recovery.
+- Installed user LaunchAgents:
+  `com.vanya.zhufeng-ai-work-os` and
+  `com.vanya.zhufeng-ai-feishu-worker`.
+- LaunchAgent verification: both `state = running`; Work OS `/api/health = 200`;
+  Feishu SDK reached `ws client ready`.
+- Durability verification: the Worker process was deliberately terminated once;
+  `launchd` assigned a new PID and the long connection became ready again.
+- Reminder recovery: the bound user's same-day report reminder changed from
+  `pending` to `sent` in the real Supabase outbox.
+- Queue hardening: report reminders now enter the Feishu path only for active
+  members with a non-empty real `chat_id`. `90` stale unbound report outbox rows
+  were marked `failed`; notification records were preserved.
+- Missed inbound message recovery: `NOT_AVAILABLE` — Feishu did not replay the
+  message sent while the Worker was offline, so the user must send that report
+  again.
+- `npm test`: `90/90 PASS`.
+- `npm run build`: `PASS`.
+
+## 珠峰 AI Work OS 公司试点合体（2026-08-19）
+
+### Scope
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Active plan: `docs/exec-plans/active/COMPANY_PILOT_V01.md`.
+- Supabase migration: `015_company_pilot_work_os.sql` — `APPLIED` in the configured real project.
+- Sales assistant migration: `0005_work_os_tool_integration.sql` — `APPLIED` in the local sales-assistant database.
+- No SCRM merge and no new Feishu App.
+
+### Real environment acceptance
+
+| Case | Status |
+|---|---|
+| Feishu contacts read | PASS — 2 departments / 30 active employees |
+| Idempotent directory sync | PASS — 30/30 stable-ID mappings |
+| Automatic Work OS Auth/member provisioning | PASS — 30/30 |
+| Empty-chat binding prevention | PASS — only a real chat keeps a binding |
+| Feishu → Supabase server session | PASS — independent of disabled phone OTP provider |
+| Worker long connection | PASS — `ws client ready`, no invalid receiver retry loop |
+| Migration 015 tables / RLS | PASS — 15/15 tables, 15/15 RLS enabled |
+| Cross-user work-record read/write isolation | PASS — authenticated transaction, rolled back |
+| Workspace-visible vs restricted report RLS | PASS — authenticated transaction, rolled back |
+| Default daily-plan policy | PASS — 30/30 Feishu employees covered, 11:00 deadline |
+| D1 delivery migration | PASS — 2 cohorts / 1 group / 50 plans / 1 publication |
+| D1 source mutation | NONE |
+| Work OS → sales assistant invalid signature | 401 PASS |
+| Work OS → sales assistant valid signature | 302 `/copilot` + session cookie PASS |
+| Authenticated Work OS SSR | PASS — new Chinese nav and brand rendered |
+
+The phone-only Feishu members use an internal non-deliverable Auth email only
+for the server-side Supabase session exchange. It is not shown to employees and
+does not replace a real email address. Real-email OTP remains the backup login.
+
+### Verification
+
+- Work OS `npm test`: `89/89 PASS`.
+- Work OS `npm run build`: `PASS`.
+- Sales assistant `pnpm test`: `PASS`.
+- Sales assistant `pnpm build`: `PASS`.
+- Sales assistant `pnpm typecheck`: `PASS`.
+- Delivery migration dry run and applied row-count verification: `PASS`.
+
+### Remaining production acceptance
+
+- `OPC_PUBLIC_URL` is not configured. Feishu browser SSO still needs the final
+  public HTTPS domain added to the Feishu redirect allowlist.
+- Supabase custom SMTP is not configured, so real-email OTP delivery is not yet
+  a production acceptance pass.
+- Aliyun Nginx / HTTPS / systemd deployment cannot be completed until the server
+  and domain are available.
+- A newly invited colleague must still send the real Feishu acceptance messages
+  after first contact; the worker is online and waiting for those events.
+- Weekly/biweekly policy member assignments and the restricted boss viewer are
+  administrator configuration, not guessed from the current directory because
+  Feishu returned no usable job-title or manager fields.
+
+## 珠峰 AI Work OS 品牌与飞书首次绑定引导（2026-08-19）
+
+- 用户可见产品名：`珠峰 AI Work OS`；内部 `OPC_*` 环境变量和代码兼容名保留。
+- 未绑定用户首次发送“帮助”：返回账号开通、首次改密、账号与集成、飞书绑定四步引导。
+- 未绑定用户发送普通工作文本：不写入数据，返回同一绑定引导。
+- 当前本机地址不会发送给同事；公司测试仍需要可访问的 HTTPS 部署地址。
+- 当前账号系统：Supabase Auth 邮箱 + 密码，管理员创建账号，首次强制改密。
+- 跃迁计划参考实现：Cloudflare Access 邮箱一次性验证码 + 应用成员白名单。
+- 珠峰 AI Work OS 推荐迁移：Supabase Email OTP，保持现有 Supabase Session、RLS 和 Workspace 权限。
+- Email OTP 真实启用状态：`NOT_ENABLED`；待配置自定义 SMTP、OTP 邮件模板和可访问的 HTTPS 地址。
+- `npm test`: `85/85 PASS`.
+- `npm run build`: `PASS`.
+
+## 珠峰 AI 工作助理 V0.1 真实环境验收（2026-08-19）
+
+### Git scope
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Existing PR: `#4` (draft).
+- Existing Feishu enterprise self-built app: reused; no new app created.
+
+### Environment and database
+
+- Required Feishu/Supabase variables: `5/5 CONFIGURED`; values were not printed.
+- Supabase REST connection: `PASS`.
+- Migration 004: `APPLIED / VERIFIED`.
+- PR migration renumbered from conflicting 005 to `012_feishu_work_records.sql`.
+- Migrations 012–014: `APPLIED / VERIFIED`.
+- `work_records` columns, source-message uniqueness, workspace/user index, RLS and RPC execute privileges: `PASS`.
+- Binding-code pgcrypto schema qualification: `PASS`.
+- Enterprise bot binding to personal Workspace: `REJECTED / PASS`.
+
+### Real Feishu acceptance
+
+| Case | Status |
+|---|---|
+| Official SDK long connection | PASS |
+| `im.message.receive_v1` | PASS |
+| `帮助` response | PASS |
+| Feishu sender identity → Workspace member | PASS |
+| Free work text → `work_records` | PASS |
+| Reply starts with `已保存为个人工作记录。` | PASS |
+| `今日工作` includes the member's same-day record | PASS |
+| Cross-user records/tasks excluded by query and tests | PASS |
+| Existing complete/wait command paths | PRESERVED / TESTED |
+
+All three live events completed once with `status=succeeded` and
+`attempts=1`. The stored record is linked to the source message and matches
+the bound member and team Workspace. The actual Feishu chat history was read
+back to verify both bot replies.
+
+### Regression and build
+
+- `npm test`: `85/85 PASS`.
+- `npm run build`: `PASS`.
+- Live bot process after acceptance: `ONLINE`.
+- Unresolved V0.1 acceptance blocker: `0`.
+
+### Organization boundary
+
+- Team Workspace: `珠峰学苑`.
+- Cross-department Project: `跃迁计划`.
+- Feishu contacts range: `all`, live root-department read `PASS`.
+- Two visible Feishu departments were mirrored into the team Workspace.
+- The bound owner is a root-department member; no false child-department
+  assignment was created.
+
 ## V2.2.5 release closure
 
 ### Git scope

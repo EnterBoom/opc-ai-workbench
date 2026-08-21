@@ -26,7 +26,7 @@ export function ProvisionMemberForm({ workspaceId, departments, members, enabled
     setMessage(payload.mode === "created" ? "新账号已创建。临时密码只显示这一次。" : payload.mode === "attached" ? "已有账号已加入当前团队。" : "该账号已经是当前团队成员，原设置未被覆盖。");
   };
   const copy = async () => {
-    await navigator.clipboard.writeText(`OPC 工作台账号\n\n登录邮箱：${result.email}\n临时密码：${result.temporaryPassword || ""}\n\n首次登录后请先修改密码。`);
+    await navigator.clipboard.writeText(`珠峰 AI Work OS 账号\n\n登录邮箱：${result.email}\n临时密码：${result.temporaryPassword || ""}\n\n首次登录后请先修改密码。`);
     setMessage("邮箱与临时密码已复制，请安全发送给本人。");
   };
   const continueAdding = () => {

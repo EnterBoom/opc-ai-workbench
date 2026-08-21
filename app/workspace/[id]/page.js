@@ -24,7 +24,7 @@ export default async function WorkspacePage({ params }) {
             <div>
               <div className="eyebrow">首次设置 · 4 / 4</div>
               <h1>知识初始化预览</h1>
-              <p className="muted">确认后一次生成项目和三项任务。{drafts} 条知识初稿会进入 OPC 待确认队列。</p>
+              <p className="muted">确认后一次生成项目和三项任务。{drafts} 条知识初稿会进入珠峰 AI Work OS 待确认队列。</p>
             </div>
             <div className="coverage-chip"><strong>{coverage.percent}%</strong><span>初始覆盖</span></div>
           </div>
@@ -71,7 +71,7 @@ export default async function WorkspacePage({ params }) {
                     </div>
                   </article>
                 ))}
-                <button className="button finalize-button" type="submit">确认生成我的 OPC 工作台</button>
+                <button className="button finalize-button" type="submit">确认生成我的珠峰 AI Work OS 工作台</button>
               </section>
             </form>
           )}

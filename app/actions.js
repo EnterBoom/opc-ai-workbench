@@ -67,6 +67,8 @@ import {
 } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds } from "@/lib/team-collaboration.mjs";
 import { workspaceDateKey } from "@/lib/workspace-time.mjs";
+import { createWorkReportDraft, saveReportPolicy, saveWorkspaceAISettings, submitWorkReport } from "@/lib/backend/reports.mjs";
+import { createDeliveryCohort, createDeliveryDayPlan, createDeliveryException, createDeliveryGroup, createDeliveryLearner, enableDeliveryModule, updateDeliveryProgress } from "@/lib/backend/delivery.mjs";
 
 function taskMetricsFrom(formData) {
   const names = formData.getAll("metricName");
@@ -1256,4 +1258,102 @@ export async function markTeamNotificationsReadAction(formData) {
   }
   revalidatePath("/");
   redirect(teamUrl(workspaceId, view, { notice }));
+}
+
+export async function generateTeamReportAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "report-draft-created";
+  try {
+    await createWorkReportDraft(accessToken, workspaceId, String(formData.get("reportType") || "daily_plan"));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "reports", { notice }));
+}
+
+export async function submitTeamReportAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "report-submitted";
+  try {
+    await submitWorkReport(accessToken, workspaceId, String(formData.get("reportId") || ""), formData.get("content"));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "reports", { notice }));
+}
+
+export async function saveTeamReportPolicyAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "report-policy-saved";
+  try {
+    await saveReportPolicy(accessToken, workspaceId, {
+      id: formData.get("policyId"), name: formData.get("name"), type: formData.get("reportType"),
+      dueWeekday: formData.get("dueWeekday"), dueTime: formData.get("dueTime"),
+      reminderMinutes: formData.get("reminderMinutes"), visibility: formData.get("visibility"),
+      memberIds: formData.getAll("memberIds"), viewerIds: formData.getAll("viewerIds")
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "reports", { notice }));
+}
+
+export async function saveTeamAISettingsAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "ai-settings-saved";
+  try {
+    await saveWorkspaceAISettings(accessToken, workspaceId, String(formData.get("providerId") || ""), String(formData.get("model") || ""));
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "reports", { notice }));
+}
+
+export async function enableTeamDeliveryAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-enabled";
+  try { await enableDeliveryModule(accessToken, workspaceId, projectId); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createDeliveryCohortAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await createDeliveryCohort(accessToken, workspaceId, projectId, { name: formData.get("name"), preStartDate: formData.get("preStartDate"), offlineStartDate: formData.get("offlineStartDate"), postStartDate: formData.get("postStartDate") }); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createDeliveryGroupAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await createDeliveryGroup(accessToken, workspaceId, projectId, { cohortId: formData.get("cohortId"), name: formData.get("name"), coachUserId: formData.get("coachUserId") }); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createDeliveryLearnerAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await createDeliveryLearner(accessToken, workspaceId, projectId, { groupId: formData.get("groupId"), name: formData.get("name"), note: formData.get("note") }); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createDeliveryDayPlanAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await createDeliveryDayPlan(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function updateDeliveryProgressAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await updateDeliveryProgress(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+}
+
+export async function createDeliveryExceptionAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
+  try { await createDeliveryException(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
+  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }

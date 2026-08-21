@@ -101,7 +101,7 @@ const NOTICE_MESSAGES = {
   "intakes-promoted": "所有记录已送入知识库待蒸馏区。",
   "intakes-partial": "部分记录未能写入，失败原因已保留在对应记录下。",
   "document-confirmed": "原知识文档已确认完成，并已刷新知识库状态。",
-  "document-confirm-failed": "本次未能写入本地知识库，原文没有变化。请检查 OPC 服务的知识库写入权限后重试。",
+  "document-confirm-failed": "本次未能写入本地知识库，原文没有变化。请检查珠峰 AI Work OS 服务的知识库写入权限后重试。",
   "documents-confirmed": "已批量确认选中的草稿文档，并刷新知识库状态。",
   "documents-confirm-failed": "批量复核未能安全完成，所有文档均保持原状。",
   "document-revised": "修改已写入原知识文档，复核状态和知识库产物均已刷新。",
@@ -443,7 +443,7 @@ export default async function HomePage({ searchParams }) {
   const params = await searchParams;
   const teamWorkspaceId = String(params?.team || "");
   const requestedView = String(params?.view || "today");
-  const currentView = (teamWorkspaceId ? [...OPC_VIEWS, "ai"] : OPC_VIEWS).includes(requestedView) ? requestedView : "today";
+  const currentView = (teamWorkspaceId ? ["today", "projects", "reports", "tools", "review", "ai"] : OPC_VIEWS).includes(requestedView) ? requestedView : "today";
   const backend = backendStatus();
   if (backend.enabled && !teamWorkspaceId) {
     const accessToken = (await cookies()).get("opc_access_token")?.value || "";
@@ -1139,7 +1139,7 @@ export default async function HomePage({ searchParams }) {
             <section className="knowledge-overview">
               <div className="knowledge-action-grid">
                 <article className="card knowledge-action-card">
-                  <span>待提交</span><strong>{pendingIntakeItems.length}</strong><p>仍在 OPC 内，尚未进入知识库。</p>
+                  <span>待提交</span><strong>{pendingIntakeItems.length}</strong><p>仍在珠峰 AI Work OS 内，尚未进入知识库。</p>
                 </article>
                 <article className="card knowledge-action-card">
                   <span>待蒸馏</span><strong>{knowledge.pendingCount}</strong><p>已进入真实待整理目录。</p>
@@ -1321,7 +1321,7 @@ export default async function HomePage({ searchParams }) {
                         {draft.error ? (
                           <p className="notice notice-warning" role="alert">
                             上次写入失败：{/EPERM|EACCES|operation not permitted|permission denied/i.test(draft.error)
-                              ? "当前 OPC 服务没有知识库写权限，请从正常本机终端启动后重试。"
+                              ? "当前珠峰 AI Work OS 服务没有知识库写权限，请从正常本机终端启动后重试。"
                               : draft.error}
                           </p>
                         ) : null}
@@ -1465,7 +1465,7 @@ export default async function HomePage({ searchParams }) {
                       <p>这里接收尚未归档的新回答和原始判断，不接收已经直接完成的文档复核。</p>
                     </div>
                     <ol>
-                      <li><strong>待提交</strong><span>内容只保存在 OPC 工作台。</span></li>
+                      <li><strong>待提交</strong><span>内容只保存在珠峰 AI Work OS。</span></li>
                       <li><strong>待蒸馏</strong><span>{workspaceId ? "写入当前工作台的私有知识。" : "写入本地知识库的 10_原始素材收件箱/待整理。"}</span></li>
                       <li><strong>蒸馏后</strong><span>归档到正式模块，并刷新看板、缺口和投喂包。</span></li>
                     </ol>

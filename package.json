@@ -17,7 +17,9 @@
     "test:runner:sql": "node scripts/test-runner-sql.mjs",
     "migrate:supabase:dry-run": "node scripts/migrate-json-to-supabase.mjs",
     "runner": "node --env-file-if-exists=.env.local scripts/opc-runner.mjs",
-    "feishu": "node --env-file-if-exists=.env.local scripts/feishu-bot.mjs"
+    "feishu": "node --env-file-if-exists=.env.local scripts/feishu-bot.mjs",
+    "feishu:sync": "node --env-file-if-exists=.env.local scripts/sync-feishu-directory.mjs"
+    ,"migrate:delivery": "node --env-file-if-exists=.env.local scripts/migrate-delivery-d1.mjs"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "^1.72.0",

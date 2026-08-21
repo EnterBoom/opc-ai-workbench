@@ -38,7 +38,7 @@ export default async function ChatPage({ params }) {
               <p className="muted">
                 {isOnboarding
                   ? "用三个基础问题或一份真实素材，先建立工作台需要的最小知识框架；完成一次即可进入初始化预览。"
-                  : "回答当前知识缺口或上传新素材；提取结果会进入 OPC 待确认队列。"}
+                  : "回答当前知识缺口或上传新素材；提取结果会进入珠峰 AI Work OS 待确认队列。"}
               </p>
             </div>
             {!isOnboarding ? (
@@ -61,7 +61,7 @@ export default async function ChatPage({ params }) {
               <section className="card compact-note">
                 <div className="eyebrow">当前优先缺口</div>
                 <h3>{activeGaps[0]?.title || "基础框架已建立"}</h3>
-                <p className="muted">{activeGaps[0]?.description || "可以进入预览，后续在 OPC 中继续补充。"}</p>
+                <p className="muted">{activeGaps[0]?.description || "可以进入预览，后续在珠峰 AI Work OS 中继续补充。"}</p>
               </section>
             </div>
           </section>

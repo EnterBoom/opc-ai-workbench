@@ -29,7 +29,7 @@ export default async function DesktopPage({ searchParams }) {
   return (
     <main className="desktop-page">
       <header className="desktop-header">
-        <div><span>OPC DESKTOP</span><h1>{workspaceBundle?.workspace?.name || state.workspace.name}</h1></div>
+        <div><span>珠峰 AI WORK OS</span><h1>{workspaceBundle?.workspace?.name || state.workspace.name}</h1></div>
         <time>{new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" }).format(new Date())}</time>
       </header>
 

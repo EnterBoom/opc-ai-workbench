@@ -19,7 +19,7 @@ export function DesktopControls({ fullPath, notification }) {
     setNotifications(enabled);
     const invoke = tauriInvoke();
     if (enabled && invoke && notification?.id && localStorage.getItem(LAST_NOTIFICATION_KEY) !== notification.id) {
-      invoke("show_notification", { title: notification.title, body: notification.body || "打开 OPC 查看详情" })
+      invoke("show_notification", { title: notification.title, body: notification.body || "打开珠峰 AI Work OS 查看详情" })
         .then(() => localStorage.setItem(LAST_NOTIFICATION_KEY, notification.id))
         .catch((error) => setMessage(String(error)));
     }
@@ -29,7 +29,7 @@ export function DesktopControls({ fullPath, notification }) {
     const next = !pinned;
     try {
       const invoke = tauriInvoke();
-      if (!invoke) throw new Error("请在 OPC 桌面壳中使用置顶");
+      if (!invoke) throw new Error("请在珠峰 AI Work OS 桌面端中使用置顶");
       await invoke("set_always_on_top", { enabled: next });
       setPinned(next);
       setMessage(next ? "小窗已置顶" : "已取消置顶");
@@ -48,9 +48,9 @@ export function DesktopControls({ fullPath, notification }) {
     }
     try {
       const invoke = tauriInvoke();
-      if (!invoke) throw new Error("请在 OPC 桌面壳中开启本地通知");
+      if (!invoke) throw new Error("请在珠峰 AI Work OS 桌面端中开启本地通知");
       await invoke("show_notification", {
-        title: notification?.title || "OPC 本地通知已开启",
+        title: notification?.title || "珠峰 AI Work OS 本地通知已开启",
         body: notification?.body || "只在你开启后推送最近提醒"
       });
       if (notification?.id) localStorage.setItem(LAST_NOTIFICATION_KEY, notification.id);

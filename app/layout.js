@@ -1,14 +1,19 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Vanya OPC 个人工作台",
+  title: "珠峰 AI Work OS",
   description: "用本地知识驱动内容运营、项目推进与 AI 辅助验收。"
 };
 
 export default function RootLayout({ children }) {
+  const icpNumber = process.env.NEXT_PUBLIC_ICP_NUMBER?.trim();
+
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        {children}
+        {icpNumber ? <footer className="compliance-footer"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">{icpNumber}</a></footer> : null}
+      </body>
     </html>
   );
 }
