@@ -1,5 +1,29 @@
 # Codex Execution Result
 
+## 生产飞书 SSO 与 Worker 闭环（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `ff2fec6`; previous `cf06520` release and
+  `/etc/opc/backups/20260821-215624-ff2fec6` are retained for rollback.
+- Feishu redirect allowlist contains
+  `https://opc.chengfengjiaoyu.cn/api/auth/feishu-callback`.
+- Feishu SSO: `PASS`. The public-origin callback fix in `cf06520` removed the
+  incorrect `https://localhost:3002` post-login redirect.
+- Real Owner session: `PASS`. After a user-authorized recovery of the single
+  existing Vanya Workspace membership from `member` to `owner`, the same real
+  browser session opened the Workspace management dashboard. No Auth account,
+  other membership, schema, or migration was changed.
+- Real Feishu messages: `帮助`, one deployment work record, and `今日工作` all
+  reached `succeeded` with `attempts=1`; the exact test work record exists once.
+- Existing bindings with an empty `chat_id` now refresh from the current inbound
+  conversation in the shared message path. Post-deployment `帮助` acceptance:
+  `succeeded`, `attempts=1`, binding conversation backfilled.
+- Cloud Worker: `active / enabled / ws client ready`; Mac Worker:
+  `disabled / no process`.
+- `npm test`: `92/92 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Migration: `NONE`.
+
 ## 生产登录页比例热修复（2026-08-21）
 
 - Branch: `agent/zhufeng-ai-work-assistant-v01`.
