@@ -68,6 +68,8 @@ test("V2.2.5 UI exposes a dedicated members page and preserves one-time password
   assert.match(memberPage, /团队成员/);
   assert.match(memberPage, /canManage \? <FormDialog label="＋ 添加成员"/);
   assert.match(topNav, /settings\/members\?team=/);
+  assert.match(topNav, /const localWorkspacesEnabled = !backendStatus\(\)\.enabled/);
+  assert.match(topNav, /localWorkspacesEnabled && !isDemo \? <Link[^>]+>Vanya 工作台<small>本地个人<\/small><\/Link>/);
   assert.match(provision, /临时密码刷新后不能再次查看/);
   assert.match(provision, /navigator\.clipboard\.writeText/);
   assert.doesNotMatch(provision, /localStorage|sessionStorage/);
