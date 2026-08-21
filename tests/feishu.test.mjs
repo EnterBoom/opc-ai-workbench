@@ -128,6 +128,20 @@ test("help works before binding while work writes stay bound", async () => {
   assert.match(sent[1], /你还没有绑定珠峰 AI Work OS/);
 });
 
+test("existing binding backfills its Feishu conversation", async () => {
+  const service = fakeService({ bindings: {
+    "open-a": { user_id: "user-a", workspace_id: "workspace-a", open_id: "open-a", chat_id: "" }
+  } });
+  let ensured = 0;
+  service.ensureBinding = async (openId, chatId) => {
+    ensured += 1;
+    return { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: chatId };
+  };
+  const result = await processTeamFeishuMessage({ data: event("open-a", "help-backfill", "帮助"), service, sendText: async () => {} });
+  assert.equal(ensured, 1);
+  assert.equal(result.binding.chat_id, "chat-open-a");
+});
+
 test("different Feishu users receive only their own Today", async () => {
   const bindings = {
     "open-a": { user_id: "user-a", workspace_id: "workspace-a", open_id: "open-a", chat_id: "chat-a" },
