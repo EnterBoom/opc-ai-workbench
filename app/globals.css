@@ -42,6 +42,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.compliance-footer {
+  padding: 18px 24px 24px;
+  text-align: center;
+}
+
+.compliance-footer a {
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.compliance-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .desktop-page {
   width: min(100%, 440px);
   min-height: 100vh;

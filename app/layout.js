@@ -6,9 +6,14 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const icpNumber = process.env.NEXT_PUBLIC_ICP_NUMBER?.trim();
+
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        {children}
+        {icpNumber ? <footer className="compliance-footer"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">{icpNumber}</a></footer> : null}
+      </body>
     </html>
   );
 }

@@ -52,3 +52,15 @@ test("Feishu SSO, directory sync and tool launch stay server controlled", async 
   assert.match(tool, /exp: Math\.floor\(Date\.now\(\) \/ 1000\) \+ 300/);
   assert.doesNotMatch(tool, /SUPABASE_SERVICE_ROLE_KEY/);
 });
+
+test("production filing footer is configured without hardcoding a filing number", async () => {
+  const [layout, envExample] = await Promise.all([
+    fs.readFile(path.join(process.cwd(), "app/layout.js"), "utf8"),
+    fs.readFile(path.join(process.cwd(), ".env.example"), "utf8")
+  ]);
+  assert.match(layout, /NEXT_PUBLIC_ICP_NUMBER/);
+  assert.match(layout, /https:\/\/beian\.miit\.gov\.cn\//);
+  assert.match(layout, /icpNumber \?/);
+  assert.match(envExample, /^NEXT_PUBLIC_ICP_NUMBER=$/m);
+  assert.doesNotMatch(layout, /[\u4e00-\u9fa5]ICP备\d+号/);
+});
