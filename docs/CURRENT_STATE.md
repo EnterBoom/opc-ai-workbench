@@ -8,7 +8,7 @@ Current company-pilot branch: `agent/zhufeng-ai-work-assistant-v01`
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED`.
-- Company pilot production deployment: `ACTIVE / PHASES 1–3 PASS`.
+- Company pilot production deployment: `ACTIVE / PHASES 1–4 PASS`.
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
 - Production code release: `cc402aa`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
@@ -46,8 +46,8 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 
 ## Remaining release closure
 
-- Phase 4: push the exact company-pilot branch and update Draft PR #4 without
-  merging `main`.
+- GitHub branch: `agent/zhufeng-ai-work-assistant-v01`; Draft PR #4 is updated
+  against `main` and remains unmerged.
 - Phase 5: remove temporary deployment archives and the one-time SSH key while
   retaining the approved server rollback releases/backups.
 - Non-blocking follow-ups:
