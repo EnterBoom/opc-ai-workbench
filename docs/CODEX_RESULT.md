@@ -1,5 +1,45 @@
 # Codex Execution Result
 
+## 生产账号与权限验收（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `cc402aa`; previous `6a7ca1b` release and
+  `/etc/opc/backups/20260821-231811-cc402aa` are retained for rollback.
+- Supabase project signup: `DISABLED`. OPC signup returned
+  `403 SELF_SIGNUP_DISABLED`; direct anonymous Supabase signup returned
+  `422 Signups not allowed for this instance`; test residue: `0`.
+- Real Owner provisioning: `PASS`. The Owner created the dedicated temporary
+  employee through `/settings/members`; Auth, confirmed email, Profile,
+  personal Workspace, team membership and `must_change_password=true` were
+  all verified.
+- Temporary-password login: `PASS`; forced first password change: `PASS`;
+  fresh-session new-password relogin: `PASS`. Auth login timestamps changed on
+  both real logins and `must_change_password` became `false` only after the
+  user submitted the final password change.
+- Member authorization: `PASS`. The member saw only self organization data,
+  received the management permission denial and had only the account's own
+  cloud-personal Workspace plus `珠峰学苑`.
+- P0 fixes found during acceptance:
+  - Feishu directory sync now preserves an existing `owner/admin` role instead
+    of overwriting every member as `member`.
+  - Feishu SSO no longer overwrites a real binding with an empty `chat_id`.
+  - Cloud accounts no longer see server-local JSON Workspace names or local
+    workspace-management entries in the switcher.
+- User-authorized Owner recovery changed exactly one existing membership row.
+  A post-fix real `帮助` event completed once (`succeeded`, `attempts=1`),
+  restored the real conversation ID, and left the Owner role unchanged.
+- Test-account cleanup: `PASS`. The exact test Auth user, Profile, personal
+  Workspace, all memberships, Feishu binding/directory rows and report-policy
+  assignment counts are `0`; totals returned to `53` Auth users and `31` team
+  members with `1` active Owner.
+- `npm test`: `92/92 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Application and cloud Worker: `active`; Mac Worker: `disabled / no process`.
+- Migration: `NONE`.
+- Non-blocking UX follow-up: the member-facing `集成` label is technical; a
+  future IA pass may rename it to `账号与绑定` while retaining admin integration
+  diagnostics.
+
 ## 生产飞书 SSO 与 Worker 闭环（2026-08-21）
 
 - Branch: `agent/zhufeng-ai-work-assistant-v01`.
