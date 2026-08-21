@@ -42,6 +42,8 @@ test("Feishu SSO, directory sync and tool launch stay server controlled", async 
   ]);
   assert.match(auth, /opc_feishu_oauth_state/);
   assert.match(auth, /authorization_code/);
+  assert.match(auth, /new URL\("\/account\/workspaces", `\$\{origin\}\/`\)/);
+  assert.doesNotMatch(auth, /new URL\("\/account\/workspaces", request\.url\)/);
   assert.match(directory, /feishu_user_id/);
   assert.match(directory, /active: false/);
   assert.match(directory, /provisionDirectoryMember/);

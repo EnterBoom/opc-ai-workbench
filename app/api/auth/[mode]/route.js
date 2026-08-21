@@ -146,10 +146,10 @@ export async function GET(request, { params }) {
     const { mode } = await params;
     const status = backendStatus();
     if (!status.enabled) throw new BackendError(status.message, 503);
+    const origin = String(process.env.OPC_PUBLIC_URL || new URL(request.url).origin).replace(/\/$/, "");
     if (mode === "feishu-start") {
       if (!process.env.FEISHU_APP_ID || !process.env.FEISHU_APP_SECRET) throw new BackendError("飞书登录未配置", 503);
       const state = crypto.randomUUID();
-      const origin = String(process.env.OPC_PUBLIC_URL || new URL(request.url).origin).replace(/\/$/, "");
       const redirectUri = `${origin}/api/auth/feishu-callback`;
       const target = new URL("https://accounts.feishu.cn/open-apis/authen/v1/authorize");
       target.searchParams.set("app_id", process.env.FEISHU_APP_ID);
@@ -169,7 +169,7 @@ export async function GET(request, { params }) {
       const workspaceId = await findDirectoryWorkspace(result.data.open_id);
       await ensureFeishuMember({ workspaceId, openId: result.data.open_id });
       const session = await createSupabaseSessionForFeishu({ openId: result.data.open_id, mobile: result.data.mobile || "", email: result.data.enterprise_email || result.data.email || "" });
-      const response = NextResponse.redirect(new URL("/account/workspaces", request.url));
+      const response = NextResponse.redirect(new URL("/account/workspaces", `${origin}/`));
       response.cookies.delete("opc_feishu_oauth_state");
       setSession(response, session);
       return response;
