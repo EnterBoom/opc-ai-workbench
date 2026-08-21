@@ -8,7 +8,7 @@ Current company-pilot branch: `agent/zhufeng-ai-work-assistant-v01`
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED`.
-- Company pilot production deployment: `ACTIVE / PHASES 1–4 PASS`.
+- Company pilot production deployment: `READY FOR COMPANY TRIAL / PHASES 1–5 PASS`.
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
 - Production code release: `cc402aa`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
@@ -44,12 +44,16 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
   remain applied; historical migrations were not rewritten.
 - Unresolved P0: `0`.
 
-## Remaining release closure
+## Release closure
 
 - GitHub branch: `agent/zhufeng-ai-work-assistant-v01`; Draft PR #4 is updated
   against `main` and remains unmerged.
-- Phase 5: remove temporary deployment archives and the one-time SSH key while
-  retaining the approved server rollback releases/backups.
+- Temporary server and local deployment archives, environment transfer files
+  and the one-time SSH key were removed. The removed key was confirmed unable
+  to authenticate before its local private key was deleted.
+- Approved rollback assets remain at `/opt/opc-ai-workbench`,
+  `/opt/opc-releases/cc402aa` and `/etc/opc/backups/20260821-180243`; the active
+  runtime environment remains protected at `/etc/opc/opc.env`.
 - Non-blocking follow-ups:
   - custom SMTP / Email OTP;
   - sales-assistant cloud deployment;

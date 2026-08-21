@@ -1,5 +1,33 @@
 # Codex Execution Result
 
+## 安全清理与最终交接（2026-08-22）
+
+- Security Cleanup + Handoff: `PASS`; company-pilot deployment phases 1–5 are
+  complete and the site is ready for company trial.
+- Production code release: `cc402aa`; documentation-only closure commits do
+  not change the running release.
+- Server cleanup: deployment archives and transfer copies of `build.env` and
+  `opc.env` under `/home/admin` were removed. The exact one-time public key
+  `codex-opc-deploy-2026-08-21` was removed from `authorized_keys`.
+- Key revocation acceptance: `PASS`. A fresh BatchMode connection using the
+  one-time private key was denied before the local key was deleted.
+- Local cleanup: the one-time private/public key, environment transfer files,
+  deployment archives, checksum and temporary PR body were removed from
+  `/private/tmp`.
+- Rollback state: `READY`. `/opt/opc-ai-workbench`, the release directories
+  including `/opt/opc-releases/cc402aa`, and
+  `/etc/opc/backups/20260821-180243` were deliberately retained. The active
+  runtime environment remains `/etc/opc/opc.env` with root-only permissions.
+- Final public verification: `https://opc.chengfengjiaoyu.cn/api/health` returned
+  `status=ok`; HTTP returned `301` to HTTPS and the HTTPS login page returned
+  `200`. Application, Nginx, cloud Worker and certificate renewal remained
+  healthy after server cleanup.
+- Final code verification from phase 4: `npm test` `92/92 PASS`; `npm run build`
+  `PASS`; production deployment Migration: `NONE`.
+- Unresolved P0: `0`. Non-blocking follow-ups remain custom SMTP / Email OTP,
+  sales-assistant cloud deployment, public-security filing, four known high
+  dependency advisories and the later member-facing `账号与绑定` IA refinement.
+
 ## GitHub 与发布记录收口（2026-08-21）
 
 - GitHub CLI authentication: `PASS` as `EnterBoom`.
@@ -16,7 +44,7 @@
 - Final `npm run build`: `PASS`.
 - Production deployment Migration: `NONE`; company-pilot migrations 012–015
   remain applied and historical migrations remain unchanged.
-- Next release phase: temporary deployment/SSH cleanup and final handoff.
+- Next release phase: `COMPLETED` on 2026-08-22.
 
 ## 生产账号与权限验收（2026-08-21）
 
