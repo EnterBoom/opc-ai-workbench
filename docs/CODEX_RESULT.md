@@ -1,5 +1,30 @@
 # Codex Execution Result
 
+## 飞书 Worker 持久运行修复（2026-08-21）
+
+- Incident root cause: Work OS and Feishu Worker were started inside a Codex
+  task session and were reclaimed after that session ended.
+- User symptom matched the runtime evidence: Worker process count `0`, Work OS
+  health `502`, and no same-day `feishu_events`, `work_records`, or report
+  notifications existed before recovery.
+- Installed user LaunchAgents:
+  `com.vanya.zhufeng-ai-work-os` and
+  `com.vanya.zhufeng-ai-feishu-worker`.
+- LaunchAgent verification: both `state = running`; Work OS `/api/health = 200`;
+  Feishu SDK reached `ws client ready`.
+- Durability verification: the Worker process was deliberately terminated once;
+  `launchd` assigned a new PID and the long connection became ready again.
+- Reminder recovery: the bound user's same-day report reminder changed from
+  `pending` to `sent` in the real Supabase outbox.
+- Queue hardening: report reminders now enter the Feishu path only for active
+  members with a non-empty real `chat_id`. `90` stale unbound report outbox rows
+  were marked `failed`; notification records were preserved.
+- Missed inbound message recovery: `NOT_AVAILABLE` — Feishu did not replay the
+  message sent while the Worker was offline, so the user must send that report
+  again.
+- `npm test`: `90/90 PASS`.
+- `npm run build`: `PASS`.
+
 ## 珠峰 AI Work OS 公司试点合体（2026-08-19）
 
 ### Scope

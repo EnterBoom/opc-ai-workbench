@@ -9,6 +9,7 @@ import {
   deliverTeamOutbox,
   processTeamFeishuMessage,
   redactFeishuText,
+  reportReminderRecipients,
   teamFeishuStatus
 } from "../lib/feishu-team.mjs";
 
@@ -68,6 +69,17 @@ test("member Today keeps assigned work that has no project", () => {
     { id: taskA, project_id: null, title: "临时事项", status: "in_progress", priority: "normal", assignee_id: "user-a" }
   ] }, "user-a", "2026-08-19");
   assert.deepEqual(today.recommended.map((task) => task.id), [taskA]);
+});
+
+test("report reminders only target active members with a real Feishu conversation", () => {
+  const assignments = [
+    { policy_id: "p1", user_id: "u1" },
+    { policy_id: "p1", user_id: "u2" },
+    { policy_id: "p1", user_id: "u3" },
+    { policy_id: "p2", user_id: "u1" }
+  ];
+  const recipients = reportReminderRecipients(assignments, [{ user_id: "u1" }, { user_id: "u2" }], [{ user_id: "u1", chat_id: "oc_real" }, { user_id: "u2", chat_id: "" }], "p1");
+  assert.deepEqual(recipients, [{ policy_id: "p1", user_id: "u1" }]);
 });
 
 test("duplicate events do not repeat business mutations and ambiguous references do not mutate", async () => {
