@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## 生产登录页比例热修复（2026-08-21）
+
+- Branch: `agent/zhufeng-ai-work-assistant-v01`.
+- Production release: `4d64004`; previous `f9cfa34` release retained for rollback.
+- Scope: login/account shell width, spacing, heading and form-control sizing;
+  authentication behavior and data paths were not changed.
+- Added the existing brand mark as `/icon.svg`; production request returns `200`.
+- Responsive acceptance:
+  - `1440x900`: auth/card width `520px`, heading `40px`, no horizontal overflow;
+  - `1024x768`: auth/card width `520px`, heading `40px`, no horizontal overflow;
+  - `390x844`: auth/card width `362px`, heading `30px`, no horizontal overflow.
+- `npm test`: `91/91 PASS`.
+- `npm run build`: `PASS` locally and on the production server.
+- Production health, Nginx, application and Feishu Worker: `PASS / active`.
+- Migration: `NONE`.
+
 ## 飞书 Worker 持久运行修复（2026-08-21）
 
 - Incident root cause: Work OS and Feishu Worker were started inside a Codex
