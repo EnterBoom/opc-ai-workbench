@@ -103,6 +103,24 @@ test("progress proposals never mutate and routine work records a daily result", 
   assert.equal(proposals[1].action, "record_result");
 });
 
+test("progress fallback never treats negation or partial completion as done", () => {
+  const previousReport = {
+    user_id: "u1",
+    workflow_state: {
+      plan_items: [{ taskId: "task-1", title: "完成系统验收", kind: "project" }],
+    },
+  };
+  const tasks = [{ id: "task-1", status: "in_progress" }];
+  assert.equal(
+    buildProgressProposals({ previousReport, tasks, feedback: "今天没有完成系统验收，明天继续" })[0].action,
+    "continue",
+  );
+  assert.equal(
+    buildProgressProposals({ previousReport, tasks, feedback: "今天只完成一部分，剩下的明天做" })[0].action,
+    "continue",
+  );
+});
+
 test("AI progress output is restricted to the previous plan and valid actions", () => {
   const items = [
     { taskId: "task-1", title: "上线页面", kind: "project" },

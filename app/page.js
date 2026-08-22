@@ -478,6 +478,7 @@ export default async function HomePage({ searchParams }) {
         state={normalizeTeamSnapshot(snapshot)}
         currentView={currentView}
         notice={String(params?.notice || "")}
+        focusTaskId={String(params?.task || "")}
         teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)}
       />;
     } catch (error) {

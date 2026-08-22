@@ -26,7 +26,7 @@ function event(openId, messageId, text) {
 
 function fakeService({ tasks = [], workRecords = [], bindings } = {}) {
   const claimed = new Set();
-  const calls = { complete: 0, wait: 0, records: [], finish: [] };
+  const calls = { complete: 0, wait: 0, confirmPlan: 0, records: [], finish: [] };
   return {
     calls,
     async getBinding(openId) { return bindings ? bindings[openId] || null : { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
@@ -35,7 +35,8 @@ function fakeService({ tasks = [], workRecords = [], bindings } = {}) {
     async readSnapshot() { return { projects: [{ id: projectId, name: "项目", status: "active" }], tasks, workRecords, checklist: [] }; },
     async createWorkRecord(binding, content, messageId) { calls.records.push({ binding, content, messageId }); return { id: "record-1" }; },
     async completeTask(_binding, id) { calls.complete += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
-    async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; }
+    async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
+    async confirmDailyPlan() { calls.confirmPlan += 1; return { status: "submitted" }; }
   };
 }
 
@@ -48,6 +49,7 @@ test("Feishu parser keeps explicit mutations and recognizes work-assistant entri
   assert.deepEqual(parseFeishuCommand("日报"), { type: "report_draft", reportType: "daily_plan" });
   assert.deepEqual(parseFeishuCommand("周报"), { type: "report_draft", reportType: "weekly" });
   assert.deepEqual(parseFeishuCommand("双周报"), { type: "report_draft", reportType: "biweekly" });
+  assert.deepEqual(parseFeishuCommand("确认今日计划"), { type: "confirm_daily_plan" });
   assert.deepEqual(parseFeishuCommand("提交今日计划：完成知识库更新"), { type: "report_submit", reportType: "daily_plan", content: "完成知识库更新" });
   assert.deepEqual(parseFeishuCommand("修改日报：完成知识库更新并补充验收"), { type: "report_revise", reportType: "daily_plan", content: "完成知识库更新并补充验收" });
   assert.equal(parseFeishuCommand("复盘").type, "review");
@@ -99,6 +101,26 @@ test("duplicate events do not repeat business mutations and ambiguous references
   const result = await processTeamFeishuMessage({ data: event("open-a", "message-2", "完成 数据测算"), service: ambiguous, sendText });
   assert.equal(result.userError, true);
   assert.equal(ambiguous.calls.complete, 0);
+});
+
+test("daily-plan confirmation is idempotent at the Feishu event boundary", async () => {
+  const service = fakeService();
+  const sendText = async () => {};
+  await processTeamFeishuMessage({
+    data: event("open-a", "confirm-plan-1", "确认今日计划"),
+    service,
+    sendText,
+  });
+  assert.equal(service.calls.confirmPlan, 1);
+  assert.deepEqual(
+    await processTeamFeishuMessage({
+      data: event("open-a", "confirm-plan-1", "确认今日计划"),
+      service,
+      sendText,
+    }),
+    { duplicate: true },
+  );
+  assert.equal(service.calls.confirmPlan, 1);
 });
 
 test("free work text is persisted as a member work record", async () => {

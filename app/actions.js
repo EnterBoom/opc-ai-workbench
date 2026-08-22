@@ -69,10 +69,12 @@ import {
   signOut,
   updateWorkspaceMemberOrg,
   updateWorkspaceRow,
+  updateTaskDetails,
 } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds } from "@/lib/team-collaboration.mjs";
 import { workspaceDateKey } from "@/lib/workspace-time.mjs";
 import {
+  confirmWorkReportPlan,
   createWorkReportDraft,
   saveReportPolicy,
   saveWorkReportDraft,
@@ -1238,29 +1240,26 @@ export async function updateTeamTaskAction(formData) {
       ].includes(status)
     )
       throw new Error("任务状态无效");
-    await updateWorkspaceRow(accessToken, "tasks", workspaceId, taskId, {
-      status,
-      assignee_id: optionalUuid(formData.get("assigneeId")),
-      waiting_on_user_id: optionalUuid(formData.get("waitingOnUserId")),
-      priority: ["high", "normal", "low"].includes(
-        String(formData.get("priority")),
-      )
-        ? formData.get("priority")
-        : undefined,
-      blocker: formData.get("blocker")
-        ? String(formData.get("blocker")).trim().slice(0, 600)
-        : undefined,
-      completed_at: status === "done" ? new Date().toISOString() : undefined,
-    });
     const collaboratorIds = formData
       .getAll("collaboratorIds")
       .map((id) => String(id))
       .filter(Boolean);
-    await replaceTaskCollaborators(
+    await updateTaskDetails(
       accessToken,
       workspaceId,
       taskId,
-      collaboratorIds,
+      {
+        title: formData.get("title"),
+        summary: formData.get("summary"),
+        workType: formData.get("workType"),
+        projectId: formData.get("projectId"),
+        assigneeId: formData.get("assigneeId"),
+        waitingOnUserId: formData.get("waitingOnUserId"),
+        priority: formData.get("priority"),
+        status,
+        blocker: formData.get("blocker"),
+        collaboratorIds,
+      },
     );
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1612,7 +1611,7 @@ export async function submitTeamReportAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "report-submitted";
   try {
-    await submitWorkReport(
+    const report = await submitWorkReport(
       accessToken,
       workspaceId,
       String(formData.get("reportId") || ""),
@@ -1622,11 +1621,45 @@ export async function submitTeamReportAction(formData) {
         source: "web",
       },
     );
+    if (report?.ai_unavailable) notice = "report-ai-unavailable";
+    else if (report?.confirmation_required)
+      notice = "report-confirmation-required";
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
   redirect(teamUrl(workspaceId, formData.get("returnView") === "today" ? "today" : "review", { notice }));
+}
+
+export async function confirmTeamReportPlanAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "report-submitted";
+  try {
+    const titles = formData.getAll("candidateTitle").map(String);
+    const summaries = formData.getAll("candidateSummary").map(String);
+    const kinds = formData.getAll("candidateKind").map(String);
+    const projectIds = formData.getAll("candidateProjectId").map(String);
+    const taskIds = formData.getAll("candidateTaskId").map(String);
+    const evidence = formData.getAll("candidateEvidence").map(String);
+    await confirmWorkReportPlan(
+      accessToken,
+      workspaceId,
+      String(formData.get("reportId") || ""),
+      titles.map((title, index) => ({
+        title,
+        summary: summaries[index] || "",
+        kind: kinds[index] || "adhoc",
+        projectId: projectIds[index] || "",
+        existingTaskId: taskIds[index] || "",
+        evidenceText: evidence[index] || title,
+      })),
+      { source: "web" },
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "today", { notice }));
 }
 
 export async function saveTeamReportPolicyAction(formData) {

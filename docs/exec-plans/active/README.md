@@ -2,14 +2,19 @@
 
 ## Current active plan
 
-**NONE**
+**OPC Today UI & Semantic Work Loop — ACTIVE**
+
+- Plan: `TODAY_SEMANTIC_UI.md`.
+- Branch: `codex/opc-role-work-loop-ui`.
+- Production deployment requires Migration 018, full tests/build and real-role
+  acceptance.
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.
 - Company pilot deployment: `PHASES 1–5 PASS / ARCHIVED`.
 - Feishu/workbench layering and light-density redesign: `DEPLOYED / P0 CLEAR`.
 
-Do not start another product phase without a new approved Active Plan.
+Do not start another product phase outside this Active Plan.
 
 ## Completed / historical plans
 

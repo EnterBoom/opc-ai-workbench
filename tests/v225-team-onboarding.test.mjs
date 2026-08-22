@@ -92,7 +92,7 @@ test("V2.2.5 provisioning uses the server-only Auth Admin path, never public sig
 
 test("V2.2.5 migrations stay intact when Zhufeng V0.1 adds later migrations", async () => {
   const migrations = (await fs.readdir(path.join(process.cwd(), "supabase/migrations"))).sort();
-  assert.deepEqual(migrations.filter((name) => !/^(011|012|013|014|015|016|017)_/.test(name)), [
+  assert.deepEqual(migrations.filter((name) => !/^(011|012|013|014|015|016|017|018)_/.test(name)), [
     "001_opc_v1.sql",
     "002_team_backend.sql",
     "003_collaboration_actions.sql",
@@ -111,4 +111,5 @@ test("V2.2.5 migrations stay intact when Zhufeng V0.1 adds later migrations", as
   assert.deepEqual(migrations.filter((name) => name.startsWith("015_")), ["015_company_pilot_work_os.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("016_")), ["016_role_work_loop.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("017_")), ["017_restrict_report_schedule_management.sql"]);
+  assert.deepEqual(migrations.filter((name) => name.startsWith("018_")), ["018_task_edit_authorization.sql"]);
 });

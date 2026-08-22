@@ -89,12 +89,12 @@ test("V2.2 project-created tasks no longer default planned_date to today", async
   assert.match(source, /returnView === "today"\s*\?\s*teamTodayDate\(\)\s*:\s*null/);
 });
 
-test("V2.2 collaborator replacement executes even for an empty array", async () => {
+test("V2.2 collaborator replacement stays atomic even for an empty array", async () => {
   const source = await fs.readFile(path.join(process.cwd(), "app", "actions.js"), "utf8");
   const updateStart = source.indexOf("export async function updateTeamTaskAction");
   const updateEnd = source.indexOf("export async function submitTeamWorkResultAction", updateStart);
   const block = source.slice(updateStart, updateEnd);
-  assert.match(block, /await replaceTaskCollaborators\(\s*accessToken,\s*workspaceId,\s*taskId,\s*collaboratorIds,?\s*\)/);
+  assert.match(block, /await updateTaskDetails\([\s\S]+collaboratorIds/);
   assert.doesNotMatch(block, /if \(collaboratorIds\.length\)/);
 });
 
