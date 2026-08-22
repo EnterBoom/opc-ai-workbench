@@ -1647,7 +1647,12 @@ function TaskEditDrawer({ state, task }) {
               <button className="button" type="submit">提交结果</button>
             </form>
           </FormDialog>
-          <CommentPanel state={state} targetType="task" targetId={task.id} />
+          <CommentThread
+            state={state}
+            targetType="task"
+            targetId={task.id}
+            title={task.title}
+          />
         </div>
       </div>
     </aside>

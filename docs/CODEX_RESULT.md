@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 1 — 浏览器级回归安全网（2026-08-23）
+
+- Branch: `codex/opc-role-work-loop-ui`。本轮未部署、未修改数据库、未新增 Migration。
+- 新增 Playwright production-browser 回归入口 `npm run test:browser`，使用真实 `next start`、只读 test-only Supabase fixture 和三档 viewport：`390×844`、`1024×768`、`1440×900`。
+- 浏览器回归：`15/15 PASS`（5 个核心场景 × 3 个 viewport）。覆盖 Login、Team Today、Task Drawer、Result Dialog、TopNav 的 Today/Projects/Review/Tools、Member、Workflow Settings、Integrations，以及 Owner/Member role surface。
+- 每个用例同时检查：页面真实 render、主 view 可见主体、核心表单入口、无横向溢出、无 `pageerror` / console error、页面不出现 `ReferenceError` / `is not defined`。
+- Test fixture 只响应 GET，不连接真实 Supabase、不读取生产 Cookie、不执行写 action；Playwright trace/screenshot 只在失败时写入已忽略的 `output/playwright/`。
+- 首轮真实 Drawer 测试发现既有 `CommentPanel is not defined`。根因是 `TaskEditDrawer` 引用了不存在的组件，而同文件已有 `CommentThread`；已将这一处引用接回现有组件并传入原任务标题。没有修改视觉、CSS、class、数据结构或业务语义。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`。
+- Acceptance：Team Today render `PASS`；Task Drawer 开/关 `PASS`；native dialog 开/关 `PASS`；TopNav 主要 view `PASS`；Review 主体 `PASS`；Login `PASS`；Member/Settings 核心页面 `PASS`；Owner/Member 显隐 `PASS`；三档 viewport `PASS`。
+- 已知但未在本轮修改：`390px` 下 Drawer 底部 secondary action 的鼠标/touch 点击区域会被 `z-index: 60` 的固定底部导航覆盖；键盘 Enter 可正常打开 dialog，其他两个 viewport 的 pointer click 正常。按本轮“禁止修改 CSS/视觉”的边界保留为后续 UI 修复项，不伪装成已解决。
+- Files changed: `playwright.config.mjs`, `tests/browser/frontend-stabilization.spec.mjs`, `tests/browser/mock-supabase.mjs`, `package.json`, `package-lock.json`, `components/TeamWorkspace.js`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: 真实生产账号/生产数据未用于自动化，本轮证明的是 production build + deterministic browser fixture；生产实角色与真实 Feishu round trip 仍沿用当前 P1 验收状态。
+
 ## 今日工作 UI 与语义识别闭环 — 生产结果（2026-08-23）
 
 - Branch: `codex/opc-role-work-loop-ui`; implementation commit: `bf4fef8`;
