@@ -7,23 +7,78 @@ import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { SidebarToggle } from "@/components/SidebarToggle";
 
 function buildNavItems(workspaceId, teamWorkspaceId) {
-  const suffix = teamWorkspaceId ? `team=${teamWorkspaceId}&` : workspaceId ? `workspace=${workspaceId}&` : "";
+  const suffix = teamWorkspaceId
+    ? `team=${teamWorkspaceId}&`
+    : workspaceId
+      ? `workspace=${workspaceId}&`
+      : "";
   if (teamWorkspaceId) {
     return [
-      { href: `/?${suffix}view=today`, view: "today", label: "01 今日工作", icon: "⌂" },
-      { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
-      { href: `/?${suffix}view=reports`, view: "reports", label: "03 报告", icon: "↺" },
-      { href: `/?${suffix}view=tools`, view: "tools", label: "04 工具库", icon: "◇" },
-      { href: `/management/${teamWorkspaceId}`, view: "management", label: "05 管理", icon: "◎" }
+      {
+        href: `/?${suffix}view=today`,
+        view: "today",
+        label: "今天",
+        icon: "⌂",
+      },
+      {
+        href: `/?${suffix}view=projects`,
+        view: "projects",
+        label: "项目",
+        icon: "▦",
+      },
+      {
+        href: `/?${suffix}view=reports`,
+        view: "reports",
+        label: "每日结算",
+        icon: "↺",
+      },
+      { href: `/?${suffix}view=ai`, view: "ai", label: "AI 教练", icon: "◇" },
+      {
+        href: `/?${suffix}view=tools`,
+        view: "tools",
+        label: "更多",
+        icon: "＋",
+      },
+      {
+        href: `/management/${teamWorkspaceId}`,
+        view: "management",
+        label: "管理态势",
+        icon: "◎",
+      },
     ];
   }
   return [
-    { href: `/?${suffix}view=today`, view: "today", label: "01 Today", icon: "⌂" },
-    { href: `/?${suffix}view=projects`, view: "projects", label: "02 项目", icon: "▦" },
-    { href: `/?${suffix}view=content`, view: "content", label: "03 内容运营", icon: "✎" },
-    { href: `/?${suffix}view=knowledge`, view: "knowledge", label: "04 知识与 AI", icon: "◇" },
-    { href: `/?${suffix}view=runs`, view: "runs", label: "05 执行记录", icon: "▷" },
-    { href: `/?${suffix}view=review`, view: "review", label: "06 复盘", icon: "↺" }
+    { href: `/?${suffix}view=today`, view: "today", label: "今天", icon: "⌂" },
+    {
+      href: `/?${suffix}view=projects`,
+      view: "projects",
+      label: "项目",
+      icon: "▦",
+    },
+    {
+      href: `/?${suffix}view=review`,
+      view: "review",
+      label: "复盘",
+      icon: "↺",
+    },
+    {
+      href: `/?${suffix}view=knowledge`,
+      view: "knowledge",
+      label: "AI 助手",
+      icon: "◇",
+    },
+    {
+      href: `/?${suffix}view=content`,
+      view: "content",
+      label: "内容运营",
+      icon: "✎",
+    },
+    {
+      href: `/?${suffix}view=runs`,
+      view: "runs",
+      label: "执行记录",
+      icon: "▷",
+    },
   ];
 }
 
@@ -32,7 +87,7 @@ function onboardingItems(id) {
     { href: `/start?workspace=${id}`, label: "01 基础资料" },
     { href: `/onboarding/${id}`, label: "02 起始项目" },
     { href: `/chat/${id}`, label: "03 知识底座" },
-    { href: `/workspace/${id}`, label: "04 初始化预览" }
+    { href: `/workspace/${id}`, label: "04 初始化预览" },
   ];
 }
 
@@ -40,7 +95,9 @@ function workspaceEntryHref(workspace) {
   if (workspace.onboarding?.status === "ready") {
     return `/?workspace=${workspace.id}&view=today`;
   }
-  return workspace.targetTask ? `/chat/${workspace.id}` : `/onboarding/${workspace.id}`;
+  return workspace.targetTask
+    ? `/chat/${workspace.id}`
+    : `/onboarding/${workspace.id}`;
 }
 
 export async function TopNav({
@@ -53,15 +110,21 @@ export async function TopNav({
   knowledgeReviewCount = 0,
   setupMissingCount = 0,
   setupMode = false,
-  sidebar = false
+  sidebar = false,
 }) {
   const isStart = currentPath === "/start";
   const isOnboarding = Boolean(workspaceId && setupMode);
   const localWorkspacesEnabled = !backendStatus().enabled;
-  const allWorkspaces = localWorkspacesEnabled ? await listWorkspaces({ accountType: null }) : [];
-  const currentWorkspace = allWorkspaces.find((item) => item.id === workspaceId);
+  const allWorkspaces = localWorkspacesEnabled
+    ? await listWorkspaces({ accountType: null })
+    : [];
+  const currentWorkspace = allWorkspaces.find(
+    (item) => item.id === workspaceId,
+  );
   const isDemo = currentWorkspace?.accountType === "demo";
-  const workspaces = localWorkspacesEnabled ? await listWorkspaces({ accountType: isDemo ? "demo" : "personal" }) : [];
+  const workspaces = localWorkspacesEnabled
+    ? await listWorkspaces({ accountType: isDemo ? "demo" : "personal" })
+    : [];
   let accessibleTeamWorkspaces = teamWorkspaces;
   if (!Array.isArray(accessibleTeamWorkspaces)) {
     accessibleTeamWorkspaces = [];
@@ -69,23 +132,37 @@ export async function TopNav({
       const token = (await cookies()).get("opc_access_token")?.value || "";
       if (token) {
         try {
-          accessibleTeamWorkspaces = (await listTeamWorkspaces(token)).map(normalizeTeamWorkspace).filter(Boolean);
+          accessibleTeamWorkspaces = (await listTeamWorkspaces(token))
+            .map(normalizeTeamWorkspace)
+            .filter(Boolean);
         } catch {}
       }
     }
   }
-  const currentTeamWorkspace = teamWorkspace || accessibleTeamWorkspaces.find((item) => item.id === teamWorkspaceId);
-  const navItems = isStart && !workspaceId
-    ? [{ href: "/start", label: "01 基础资料" }]
-    : isOnboarding
-      ? onboardingItems(workspaceId)
-      : buildNavItems(workspaceId, teamWorkspaceId);
+  const currentTeamWorkspace =
+    teamWorkspace ||
+    accessibleTeamWorkspaces.find((item) => item.id === teamWorkspaceId);
+  const navItems =
+    isStart && !workspaceId
+      ? [{ href: "/start", label: "01 基础资料" }]
+      : isOnboarding
+        ? onboardingItems(workspaceId)
+        : buildNavItems(workspaceId, teamWorkspaceId);
 
   return (
     <div className={`top-nav-wrap${sidebar ? " workspace-nav" : ""}`}>
       <nav className="top-nav">
         <div className="sidebar-brand-row">
-          <Link className="brand-link" href={teamWorkspaceId ? `/?team=${teamWorkspaceId}&view=today` : workspaceId ? `/?workspace=${workspaceId}&view=today` : "/"}>
+          <Link
+            className="brand-link"
+            href={
+              teamWorkspaceId
+                ? `/?team=${teamWorkspaceId}&view=today`
+                : workspaceId
+                  ? `/?workspace=${workspaceId}&view=today`
+                  : "/"
+            }
+          >
             <span className="brand-mark">AI</span>
             <span className="brand-copy">
               <strong>珠峰 AI Work OS</strong>
@@ -104,18 +181,29 @@ export async function TopNav({
               ? item.view === currentView
               : isHome
                 ? currentPath === itemPath
-                : currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
+                : currentPath === itemPath ||
+                  currentPath.startsWith(`${itemPath}/`);
             return (
               <Link
                 key={item.href}
                 className={`nav-link${isActive ? " active" : ""}`}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                aria-label={labelParts ? `${labelParts[1]} ${labelParts[2]}` : item.label}
+                aria-label={
+                  labelParts ? `${labelParts[1]} ${labelParts[2]}` : item.label
+                }
               >
-                {labelParts ? <span className="nav-index">{labelParts[1]}</span> : null}
-                {item.icon ? <span className="nav-icon" aria-hidden="true">{item.icon}</span> : null}
-                <span className="nav-title">{labelParts ? labelParts[2] : item.label}</span>
+                {labelParts ? (
+                  <span className="nav-index">{labelParts[1]}</span>
+                ) : null}
+                {item.icon ? (
+                  <span className="nav-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                ) : null}
+                <span className="nav-title">
+                  {labelParts ? labelParts[2] : item.label}
+                </span>
                 {item.view === "knowledge" && knowledgeReviewCount > 0 ? (
                   <span
                     className="nav-count"
@@ -128,13 +216,29 @@ export async function TopNav({
             );
           })}
           {!isOnboarding && workspaceId && setupMissingCount > 0 ? (
-            <Link className="nav-link setup-reminder" href={`/chat/${workspaceId}`}>
+            <Link
+              className="nav-link setup-reminder"
+              href={`/chat/${workspaceId}`}
+            >
               设置待补 {setupMissingCount}
             </Link>
           ) : null}
-          <WorkspaceSwitcher summary={currentTeamWorkspace?.name || currentWorkspace?.name || "Vanya 工作台"}>
+          <WorkspaceSwitcher
+            summary={
+              currentTeamWorkspace?.name ||
+              currentWorkspace?.name ||
+              "Vanya 工作台"
+            }
+          >
             <span className="workspace-menu-label">切换工作台</span>
-            {localWorkspacesEnabled && !isDemo ? <Link className={!workspaceId && !teamWorkspaceId ? "current" : ""} href="/">Vanya 工作台<small>本地个人</small></Link> : null}
+            {localWorkspacesEnabled && !isDemo ? (
+              <Link
+                className={!workspaceId && !teamWorkspaceId ? "current" : ""}
+                href="/"
+              >
+                Vanya 工作台<small>本地个人</small>
+              </Link>
+            ) : null}
             {workspaces.map((workspace) => (
               <Link
                 className={workspace.id === workspaceId ? "current" : ""}
@@ -142,23 +246,60 @@ export async function TopNav({
                 key={workspace.id}
               >
                 <span>{workspace.name}</span>
-                <small>{workspace.onboarding?.status === "ready" ? "已初始化" : "设置中"}</small>
+                <small>
+                  {workspace.onboarding?.status === "ready"
+                    ? "已初始化"
+                    : "设置中"}
+                </small>
               </Link>
             ))}
-            {accessibleTeamWorkspaces.length ? <span className="workspace-menu-label">账号工作台</span> : null}
+            {accessibleTeamWorkspaces.length ? (
+              <span className="workspace-menu-label">账号工作台</span>
+            ) : null}
             {accessibleTeamWorkspaces.map((workspace) => (
-              <Link className={workspace.id === teamWorkspaceId ? "current" : ""} href={`/?team=${workspace.id}&view=today`} key={workspace.id}>
-                <span>{workspace.name}</span><small>{workspace.kind === "team" ? `团队 · ${workspace.role}` : "云端个人"}</small>
+              <Link
+                className={workspace.id === teamWorkspaceId ? "current" : ""}
+                href={`/?team=${workspace.id}&view=today`}
+                key={workspace.id}
+              >
+                <span>{workspace.name}</span>
+                <small>
+                  {workspace.kind === "team"
+                    ? `团队 · ${workspace.role}`
+                    : "云端个人"}
+                </small>
               </Link>
             ))}
             <div className="workspace-menu-divider" />
-            {workspaceId ? <Link href={`/start?workspace=${workspaceId}`}>编辑基础资料</Link> : null}
-            {workspaceId ? <Link href={`/onboarding/${workspaceId}`}>编辑起始项目</Link> : null}
-            {localWorkspacesEnabled && !isDemo ? <Link href="/settings/workspaces">管理工作台</Link> : null}
-            {!isDemo && teamWorkspaceId ? <Link href={`/settings/members?team=${teamWorkspaceId}`}>团队成员</Link> : null}
-            {!isDemo ? <Link href={teamWorkspaceId ? `/settings/integrations?team=${teamWorkspaceId}` : "/settings/integrations"}>集成</Link> : null}
+            {workspaceId ? (
+              <Link href={`/start?workspace=${workspaceId}`}>编辑基础资料</Link>
+            ) : null}
+            {workspaceId ? (
+              <Link href={`/onboarding/${workspaceId}`}>编辑起始项目</Link>
+            ) : null}
+            {localWorkspacesEnabled && !isDemo ? (
+              <Link href="/settings/workspaces">管理工作台</Link>
+            ) : null}
+            {!isDemo && teamWorkspaceId ? (
+              <Link href={`/settings/members?team=${teamWorkspaceId}`}>
+                团队成员
+              </Link>
+            ) : null}
+            {!isDemo ? (
+              <Link
+                href={
+                  teamWorkspaceId
+                    ? `/settings/integrations?team=${teamWorkspaceId}`
+                    : "/settings/integrations"
+                }
+              >
+                账号与绑定
+              </Link>
+            ) : null}
             {!isDemo ? <Link href="/login">团队账号登录</Link> : null}
-            {localWorkspacesEnabled && !isDemo ? <Link href="/start">+ 初始化新工作台</Link> : null}
+            {localWorkspacesEnabled && !isDemo ? (
+              <Link href="/start">+ 初始化新工作台</Link>
+            ) : null}
           </WorkspaceSwitcher>
         </div>
       </nav>

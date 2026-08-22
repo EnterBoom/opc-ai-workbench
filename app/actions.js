@@ -16,9 +16,12 @@ import {
   writeSourceFile,
   createId,
   assertWorkspaceId,
-  updateKnowledgeItem
+  updateKnowledgeItem,
 } from "@/lib/storage";
-import { createSourceMaterialItem, extractKnowledgeItems } from "@/lib/extraction";
+import {
+  createSourceMaterialItem,
+  extractKnowledgeItems,
+} from "@/lib/extraction";
 import { detectGaps } from "@/lib/gapDetection";
 import { calculateLevel } from "@/lib/level";
 import { generatePackageContent, getExportMeta } from "@/lib/exportMarkdown";
@@ -50,7 +53,7 @@ import {
   addComment,
   markNotificationsRead,
   generateInitialTaskProposals,
-  finalizeWorkspaceOpc
+  finalizeWorkspaceOpc,
 } from "@/lib/opc.mjs";
 import {
   BackendError,
@@ -60,15 +63,30 @@ import {
   markWorkspaceNotificationsRead,
   replaceTaskCollaborators,
   removeWorkspaceMember,
+  saveRoutineDuty,
+  setWorkspaceBusinessRole,
   setWorkspaceMemberRole,
   signOut,
   updateWorkspaceMemberOrg,
-  updateWorkspaceRow
+  updateWorkspaceRow,
 } from "@/lib/backend/supabase.mjs";
 import { assertTeamIds } from "@/lib/team-collaboration.mjs";
 import { workspaceDateKey } from "@/lib/workspace-time.mjs";
-import { createWorkReportDraft, saveReportPolicy, saveWorkspaceAISettings, submitWorkReport } from "@/lib/backend/reports.mjs";
-import { createDeliveryCohort, createDeliveryDayPlan, createDeliveryException, createDeliveryGroup, createDeliveryLearner, enableDeliveryModule, updateDeliveryProgress } from "@/lib/backend/delivery.mjs";
+import {
+  createWorkReportDraft,
+  saveReportPolicy,
+  saveWorkspaceAISettings,
+  submitWorkReport,
+} from "@/lib/backend/reports.mjs";
+import {
+  createDeliveryCohort,
+  createDeliveryDayPlan,
+  createDeliveryException,
+  createDeliveryGroup,
+  createDeliveryLearner,
+  enableDeliveryModule,
+  updateDeliveryProgress,
+} from "@/lib/backend/delivery.mjs";
 
 function taskMetricsFrom(formData) {
   const names = formData.getAll("metricName");
@@ -79,7 +97,7 @@ function taskMetricsFrom(formData) {
     name,
     operator: operators[index],
     targetValue: targets[index],
-    unit: units[index]
+    unit: units[index],
   }));
 }
 
@@ -97,16 +115,9 @@ function isTextLikeFile(fileName, fileType) {
   const lower = fileName.toLowerCase();
   return (
     fileType.startsWith("text/") ||
-    [
-      ".txt",
-      ".md",
-      ".markdown",
-      ".json",
-      ".csv",
-      ".tsv",
-      ".html",
-      ".htm"
-    ].some((ext) => lower.endsWith(ext))
+    [".txt", ".md", ".markdown", ".json", ".csv", ".tsv", ".html", ".htm"].some(
+      (ext) => lower.endsWith(ext),
+    )
   );
 }
 
@@ -136,7 +147,7 @@ export async function createWorkspaceAction(formData) {
     name: name || "未命名分身",
     role: role || "待补充身份",
     industry: industry || "待补充行业",
-    primaryGoal: primaryGoal || "训练一个更懂我的 AI 分身"
+    primaryGoal: primaryGoal || "训练一个更懂我的 AI 分身",
   });
 
   await saveWorkspaceBundle(bundle.workspace.id, await refreshBundle(bundle));
@@ -150,21 +161,30 @@ export async function saveWorkspaceProfileAction(formData) {
     name: String(formData.get("name") || "").trim(),
     role: String(formData.get("role") || "").trim(),
     industry: String(formData.get("industry") || "").trim(),
-    primaryGoal: String(formData.get("primaryGoal") || "").trim()
+    primaryGoal: String(formData.get("primaryGoal") || "").trim(),
   };
-  if (!profile.name || !profile.role || !profile.industry || !profile.primaryGoal) {
+  if (
+    !profile.name ||
+    !profile.role ||
+    !profile.industry ||
+    !profile.primaryGoal
+  ) {
     throw new Error("基础资料不能为空");
   }
   Object.assign(bundle.workspace, profile);
   const syncedContent = {
-    "当前身份": profile.role,
-    "所属行业": profile.industry,
-    "AI 当前目标": profile.primaryGoal
+    当前身份: profile.role,
+    所属行业: profile.industry,
+    "AI 当前目标": profile.primaryGoal,
   };
   bundle.knowledgeItems = bundle.knowledgeItems.map((item) =>
     item.source === "create_form" && syncedContent[item.title]
-      ? { ...item, content: syncedContent[item.title], updatedAt: new Date().toISOString() }
-      : item
+      ? {
+          ...item,
+          content: syncedContent[item.title],
+          updatedAt: new Date().toISOString(),
+        }
+      : item,
   );
   await saveWorkspaceBundle(id, await refreshBundle(bundle));
   redirect(`/start?workspace=${id}&saved=1`);
@@ -185,7 +205,7 @@ export async function seedDemoWorkspaceAction() {
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
@@ -197,31 +217,33 @@ export async function seedDemoWorkspaceAction() {
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
         module: "cases",
         title: "知识付费增长案例",
-        content: "我曾帮助一个知识付费 IP 从月 5 万做到月 50 万，核心动作是重做直播转化课和私域成交路径。",
+        content:
+          "我曾帮助一个知识付费 IP 从月 5 万做到月 50 万，核心动作是重做直播转化课和私域成交路径。",
         source: "demo_seed",
         evidenceLevel: "high",
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
         module: "products",
         title: "AI 知识资产搭建系统",
-        content: "我现在主要卖 AI 知识资产搭建系统，帮助知识型个人把经验、案例和表达整理成可被 AI 调用的业务大脑。",
+        content:
+          "我现在主要卖 AI 知识资产搭建系统，帮助知识型个人把经验、案例和表达整理成可被 AI 调用的业务大脑。",
         source: "demo_seed",
         evidenceLevel: "high",
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
@@ -233,7 +255,7 @@ export async function seedDemoWorkspaceAction() {
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
@@ -245,20 +267,21 @@ export async function seedDemoWorkspaceAction() {
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       },
       {
         id: createId(),
         module: "style",
         title: "常用句式",
-        content: "真正的问题不是你会不会用 AI，而是你有没有能被 AI 调用的业务判断。",
+        content:
+          "真正的问题不是你会不会用 AI，而是你有没有能被 AI 调用的业务判断。",
         source: "demo_seed",
         evidenceLevel: "medium",
         status: "confirmed",
         followUpQuestion: "",
         createdAt: now,
-        updatedAt: now
-      }
+        updatedAt: now,
+      },
     ];
 
     bundle.workspace.targetTask = "writing";
@@ -282,14 +305,18 @@ export async function chooseTargetAction(formData) {
     currentStage: String(formData.get("currentStage") || "").trim(),
     expectedOutput: String(formData.get("expectedOutput") || "").trim(),
     blocker: String(formData.get("blocker") || "").trim(),
-    deadline: String(formData.get("deadline") || "").trim()
+    deadline: String(formData.get("deadline") || "").trim(),
   };
   bundle.workspace.onboarding = {
     ...bundle.workspace.onboarding,
-    status: wasReady ? "ready" : "in_progress"
+    status: wasReady ? "ready" : "in_progress",
   };
   await saveWorkspaceBundle(id, await refreshBundle(bundle));
-  redirect(wasReady ? `/?workspace=${id}&view=today&notice=start-project-saved` : `/chat/${id}`);
+  redirect(
+    wasReady
+      ? `/?workspace=${id}&view=today&notice=start-project-saved`
+      : `/chat/${id}`,
+  );
 }
 
 export async function submitAnswerAction(formData) {
@@ -306,18 +333,23 @@ export async function submitAnswerAction(formData) {
     role: "user",
     content: answer,
     extractedItems,
-    createdAt: now
+    createdAt: now,
   });
 
   bundle.knowledgeItems.push(...extractedItems);
-  bundle.pendingDraftItemIds = [...new Set([
-    ...bundle.pendingDraftItemIds,
-    ...extractedItems.filter((item) => item.status === "draft").map((item) => item.id)
-  ])];
+  bundle.pendingDraftItemIds = [
+    ...new Set([
+      ...bundle.pendingDraftItemIds,
+      ...extractedItems
+        .filter((item) => item.status === "draft")
+        .map((item) => item.id),
+    ]),
+  ];
   bundle.workspace.onboarding = {
     ...bundle.workspace.onboarding,
-    status: bundle.workspace.onboarding?.status === "ready" ? "ready" : "in_progress",
-    distilledOnce: true
+    status:
+      bundle.workspace.onboarding?.status === "ready" ? "ready" : "in_progress",
+    distilledOnce: true,
   };
 
   await saveWorkspaceBundle(id, await refreshBundle(bundle));
@@ -350,8 +382,8 @@ export async function uploadMaterialAction(formData) {
       createSourceMaterialItem({
         title: `已解析素材：${file.name}`,
         content: `${materialIntro}\n\n${text}`,
-        source
-      })
+        source,
+      }),
     );
     newItems.push(...(await extractKnowledgeItems(text, source)));
   } else {
@@ -359,8 +391,8 @@ export async function uploadMaterialAction(formData) {
       createSourceMaterialItem({
         title: `已保存素材：${file.name}`,
         content: `${materialIntro}\n\n当前 MVP 已保存原文件，但暂不自动解析这种类型。建议先上传 txt、md、csv、json 或把关键内容粘贴到对话框里。`,
-        source
-      })
+        source,
+      }),
     );
   }
 
@@ -369,18 +401,23 @@ export async function uploadMaterialAction(formData) {
     role: "user",
     content: materialIntro,
     extractedItems: newItems,
-    createdAt: now
+    createdAt: now,
   });
 
   bundle.knowledgeItems.push(...newItems);
-  bundle.pendingDraftItemIds = [...new Set([
-    ...bundle.pendingDraftItemIds,
-    ...newItems.filter((item) => item.status === "draft").map((item) => item.id)
-  ])];
+  bundle.pendingDraftItemIds = [
+    ...new Set([
+      ...bundle.pendingDraftItemIds,
+      ...newItems
+        .filter((item) => item.status === "draft")
+        .map((item) => item.id),
+    ]),
+  ];
   bundle.workspace.onboarding = {
     ...bundle.workspace.onboarding,
-    status: bundle.workspace.onboarding?.status === "ready" ? "ready" : "in_progress",
-    distilledOnce: true
+    status:
+      bundle.workspace.onboarding?.status === "ready" ? "ready" : "in_progress",
+    distilledOnce: true,
   };
 
   await saveWorkspaceBundle(id, await refreshBundle(bundle));
@@ -395,7 +432,7 @@ export async function confirmDraftsAction(formData) {
   bundle.knowledgeItems = bundle.knowledgeItems.map((item) =>
     bundle.pendingDraftItemIds.includes(item.id)
       ? { ...item, status: "confirmed", updatedAt: new Date().toISOString() }
-      : item
+      : item,
   );
   bundle.pendingDraftItemIds = [];
 
@@ -426,21 +463,23 @@ export async function finalizeOnboardingAction(formData) {
     currentStage: String(formData.get("projectStage") || "").trim(),
     expectedOutput: String(formData.get("projectOutput") || "").trim(),
     blocker: String(formData.get("projectBlocker") || "").trim(),
-    deadline: String(formData.get("projectDeadline") || "").trim()
+    deadline: String(formData.get("projectDeadline") || "").trim(),
   };
   const proposals = [0, 1, 2].map((index) => ({
     title: String(formData.get(`taskTitle${index}`) || "").trim(),
     summary: String(formData.get(`taskSummary${index}`) || "").trim(),
     expectedOutput: String(formData.get(`taskOutput${index}`) || "").trim(),
-    acceptanceCriteria: String(formData.get(`taskAcceptance${index}`) || "").trim(),
-    priority: String(formData.get(`taskPriority${index}`) || "normal")
+    acceptanceCriteria: String(
+      formData.get(`taskAcceptance${index}`) || "",
+    ).trim(),
+    priority: String(formData.get(`taskPriority${index}`) || "normal"),
   }));
   bundle.taskProposals = proposals;
   await finalizeWorkspaceOpc(id, bundle, proposals);
   bundle.workspace.onboarding = {
     ...bundle.workspace.onboarding,
     status: "ready",
-    readyAt: new Date().toISOString()
+    readyAt: new Date().toISOString(),
   };
   await saveWorkspaceBundle(id, await refreshBundle(bundle));
   redirect(`/?workspace=${id}&view=today&notice=workspace-ready`);
@@ -452,7 +491,7 @@ export async function updateWorkspaceKnowledgeAction(formData) {
     id,
     String(formData.get("itemId") || ""),
     String(formData.get("decision") || "confirm"),
-    String(formData.get("content") || "")
+    String(formData.get("content") || ""),
   );
   revalidatePath("/");
   redirect(`/?workspace=${id}&view=knowledge&review=intakes`);
@@ -467,14 +506,14 @@ export async function generateExportAction(formData) {
   const now = new Date().toISOString();
 
   bundle.exportPackages = bundle.exportPackages.filter(
-    (item) => item.packageType !== packageType
+    (item) => item.packageType !== packageType,
   );
   bundle.exportPackages.push({
     id: createId(),
     packageType,
     content,
     version: `v${bundle.exportPackages.length + 1}`,
-    createdAt: now
+    createdAt: now,
   });
 
   await writeExportFile(id, meta.fileName, content);
@@ -485,36 +524,46 @@ export async function generateExportAction(formData) {
 
 export async function createOpcProjectAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const project = await createProject({
-    name: formData.get("name"),
-    goal: formData.get("goal"),
-    workflow: formData.get("workflow"),
-    currentStage: formData.get("currentStage"),
-    nextAction: formData.get("nextAction"),
-    startDate: formData.get("startDate"),
-    deadline: formData.get("deadline")
-  }, workspaceId);
+  const project = await createProject(
+    {
+      name: formData.get("name"),
+      goal: formData.get("goal"),
+      workflow: formData.get("workflow"),
+      currentStage: formData.get("currentStage"),
+      nextAction: formData.get("nextAction"),
+      startDate: formData.get("startDate"),
+      deadline: formData.get("deadline"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=project-created&project=${project.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=project-created&project=${project.id}`,
+  );
 }
 
 export async function createOpcTaskAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const task = await createTask({
-    projectId: String(formData.get("projectId") || ""),
-    title: formData.get("title"),
-    summary: formData.get("summary"),
-    kind: formData.get("kind"),
-    priority: formData.get("priority"),
-    dueAt: formData.get("dueAt"),
-    startDate: formData.get("startDate"),
-    endDate: formData.get("endDate"),
-    assigneeId: formData.get("assigneeId"),
-    metrics: taskMetricsFrom(formData),
-    checklist: taskChecklistFrom(formData)
-  }, workspaceId);
+  const task = await createTask(
+    {
+      projectId: String(formData.get("projectId") || ""),
+      title: formData.get("title"),
+      summary: formData.get("summary"),
+      kind: formData.get("kind"),
+      priority: formData.get("priority"),
+      dueAt: formData.get("dueAt"),
+      startDate: formData.get("startDate"),
+      endDate: formData.get("endDate"),
+      assigneeId: formData.get("assigneeId"),
+      metrics: taskMetricsFrom(formData),
+      checklist: taskChecklistFrom(formData),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=task-created&task=${task.id}#task-${task.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=task-created&task=${task.id}#task-${task.id}`,
+  );
 }
 
 export async function createDesktopQuickTaskAction(formData) {
@@ -522,15 +571,18 @@ export async function createDesktopQuickTaskAction(formData) {
   const title = String(formData.get("title") || "").trim();
   const projectId = String(formData.get("projectId") || "");
   if (!title) throw new Error("快速记录不能为空");
-  await createTask({
-    projectId,
-    title,
-    summary: title,
-    kind: "general",
-    priority: "normal",
-    metrics: [{ name: "完成", operator: "gte", targetValue: 1, unit: "项" }],
-    checklist: [{ title }]
-  }, workspaceId);
+  await createTask(
+    {
+      projectId,
+      title,
+      summary: title,
+      kind: "general",
+      priority: "normal",
+      metrics: [{ name: "完成", operator: "gte", targetValue: 1, unit: "项" }],
+      checklist: [{ title }],
+    },
+    workspaceId,
+  );
   revalidatePath("/");
   revalidatePath("/desktop");
   const query = new URLSearchParams({ notice: "captured" });
@@ -540,26 +592,31 @@ export async function createDesktopQuickTaskAction(formData) {
 
 export async function structureOpcTaskAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const task = await structureTask({
-    taskId: String(formData.get("taskId") || ""),
-    title: formData.get("title"),
-    summary: formData.get("summary"),
-    kind: formData.get("kind"),
-    priority: formData.get("priority"),
-    startDate: formData.get("startDate"),
-    endDate: formData.get("endDate"),
-    assigneeId: formData.get("assigneeId"),
-    metrics: taskMetricsFrom(formData),
-    checklist: taskChecklistFrom(formData)
-  }, workspaceId);
+  const task = await structureTask(
+    {
+      taskId: String(formData.get("taskId") || ""),
+      title: formData.get("title"),
+      summary: formData.get("summary"),
+      kind: formData.get("kind"),
+      priority: formData.get("priority"),
+      startDate: formData.get("startDate"),
+      endDate: formData.get("endDate"),
+      assigneeId: formData.get("assigneeId"),
+      metrics: taskMetricsFrom(formData),
+      checklist: taskChecklistFrom(formData),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=task-structured&task=${task.id}#task-${task.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=task-structured&task=${task.id}#task-${task.id}`,
+  );
 }
 
 export async function suggestOpcTaskStructureAction(input) {
   return suggestTaskStructure({
     title: input?.title,
-    summary: input?.summary
+    summary: input?.summary,
   });
 }
 
@@ -569,7 +626,7 @@ export async function toggleOpcTaskChecklistAction(formData) {
     String(formData.get("taskId") || ""),
     String(formData.get("checklistId") || ""),
     String(formData.get("done") || "") === "true",
-    workspaceId
+    workspaceId,
   );
   revalidatePath("/");
 }
@@ -580,62 +637,88 @@ export async function updateOpcTaskMetricAction(formData) {
     String(formData.get("taskId") || ""),
     String(formData.get("metricId") || ""),
     formData.get("actualValue"),
-    workspaceId
+    workspaceId,
   );
   revalidatePath("/");
 }
 
 export async function updateOpcTaskAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const task = await updateTask({
-    taskId: String(formData.get("taskId") || ""),
-    status: String(formData.get("status") || ""),
-    blocker: formData.get("blocker")
-  }, workspaceId);
+  const task = await updateTask(
+    {
+      taskId: String(formData.get("taskId") || ""),
+      status: String(formData.get("status") || ""),
+      blocker: formData.get("blocker"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=task-updated&task=${task.id}#task-${task.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=task-updated&task=${task.id}#task-${task.id}`,
+  );
 }
 
 export async function updateOpcProjectAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const project = await updateProject({
-    projectId: String(formData.get("projectId") || ""),
-    status: String(formData.get("status") || ""),
-    name: formData.has("name") ? formData.get("name") : undefined,
-    goal: formData.has("goal") ? formData.get("goal") : undefined,
-    workflow: formData.has("workflow") ? formData.get("workflow") : undefined,
-    ownerId: formData.has("ownerId") ? formData.get("ownerId") : undefined,
-    currentStage: formData.has("currentStage") ? formData.get("currentStage") : undefined,
-    nextAction: formData.has("nextAction") ? formData.get("nextAction") : undefined,
-    startDate: formData.has("startDate") ? formData.get("startDate") : undefined,
-    deadline: formData.has("deadline") ? formData.get("deadline") : undefined
-  }, workspaceId);
+  const project = await updateProject(
+    {
+      projectId: String(formData.get("projectId") || ""),
+      status: String(formData.get("status") || ""),
+      name: formData.has("name") ? formData.get("name") : undefined,
+      goal: formData.has("goal") ? formData.get("goal") : undefined,
+      workflow: formData.has("workflow") ? formData.get("workflow") : undefined,
+      ownerId: formData.has("ownerId") ? formData.get("ownerId") : undefined,
+      currentStage: formData.has("currentStage")
+        ? formData.get("currentStage")
+        : undefined,
+      nextAction: formData.has("nextAction")
+        ? formData.get("nextAction")
+        : undefined,
+      startDate: formData.has("startDate")
+        ? formData.get("startDate")
+        : undefined,
+      deadline: formData.has("deadline") ? formData.get("deadline") : undefined,
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=project-updated&project=${project.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=project-updated&project=${project.id}`,
+  );
 }
 
 export async function updateOpcTaskScheduleAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const result = await updateTaskSchedule({
-    taskId: String(formData.get("taskId") || ""),
-    startDate: formData.get("startDate"),
-    endDate: formData.get("endDate"),
-    assigneeId: formData.get("assigneeId")
-  }, workspaceId);
+  const result = await updateTaskSchedule(
+    {
+      taskId: String(formData.get("taskId") || ""),
+      startDate: formData.get("startDate"),
+      endDate: formData.get("endDate"),
+      assigneeId: formData.get("assigneeId"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=task-scheduled&task=${result.task.id}#task-${result.task.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=task-scheduled&task=${result.task.id}#task-${result.task.id}`,
+  );
 }
 
 export async function upsertOpcTaskDependencyAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const dependency = await upsertTaskDependency({
-    predecessorTaskId: formData.get("predecessorTaskId"),
-    successorTaskId: formData.get("successorTaskId"),
-    type: formData.get("type"),
-    lagDays: formData.get("lagDays")
-  }, workspaceId);
+  const dependency = await upsertTaskDependency(
+    {
+      predecessorTaskId: formData.get("predecessorTaskId"),
+      successorTaskId: formData.get("successorTaskId"),
+      type: formData.get("type"),
+      lagDays: formData.get("lagDays"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=dependency-created&task=${dependency.successorTaskId}#task-${dependency.successorTaskId}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=dependency-created&task=${dependency.successorTaskId}#task-${dependency.successorTaskId}`,
+  );
 }
 
 export async function applyOpcDependencySuggestionsAction(formData) {
@@ -647,14 +730,19 @@ export async function applyOpcDependencySuggestionsAction(formData) {
 
 export async function addOpcCommentAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const comment = await addComment({
-    targetType: formData.get("targetType"),
-    targetId: formData.get("targetId"),
-    authorId: formData.get("authorId"),
-    body: formData.get("body")
-  }, workspaceId);
+  const comment = await addComment(
+    {
+      targetType: formData.get("targetType"),
+      targetId: formData.get("targetId"),
+      authorId: formData.get("authorId"),
+      body: formData.get("body"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=comment-created&${comment.targetType}=${comment.targetId}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=comment-created&${comment.targetType}=${comment.targetId}`,
+  );
 }
 
 export async function markOpcNotificationsReadAction(formData) {
@@ -669,17 +757,24 @@ export async function closeOpcProjectAction(formData) {
   const project = await closeProject(
     String(formData.get("projectId") || ""),
     formData.get("closeoutSummary"),
-    workspaceId
+    workspaceId,
   );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&scope=done&notice=project-closed&project=${project.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&scope=done&notice=project-closed&project=${project.id}`,
+  );
 }
 
 export async function reopenOpcProjectAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const project = await reopenProject(String(formData.get("projectId") || ""), workspaceId);
+  const project = await reopenProject(
+    String(formData.get("projectId") || ""),
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "projects")}&notice=project-reopened&project=${project.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "projects")}&notice=project-reopened&project=${project.id}`,
+  );
 }
 
 export async function createOpcProjectRetrospectiveAction(formData) {
@@ -689,18 +784,25 @@ export async function createOpcProjectRetrospectiveAction(formData) {
     await createProjectRetrospectiveDraft(projectId, workspaceId);
   } catch {
     revalidatePath("/");
-    redirect(`${opcUrl(workspaceId, "projects")}&scope=done&project=${projectId}&notice=project-retro-failed`);
+    redirect(
+      `${opcUrl(workspaceId, "projects")}&scope=done&project=${projectId}&notice=project-retro-failed`,
+    );
   }
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=project-retro-ready`);
+  redirect(
+    `${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=project-retro-ready`,
+  );
 }
 
 export async function runOpcTaskAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const run = await runTaskWithCodex(String(formData.get("taskId") || ""), workspaceId);
+  const run = await runTaskWithCodex(
+    String(formData.get("taskId") || ""),
+    workspaceId,
+  );
   revalidatePath("/");
   redirect(
-    `${opcUrl(workspaceId, "runs")}&notice=${run?.status === "proposed" ? "run-ready" : "run-failed"}&run=${run?.id || ""}#run-${run?.id || ""}`
+    `${opcUrl(workspaceId, "runs")}&notice=${run?.status === "proposed" ? "run-ready" : "run-failed"}&run=${run?.id || ""}#run-${run?.id || ""}`,
   );
 }
 
@@ -708,82 +810,113 @@ export async function acceptOpcRunAction(formData) {
   const workspaceId = workspaceFrom(formData);
   const run = await acceptRun(String(formData.get("runId") || ""), workspaceId);
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "runs")}&notice=run-accepted&run=${run.id}#run-${run.id}`);
+  redirect(
+    `${opcUrl(workspaceId, "runs")}&notice=run-accepted&run=${run.id}#run-${run.id}`,
+  );
 }
 
 export async function createOpcIntakeAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const content = String(formData.get("content") || "").trim()
-    || String(formData.get("emptyContentFallback") || "").trim();
+  const content =
+    String(formData.get("content") || "").trim() ||
+    String(formData.get("emptyContentFallback") || "").trim();
   const source = String(formData.get("source") || "").trim();
-  await createIntakeDraft({
-    title: formData.get("title"),
-    content: source ? `${source}\n\n${content}` : content,
-    projectId: formData.get("projectId"),
-    sourcePath: formData.get("sourcePath"),
-    kind: formData.get("kind")
-  }, workspaceId);
+  await createIntakeDraft(
+    {
+      title: formData.get("title"),
+      content: source ? `${source}\n\n${content}` : content,
+      projectId: formData.get("projectId"),
+      sourcePath: formData.get("sourcePath"),
+      kind: formData.get("kind"),
+    },
+    workspaceId,
+  );
   revalidatePath("/");
   const review = String(formData.get("returnReview") || "");
   const reviewQuery = ["questions", "documents", "intakes"].includes(review)
     ? `&review=${review}`
     : "";
-  redirect(`${opcUrl(workspaceId, "knowledge")}${reviewQuery}&notice=intake-created`);
+  redirect(
+    `${opcUrl(workspaceId, "knowledge")}${reviewQuery}&notice=intake-created`,
+  );
 }
 
 export async function confirmKnowledgeDocumentAction(formData) {
   const workspaceId = workspaceFrom(formData);
   if (workspaceId) throw new Error("新 workspace 不能修改 Vanya 本地知识库");
-  const documentGroup = ["review", "draft", "gaps"].includes(String(formData.get("documentGroup") || ""))
+  const documentGroup = ["review", "draft", "gaps"].includes(
+    String(formData.get("documentGroup") || ""),
+  )
     ? String(formData.get("documentGroup"))
     : "review";
   try {
     await confirmKnowledgeDocument(String(formData.get("relativePath") || ""));
   } catch {
     revalidatePath("/");
-    redirect(`${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-confirm-failed`);
+    redirect(
+      `${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-confirm-failed`,
+    );
   }
   revalidatePath("/");
-  redirect(`${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-confirmed`);
+  redirect(
+    `${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-confirmed`,
+  );
 }
 
 export async function confirmKnowledgeDocumentsAction(formData) {
   const workspaceId = workspaceFrom(formData);
   if (workspaceId) throw new Error("新 workspace 不能修改 Vanya 本地知识库");
   try {
-    await confirmKnowledgeDocuments(formData.getAll("relativePath").map(String));
+    await confirmKnowledgeDocuments(
+      formData.getAll("relativePath").map(String),
+    );
   } catch {
     revalidatePath("/");
-    redirect(`${opcUrl("", "knowledge")}&review=documents&doc=draft&notice=documents-confirm-failed`);
+    redirect(
+      `${opcUrl("", "knowledge")}&review=documents&doc=draft&notice=documents-confirm-failed`,
+    );
   }
   revalidatePath("/");
-  redirect(`${opcUrl("", "knowledge")}&review=documents&doc=draft&notice=documents-confirmed`);
+  redirect(
+    `${opcUrl("", "knowledge")}&review=documents&doc=draft&notice=documents-confirmed`,
+  );
 }
 
 export async function reviseKnowledgeDocumentAction(formData) {
   const workspaceId = workspaceFrom(formData);
   if (workspaceId) throw new Error("新 workspace 不能修改 Vanya 本地知识库");
-  const documentGroup = ["review", "draft", "gaps"].includes(String(formData.get("documentGroup") || ""))
+  const documentGroup = ["review", "draft", "gaps"].includes(
+    String(formData.get("documentGroup") || ""),
+  )
     ? String(formData.get("documentGroup"))
     : "review";
   try {
     await reviseKnowledgeDocument(
       String(formData.get("relativePath") || ""),
-      String(formData.get("instruction") || "")
+      String(formData.get("instruction") || ""),
     );
   } catch {
     revalidatePath("/");
-    redirect(`${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-revision-failed`);
+    redirect(
+      `${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-revision-failed`,
+    );
   }
   revalidatePath("/");
-  redirect(`${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-revised`);
+  redirect(
+    `${opcUrl("", "knowledge")}&review=documents&doc=${documentGroup}&notice=document-revised`,
+  );
 }
 
 export async function promoteOpcIntakeAction(formData) {
   const workspaceId = workspaceFrom(formData);
-  const draft = await promoteIntakeDraft(String(formData.get("intakeId") || ""), workspaceId);
+  const draft = await promoteIntakeDraft(
+    String(formData.get("intakeId") || ""),
+    workspaceId,
+  );
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=${draft?.status === "promoted" ? "intake-promoted" : "intake-failed"}`);
+  redirect(
+    `${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=${draft?.status === "promoted" ? "intake-promoted" : "intake-failed"}`,
+  );
 }
 
 export async function promoteAllOpcIntakesAction(formData) {
@@ -792,15 +925,21 @@ export async function promoteAllOpcIntakesAction(formData) {
   const results = await promoteIntakeDrafts(ids, workspaceId);
   const failed = results.some((draft) => draft?.status !== "promoted");
   revalidatePath("/");
-  redirect(`${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=${failed ? "intakes-partial" : "intakes-promoted"}`);
+  redirect(
+    `${opcUrl(workspaceId, "knowledge")}&review=intakes&notice=${failed ? "intakes-partial" : "intakes-promoted"}`,
+  );
 }
 
 export async function startOpcDistillationBatchAction(formData) {
   const workspaceId = workspaceFrom(formData);
   if (workspaceId) throw new Error("独立 workspace 不能读取 Vanya 本地知识库");
-  const batch = await startDistillationBatch(formData.getAll("sourcePath").map(String));
+  const batch = await startDistillationBatch(
+    formData.getAll("sourcePath").map(String),
+  );
   revalidatePath("/");
-  redirect(`${opcUrl("", "knowledge")}&knowledge=organize&batch=${batch.id}&notice=${batch.status === "ready" ? "distillation-ready" : "distillation-failed"}`);
+  redirect(
+    `${opcUrl("", "knowledge")}&knowledge=organize&batch=${batch.id}&notice=${batch.status === "ready" ? "distillation-ready" : "distillation-failed"}`,
+  );
 }
 
 export async function applyOpcDistillationBatchAction(formData) {
@@ -813,19 +952,28 @@ export async function applyOpcDistillationBatchAction(formData) {
   const reasons = formData.getAll("reason").map(String);
   let batch;
   try {
-    batch = await applyDistillationBatch(batchId, ids.map((proposalId, index) => ({
-      proposalId,
-      decision: choices[index] || "keep",
-      markdown: markdown[index] || "",
-      reason: reasons[index] || ""
-    })));
+    batch = await applyDistillationBatch(
+      batchId,
+      ids.map((proposalId, index) => ({
+        proposalId,
+        decision: choices[index] || "keep",
+        markdown: markdown[index] || "",
+        reason: reasons[index] || "",
+      })),
+    );
   } catch {
     revalidatePath("/");
-    redirect(`${opcUrl("", "knowledge")}&knowledge=organize&batch=${batchId}&notice=distillation-apply-failed`);
+    redirect(
+      `${opcUrl("", "knowledge")}&knowledge=organize&batch=${batchId}&notice=distillation-apply-failed`,
+    );
   }
   revalidatePath("/");
-  const reconciled = batch.proposals.some((proposal) => proposal.decision === "superseded");
-  redirect(`${opcUrl("", "knowledge")}&knowledge=organize&notice=${reconciled ? "distillation-reconciled" : "distillation-applied"}`);
+  const reconciled = batch.proposals.some(
+    (proposal) => proposal.decision === "superseded",
+  );
+  redirect(
+    `${opcUrl("", "knowledge")}&knowledge=organize&notice=${reconciled ? "distillation-reconciled" : "distillation-applied"}`,
+  );
 }
 
 export async function renameWorkspaceAction(formData) {
@@ -855,19 +1003,31 @@ function teamUrl(workspaceId, view = "projects", extra = {}) {
 }
 
 function teamFailureNotice(error) {
-  if (error instanceof BackendError && error.status === 401) return "login-required";
-  if (error instanceof BackendError && error.code === "PASSWORD_CHANGE_REQUIRED") return "password-change-required";
-  if (error instanceof BackendError && error.status === 403) return "permission-denied";
+  if (error instanceof BackendError && error.status === 401)
+    return "login-required";
+  if (
+    error instanceof BackendError &&
+    error.code === "PASSWORD_CHANGE_REQUIRED"
+  )
+    return "password-change-required";
+  if (error instanceof BackendError && error.status === 403)
+    return "permission-denied";
   return "team-action-failed";
 }
 
 function teamSettingsUrl(workspaceId, notice = "") {
-  const query = new URLSearchParams({ ...(workspaceId ? { team: workspaceId } : {}), ...(notice ? { notice } : {}) });
+  const query = new URLSearchParams({
+    ...(workspaceId ? { team: workspaceId } : {}),
+    ...(notice ? { notice } : {}),
+  });
   return `/settings/integrations${query.size ? `?${query}` : ""}`;
 }
 
 function teamMemberSettingsUrl(formData, workspaceId, notice = "") {
-  const query = new URLSearchParams({ team: workspaceId, ...(notice ? { notice } : {}) });
+  const query = new URLSearchParams({
+    team: workspaceId,
+    ...(notice ? { notice } : {}),
+  });
   return String(formData.get("returnTo") || "") === "members"
     ? `/settings/members?${query}`
     : teamSettingsUrl(workspaceId, notice);
@@ -877,7 +1037,9 @@ export async function logoutTeamAccountAction() {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("opc_access_token")?.value || "";
   if (accessToken) {
-    try { await signOut({ accessToken }); } catch {}
+    try {
+      await signOut({ accessToken });
+    } catch {}
   }
   cookieStore.delete("opc_access_token");
   cookieStore.delete("opc_refresh_token");
@@ -900,7 +1062,12 @@ export async function updateTeamMemberRoleAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "member-updated";
   try {
-    await setWorkspaceMemberRole(accessToken, workspaceId, String(formData.get("userId") || ""), String(formData.get("role") || "member"));
+    await setWorkspaceMemberRole(
+      accessToken,
+      workspaceId,
+      String(formData.get("userId") || ""),
+      String(formData.get("role") || "member"),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -913,7 +1080,11 @@ export async function removeTeamMemberAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "member-removed";
   try {
-    await removeWorkspaceMember(accessToken, workspaceId, String(formData.get("userId") || ""));
+    await removeWorkspaceMember(
+      accessToken,
+      workspaceId,
+      String(formData.get("userId") || ""),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -940,7 +1111,9 @@ function optionalUuid(value) {
 }
 
 function requiredTeamText(value, label, max) {
-  const text = String(value || "").trim().slice(0, max);
+  const text = String(value || "")
+    .trim()
+    .slice(0, max);
   if (!text) throw new Error(`${label}不能为空`);
   return text;
 }
@@ -956,10 +1129,11 @@ export async function createTeamProjectAction(formData) {
       workflow: "operations",
       status: "active",
       owner_id: optionalUuid(formData.get("ownerId")),
+      department_id: optionalUuid(formData.get("departmentId")),
       current_stage: "准备中",
       next_action: "",
       start_date: formData.get("startDate") || null,
-      deadline: formData.get("deadline") || null
+      deadline: formData.get("deadline") || null,
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -975,14 +1149,24 @@ export async function createTeamTaskAction(formData) {
   try {
     const projectId = String(formData.get("projectId") || "");
     const workType = String(formData.get("workType") || "project");
-    if (!["project", "routine", "adhoc"].includes(workType)) throw new Error("任务类型无效");
+    if (!["project", "routine", "adhoc"].includes(workType))
+      throw new Error("任务类型无效");
     if (projectId) assertTeamIds(projectId);
     const title = requiredTeamText(formData.get("title"), "任务标题", 180);
-    const summary = String(formData.get("summary") || "").trim().slice(0, 1200) || title;
-    const plannedDateInput = String(formData.get("plannedDate") || "").trim().slice(0, 10);
-    const plannedDate = plannedDateInput || (returnView === "today" ? teamTodayDate() : null);
+    const summary =
+      String(formData.get("summary") || "")
+        .trim()
+        .slice(0, 1200) || title;
+    const plannedDateInput = String(formData.get("plannedDate") || "")
+      .trim()
+      .slice(0, 10);
+    const plannedDate =
+      plannedDateInput || (returnView === "today" ? teamTodayDate() : null);
     const waitingOnUserId = optionalUuid(formData.get("waitingOnUserId"));
-    const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
+    const collaboratorIds = formData
+      .getAll("collaboratorIds")
+      .map((id) => String(id))
+      .filter(Boolean);
     const task = await insertWorkspaceRow(accessToken, "tasks", workspaceId, {
       id: crypto.randomUUID(),
       project_id: projectId || null,
@@ -996,19 +1180,26 @@ export async function createTeamTaskAction(formData) {
       waiting_on_user_id: waitingOnUserId,
       start_date: formData.get("startDate") || null,
       end_date: formData.get("endDate") || null,
-      planned_date: plannedDate
+      planned_date: plannedDate,
     });
     const taskId = task?.[0]?.id || task?.id;
     if (taskId) {
-      await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
+      await replaceTaskCollaborators(
+        accessToken,
+        workspaceId,
+        taskId,
+        collaboratorIds,
+      );
     }
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(returnView === "today"
-    ? teamUrl(workspaceId, "today", { notice })
-    : teamUrl(workspaceId, "projects", { notice }));
+  redirect(
+    returnView === "today"
+      ? teamUrl(workspaceId, "today", { notice })
+      : teamUrl(workspaceId, "projects", { notice }),
+  );
 }
 
 export async function updateTeamProjectOwnerAction(formData) {
@@ -1018,7 +1209,8 @@ export async function updateTeamProjectOwnerAction(formData) {
   try {
     assertTeamIds(projectId);
     await updateWorkspaceRow(accessToken, "projects", workspaceId, projectId, {
-      owner_id: optionalUuid(formData.get("ownerId"))
+      owner_id: optionalUuid(formData.get("ownerId")),
+      department_id: optionalUuid(formData.get("departmentId")),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1034,25 +1226,51 @@ export async function updateTeamTaskAction(formData) {
   try {
     assertTeamIds(taskId);
     const status = String(formData.get("status") || "planned");
-    if (!["inbox", "planned", "in_progress", "waiting", "review", "done"].includes(status)) throw new Error("任务状态无效");
+    if (
+      ![
+        "inbox",
+        "planned",
+        "in_progress",
+        "waiting",
+        "review",
+        "done",
+      ].includes(status)
+    )
+      throw new Error("任务状态无效");
     await updateWorkspaceRow(accessToken, "tasks", workspaceId, taskId, {
       status,
       assignee_id: optionalUuid(formData.get("assigneeId")),
       waiting_on_user_id: optionalUuid(formData.get("waitingOnUserId")),
-      priority: ["high", "normal", "low"].includes(String(formData.get("priority"))) ? formData.get("priority") : undefined,
-      blocker: formData.get("blocker") ? String(formData.get("blocker")).trim().slice(0, 600) : undefined,
-      completed_at: status === "done" ? new Date().toISOString() : undefined
+      priority: ["high", "normal", "low"].includes(
+        String(formData.get("priority")),
+      )
+        ? formData.get("priority")
+        : undefined,
+      blocker: formData.get("blocker")
+        ? String(formData.get("blocker")).trim().slice(0, 600)
+        : undefined,
+      completed_at: status === "done" ? new Date().toISOString() : undefined,
     });
-    const collaboratorIds = formData.getAll("collaboratorIds").map((id) => String(id)).filter(Boolean);
-    await replaceTaskCollaborators(accessToken, workspaceId, taskId, collaboratorIds);
+    const collaboratorIds = formData
+      .getAll("collaboratorIds")
+      .map((id) => String(id))
+      .filter(Boolean);
+    await replaceTaskCollaborators(
+      accessToken,
+      workspaceId,
+      taskId,
+      collaboratorIds,
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
   const returnView = String(formData.get("returnView") || "projects");
-  redirect(returnView === "today"
-    ? teamUrl(workspaceId, "today", { notice, task: taskId })
-    : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+  redirect(
+    returnView === "today"
+      ? teamUrl(workspaceId, "today", { notice, task: taskId })
+      : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`,
+  );
 }
 
 export async function submitTeamWorkResultAction(formData) {
@@ -1061,23 +1279,33 @@ export async function submitTeamWorkResultAction(formData) {
   let notice = "team-task-updated";
   try {
     assertTeamIds(taskId);
-    const summary = requiredTeamText(formData.get("summary"), "工作结果说明", 3000);
+    const summary = requiredTeamText(
+      formData.get("summary"),
+      "工作结果说明",
+      3000,
+    );
     await insertWorkspaceRow(accessToken, "work_results", workspaceId, {
       id: crypto.randomUUID(),
       work_item_id: taskId,
       summary,
       result_status: "submitted",
-      issues: String(formData.get("issues") || "").trim().slice(0, 2000),
-      next_action: String(formData.get("nextAction") || "").trim().slice(0, 500)
+      issues: String(formData.get("issues") || "")
+        .trim()
+        .slice(0, 2000),
+      next_action: String(formData.get("nextAction") || "")
+        .trim()
+        .slice(0, 500),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
   const returnView = String(formData.get("returnView") || "projects");
-  redirect(returnView === "today"
-    ? teamUrl(workspaceId, "today", { notice, task: taskId })
-    : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`);
+  redirect(
+    returnView === "today"
+      ? teamUrl(workspaceId, "today", { notice, task: taskId })
+      : `${teamUrl(workspaceId, "projects", { notice, task: taskId })}#team-task-${taskId}`,
+  );
 }
 
 export async function createTeamDepartmentAction(formData) {
@@ -1088,13 +1316,20 @@ export async function createTeamDepartmentAction(formData) {
       id: crypto.randomUUID(),
       name: requiredTeamText(formData.get("name"), "部门名称", 120),
       leader_id: optionalUuid(formData.get("leaderId")),
-      parent_id: optionalUuid(formData.get("parentId"))
+      parent_id: optionalUuid(formData.get("parentId")),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(String(formData.get("returnTo") || "") === "settings" ? teamSettingsUrl(workspaceId, notice === "team-project-updated" ? "department-created" : notice) : teamUrl(workspaceId, "projects", { notice }));
+  redirect(
+    String(formData.get("returnTo") || "") === "settings"
+      ? teamSettingsUrl(
+          workspaceId,
+          notice === "team-project-updated" ? "department-created" : notice,
+        )
+      : teamUrl(workspaceId, "projects", { notice }),
+  );
 }
 
 export async function updateTeamMemberOrgAction(formData) {
@@ -1106,14 +1341,65 @@ export async function updateTeamMemberOrgAction(formData) {
     await updateWorkspaceMemberOrg(accessToken, workspaceId, userId, {
       department_id: optionalUuid(formData.get("departmentId")),
       manager_id: optionalUuid(formData.get("managerId")),
-      position_title: String(formData.get("positionTitle") || "").trim().slice(0, 120)
+      position_title: String(formData.get("positionTitle") || "")
+        .trim()
+        .slice(0, 120),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
   revalidatePath("/settings/members");
-  redirect(["settings", "members"].includes(String(formData.get("returnTo") || "")) ? teamMemberSettingsUrl(formData, workspaceId, notice === "team-project-updated" ? "member-updated" : notice) : teamUrl(workspaceId, "projects", { notice }));
+  redirect(
+    ["settings", "members"].includes(String(formData.get("returnTo") || ""))
+      ? teamMemberSettingsUrl(
+          formData,
+          workspaceId,
+          notice === "team-project-updated" ? "member-updated" : notice,
+        )
+      : teamUrl(workspaceId, "projects", { notice }),
+  );
+}
+
+export async function updateTeamMemberBusinessRoleAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const userId = String(formData.get("userId") || "");
+  let notice = "member-updated";
+  try {
+    assertTeamIds(userId);
+    await setWorkspaceBusinessRole(
+      accessToken,
+      workspaceId,
+      userId,
+      String(formData.get("businessRole") || "employee"),
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  revalidatePath("/settings/members");
+  redirect(teamMemberSettingsUrl(formData, workspaceId, notice));
+}
+
+export async function saveRoutineDutyAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "routine-duty-saved";
+  try {
+    await saveRoutineDuty(accessToken, workspaceId, {
+      taskId: String(formData.get("taskId") || "") || null,
+      userId: String(formData.get("userId") || ""),
+      title: formData.get("title"),
+      summary: formData.get("summary"),
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(
+    teamUrl(workspaceId, String(formData.get("returnView") || "today"), {
+      notice,
+    }),
+  );
 }
 
 export async function createTeamMilestoneAction(formData) {
@@ -1127,7 +1413,7 @@ export async function createTeamMilestoneAction(formData) {
       project_id: projectId,
       title: requiredTeamText(formData.get("title"), "里程碑名称", 180),
       due_date: formData.get("dueDate") || null,
-      status: "pending"
+      status: "pending",
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1143,8 +1429,15 @@ export async function updateTeamMilestoneStatusAction(formData) {
   try {
     assertTeamIds(milestoneId);
     const status = String(formData.get("status") || "pending");
-    if (!["pending", "in_progress", "done"].includes(status)) throw new Error("里程碑状态无效");
-    await updateWorkspaceRow(accessToken, "project_milestones", workspaceId, milestoneId, { status });
+    if (!["pending", "in_progress", "done"].includes(status))
+      throw new Error("里程碑状态无效");
+    await updateWorkspaceRow(
+      accessToken,
+      "project_milestones",
+      workspaceId,
+      milestoneId,
+      { status },
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1162,9 +1455,13 @@ export async function createTeamRiskAction(formData) {
       id: crypto.randomUUID(),
       project_id: projectId,
       title: requiredTeamText(formData.get("title"), "风险描述", 180),
-      severity: ["low", "medium", "high"].includes(String(formData.get("severity"))) ? formData.get("severity") : "medium",
+      severity: ["low", "medium", "high"].includes(
+        String(formData.get("severity")),
+      )
+        ? formData.get("severity")
+        : "medium",
       status: "open",
-      owner_id: optionalUuid(formData.get("ownerId"))
+      owner_id: optionalUuid(formData.get("ownerId")),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1180,8 +1477,15 @@ export async function updateTeamRiskStatusAction(formData) {
   try {
     assertTeamIds(riskId);
     const status = String(formData.get("status") || "open");
-    if (!["open", "mitigated", "closed"].includes(status)) throw new Error("风险状态无效");
-    await updateWorkspaceRow(accessToken, "project_risks", workspaceId, riskId, { status });
+    if (!["open", "mitigated", "closed"].includes(status))
+      throw new Error("风险状态无效");
+    await updateWorkspaceRow(
+      accessToken,
+      "project_risks",
+      workspaceId,
+      riskId,
+      { status },
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1200,7 +1504,7 @@ export async function createTeamDecisionAction(formData) {
       project_id: projectId,
       title: requiredTeamText(formData.get("title"), "决策主题", 180),
       decision: requiredTeamText(formData.get("decision"), "决策结论", 2000),
-      decided_by: optionalUuid(formData.get("decidedBy"))
+      decided_by: optionalUuid(formData.get("decidedBy")),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1220,7 +1524,10 @@ export async function createTeamProjectMemberAction(formData) {
     await insertWorkspaceRow(accessToken, "project_members", workspaceId, {
       project_id: projectId,
       user_id: userId,
-      project_role: String(formData.get("projectRole") || "member").trim().slice(0, 30) || "member"
+      project_role:
+        String(formData.get("projectRole") || "member")
+          .trim()
+          .slice(0, 30) || "member",
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1238,13 +1545,15 @@ export async function addTeamCommentAction(formData) {
     await createWorkspaceComment(accessToken, workspaceId, {
       targetType,
       targetId,
-      body: formData.get("body")
+      body: formData.get("body"),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(`${teamUrl(workspaceId, "projects", { notice, [targetType]: targetId })}#${targetType === "task" ? "team-task" : "team-project"}-${targetId}`);
+  redirect(
+    `${teamUrl(workspaceId, "projects", { notice, [targetType]: targetId })}#${targetType === "task" ? "team-task" : "team-project"}-${targetId}`,
+  );
 }
 
 export async function markTeamNotificationsReadAction(formData) {
@@ -1252,7 +1561,11 @@ export async function markTeamNotificationsReadAction(formData) {
   const view = String(formData.get("view") || "today");
   let notice = "notifications-read";
   try {
-    await markWorkspaceNotificationsRead(accessToken, workspaceId, formData.getAll("notificationId").map(String));
+    await markWorkspaceNotificationsRead(
+      accessToken,
+      workspaceId,
+      formData.getAll("notificationId").map(String),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1264,7 +1577,11 @@ export async function generateTeamReportAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "report-draft-created";
   try {
-    await createWorkReportDraft(accessToken, workspaceId, String(formData.get("reportType") || "daily_plan"));
+    await createWorkReportDraft(
+      accessToken,
+      workspaceId,
+      String(formData.get("reportType") || "daily_plan"),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1276,7 +1593,12 @@ export async function submitTeamReportAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "report-submitted";
   try {
-    await submitWorkReport(accessToken, workspaceId, String(formData.get("reportId") || ""), formData.get("content"));
+    await submitWorkReport(
+      accessToken,
+      workspaceId,
+      String(formData.get("reportId") || ""),
+      formData.get("content"),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1289,10 +1611,17 @@ export async function saveTeamReportPolicyAction(formData) {
   let notice = "report-policy-saved";
   try {
     await saveReportPolicy(accessToken, workspaceId, {
-      id: formData.get("policyId"), name: formData.get("name"), type: formData.get("reportType"),
-      dueWeekday: formData.get("dueWeekday"), dueTime: formData.get("dueTime"),
-      reminderMinutes: formData.get("reminderMinutes"), visibility: formData.get("visibility"),
-      memberIds: formData.getAll("memberIds"), viewerIds: formData.getAll("viewerIds")
+      id: formData.get("policyId"),
+      name: formData.get("name"),
+      type: formData.get("reportType"),
+      dueWeekday: formData.get("dueWeekday"),
+      dueTime: formData.get("dueTime"),
+      promptTime: formData.get("promptTime"),
+      followupTime: formData.get("followupTime"),
+      activeWeekdays: formData.getAll("activeWeekdays"),
+      visibility: formData.get("visibility"),
+      memberIds: formData.getAll("memberIds"),
+      viewerIds: formData.getAll("viewerIds"),
     });
   } catch (error) {
     notice = teamFailureNotice(error);
@@ -1305,7 +1634,12 @@ export async function saveTeamAISettingsAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   let notice = "ai-settings-saved";
   try {
-    await saveWorkspaceAISettings(accessToken, workspaceId, String(formData.get("providerId") || ""), String(formData.get("model") || ""));
+    await saveWorkspaceAISettings(
+      accessToken,
+      workspaceId,
+      String(formData.get("providerId") || ""),
+      String(formData.get("model") || ""),
+    );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
@@ -1317,43 +1651,117 @@ export async function enableTeamDeliveryAction(formData) {
   const { accessToken, workspaceId } = await teamAccess(formData);
   const projectId = String(formData.get("projectId") || "");
   let notice = "delivery-enabled";
-  try { await enableDeliveryModule(accessToken, workspaceId, projectId); } catch (error) { notice = teamFailureNotice(error); }
+  try {
+    await enableDeliveryModule(accessToken, workspaceId, projectId);
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
   revalidatePath("/");
   redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function createDeliveryCohortAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await createDeliveryCohort(accessToken, workspaceId, projectId, { name: formData.get("name"), preStartDate: formData.get("preStartDate"), offlineStartDate: formData.get("offlineStartDate"), postStartDate: formData.get("postStartDate") }); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await createDeliveryCohort(accessToken, workspaceId, projectId, {
+      name: formData.get("name"),
+      preStartDate: formData.get("preStartDate"),
+      offlineStartDate: formData.get("offlineStartDate"),
+      postStartDate: formData.get("postStartDate"),
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function createDeliveryGroupAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await createDeliveryGroup(accessToken, workspaceId, projectId, { cohortId: formData.get("cohortId"), name: formData.get("name"), coachUserId: formData.get("coachUserId") }); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await createDeliveryGroup(accessToken, workspaceId, projectId, {
+      cohortId: formData.get("cohortId"),
+      name: formData.get("name"),
+      coachUserId: formData.get("coachUserId"),
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function createDeliveryLearnerAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await createDeliveryLearner(accessToken, workspaceId, projectId, { groupId: formData.get("groupId"), name: formData.get("name"), note: formData.get("note") }); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await createDeliveryLearner(accessToken, workspaceId, projectId, {
+      groupId: formData.get("groupId"),
+      name: formData.get("name"),
+      note: formData.get("note"),
+    });
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function createDeliveryDayPlanAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await createDeliveryDayPlan(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await createDeliveryDayPlan(
+      accessToken,
+      workspaceId,
+      projectId,
+      Object.fromEntries(formData),
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function updateDeliveryProgressAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await updateDeliveryProgress(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await updateDeliveryProgress(
+      accessToken,
+      workspaceId,
+      projectId,
+      Object.fromEntries(formData),
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }
 
 export async function createDeliveryExceptionAction(formData) {
-  const { accessToken, workspaceId } = await teamAccess(formData); const projectId = String(formData.get("projectId") || ""); let notice = "delivery-updated";
-  try { await createDeliveryException(accessToken, workspaceId, projectId, Object.fromEntries(formData)); } catch (error) { notice = teamFailureNotice(error); }
-  revalidatePath("/"); redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  const projectId = String(formData.get("projectId") || "");
+  let notice = "delivery-updated";
+  try {
+    await createDeliveryException(
+      accessToken,
+      workspaceId,
+      projectId,
+      Object.fromEntries(formData),
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "projects", { notice, project: projectId }));
 }

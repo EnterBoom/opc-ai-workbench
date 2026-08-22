@@ -1,5 +1,39 @@
 # Codex Execution Result
 
+## 角色任务闭环与浅色 UI — 本地实施结果（2026-08-22）
+
+- Branch: `codex/opc-role-work-loop-ui`; production deployment: `NOT_PERFORMED`;
+  production remains `cc402aa`.
+- Added Migration 016 for the independent business Boss role, company/department
+  mainlines, morning report schedule, workflow state and private growth runs.
+- Feishu now recognizes structured daily plans and the correction phrase
+  `刚才那个就是工作日报`. Morning feedback uses the configured Workspace AI
+  provider to produce a bounded confirmation list; an unavailable or invalid AI
+  response preserves the original record and performs no task mutation.
+- Task status changes occur only after `确认进度`; routine work writes a dated
+  result and remains active. Project, routine and adhoc work share the Today,
+  report and management current-work pool.
+- Owner/Admin and business Boss remain separate. Direct managers are limited to
+  direct reports; growth visibility is limited to self, direct manager and Boss.
+- The team Today, projects, daily settlement, AI coach, management, members,
+  account/binding and login surfaces use the unified light layout and responsive
+  navigation.
+- `npm test`: `99/99 PASS`.
+- `npm run build`: `PASS`.
+- Login responsive check: `1440×900`, `1024×768`, `390×844` all had zero
+  horizontal overflow and no console warning/error; measured form widths were
+  `386px`, `386px`, `324px`.
+- Migration 016: `NOT_APPLIED`. Supabase CLI returned an authentication-required
+  error; only public/service API credentials are locally configured, which cannot
+  execute DDL. The Supabase dashboard could not be reached through the available
+  browser control session. Remote RLS, employee/manager/Boss, real Feishu and
+  production UI acceptance therefore remain `BLOCKED`, and the application was
+  deliberately not deployed.
+- Unresolved P0: `0` in local code/tests; production acceptance not yet started.
+- Unresolved P1: `1` — obtain a Supabase dashboard session, access token or
+  database URL, apply Migration 016, then complete real-role and production
+  acceptance before release.
+
 ## 安全清理与最终交接（2026-08-22）
 
 - Security Cleanup + Handoff: `PASS`; company-pilot deployment phases 1–5 are

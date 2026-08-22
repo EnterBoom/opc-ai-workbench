@@ -2,19 +2,19 @@
 
 ## Current active plan
 
-**COMPANY_PILOT_V01 — ACTIVE**
+**ROLE_WORK_LOOP_UI — ACTIVE**
 
-Source: `COMPANY_PILOT_V01.md`.
+Source: `ROLE_WORK_LOOP_UI.md`.
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.
-- Company test deployment: `NEXT — DOMESTIC CLOUD SERVER`.
-- V2.3 AI Work Coach: `NOT_STARTED`.
+- Company pilot deployment: `PHASES 1–5 PASS / ARCHIVED`.
+- Role work loop and full-site light redesign: `IN PROGRESS`.
 
-Do not start the broader V2.3 AI Work Coach. The active company pilot only
-implements the explicitly approved Feishu identity, reports, delivery module,
-tool-library and deployment path while preserving accepted collaboration
-semantics.
+Implement only the approved role work loop, business Boss boundary, morning
+report confirmation, evidence-backed growth trajectory and full-site light UI.
+Do not add employee scoring, ranking, silent AI state mutation, a second work
+database or unrelated V3 product modules.
 
 ## Completed / historical plans
 
@@ -24,5 +24,6 @@ semantics.
 - `V2.2.3.md` — Multiplayer Privacy Closure & Full Acceptance.
 - `../completed/V2.2.4.md` — Notification RLS Closure & Full Multiplayer Re-Acceptance.
 - `../completed/V2.2.5.md` — Team Onboarding UX & P0 Security Closure.
+- `../completed/COMPANY_PILOT_V01.md` — Company pilot production deployment and acceptance.
 
 Current release status is defined in `docs/CURRENT_STATE.md`.

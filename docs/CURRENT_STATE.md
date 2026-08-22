@@ -4,6 +4,8 @@ Current stable branch: `main`
 
 Current company-pilot branch: `agent/zhufeng-ai-work-assistant-v01`
 
+Current implementation branch: `codex/opc-role-work-loop-ui`
+
 ## Release status
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
@@ -12,7 +14,10 @@ Current company-pilot branch: `agent/zhufeng-ai-work-assistant-v01`
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
 - Production code release: `cc402aa`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
-- Current Active Plan: `COMPANY_PILOT_V01 — ACTIVE`.
+- Current Active Plan: `ROLE_WORK_LOOP_UI — ACTIVE`.
+- Role work loop local implementation: `CODE COMPLETE / 99 TESTS PASS / BUILD PASS`.
+- Migration 016: `NOT_APPLIED` — the local Supabase CLI has no access token and
+  no database connection URL is configured. Production remains on `cc402aa`.
 
 The company pilot is deployed to Aliyun behind Nginx and HTTPS. The Next.js
 application listens on `127.0.0.1:3002`; the application and Feishu Worker run
@@ -64,7 +69,7 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 
 ## Release rule
 
-Do not merge `main` or start the broader V2.3 automatically. Preserve the
+Do not merge `main` or expand beyond the approved role-work-loop plan. Preserve the
 accepted Task, Project, Collaborator, Waiting_on, WorkEvent, WorkResult, Review,
 Management, Notification, Runner, Knowledge and Feishu boundaries.
 
