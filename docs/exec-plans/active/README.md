@@ -2,12 +2,12 @@
 
 ## Current active plan
 
-**OPC Today UI & Semantic Work Loop — ACTIVE**
+**OPC Today UI & Semantic Work Loop — DEPLOYED / P1 ACCEPTANCE OPEN**
 
 - Plan: `TODAY_SEMANTIC_UI.md`.
 - Branch: `codex/opc-role-work-loop-ui`.
-- Production deployment requires Migration 018, full tests/build and real-role
-  acceptance.
+- Production release `7be3eaa` and Migration 018 are live; real-role and exact
+  authenticated three-viewport acceptance remain open.
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.

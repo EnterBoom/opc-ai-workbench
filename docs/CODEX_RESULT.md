@@ -1,5 +1,43 @@
 # Codex Execution Result
 
+## 今日工作 UI 与语义识别闭环 — 生产结果（2026-08-23）
+
+- Branch: `codex/opc-role-work-loop-ui`; implementation commit: `bf4fef8`;
+  runtime compatibility fix and production release: `7be3eaa`; `main` remains
+  unmerged.
+- Migration `018_task_edit_authorization.sql`: `APPLIED`; remote history is
+  `001–018`. The private implementation uses fixed empty `search_path`; the
+  public RPC is `SECURITY INVOKER`.
+- My Work now uses the approved compact plan status, Top 3, quick record, task
+  map, attention and result layout. Top 3 items do not repeat in the map;
+  collaborator selection is a collapsed checkbox menu; task edit opens through
+  `task=<uuid>`.
+- Web and Feishu now share semantic extraction, deterministic validation and a
+  confirmation gate. Headings, dates, section names, results and placeholders
+  are ignored; cross-line descriptions merge; independent actions split; AI
+  failure preserves the raw draft and performs zero task writes.
+- Production DeepSeek smoke: `PASS`. Two action candidates were extracted from
+  a synthetic natural-language report, all structural text was ignored, and a
+  direct database check confirmed `0` synthetic tasks were created.
+- Migration 018 local authenticated SQL matrix: self, direct manager, project
+  owner and business Boss `PASS`; colleague, pure Owner, pure Admin and
+  cross-Workspace actor `DENIED`; same-day report sync, revision history and
+  field event audit `PASS`.
+- `npm test`: `112/112 PASS` locally and on the production release. `npm run
+  build`: `PASS` locally and on production.
+- Application, Nginx and Feishu Worker: `active / enabled`; public health,
+  HTTP→HTTPS and TLS verification `PASS`; Worker reported `ws client ready`;
+  application warning/error log was empty after deployment.
+- Rollback: previous production `def0dc9` remains available; its unit files are
+  backed up under `/etc/opc/backups/20260822-today-ui-7be3eaa`.
+- Authenticated exact three-viewport automation is `UNVERIFIED`: system Chrome
+  repeatedly timed out on the long authenticated data page. Production has no
+  active business Boss, so real Boss acceptance is `BLOCKED`; no role was
+  changed for test convenience.
+- Unresolved P0: `0`. Unresolved P1: `3` — real Boss acceptance, a fresh
+  employee/direct-manager edit and Feishu round trip, and authenticated exact
+  three-viewport automation.
+
 ## 飞书协同与网页工作台重新分层 — 生产结果（2026-08-22）
 
 - Branch: `codex/opc-role-work-loop-ui`; production release: `def0dc9`;

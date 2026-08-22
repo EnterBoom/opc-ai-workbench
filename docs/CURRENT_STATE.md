@@ -12,11 +12,11 @@ Current implementation branch: `codex/opc-role-work-loop-ui`
 - V2.2.5 Team Onboarding UX: `ACCEPTED`.
 - Company pilot production deployment: `LIVE / P0 CLEAR`.
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
-- Production code release: `def0dc9`.
+- Production code release: `7be3eaa`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
-- Current Active Plan: `NONE`.
-- Feishu/workbench layering: `DEPLOYED / 102 TESTS PASS / BUILD PASS`.
-- Migrations 016–017: `APPLIED`; remote migration history is `001–017`.
+- Current Active Plan: `OPC Today UI & Semantic Work Loop — DEPLOYED / P1 ACCEPTANCE OPEN`.
+- Today UI and semantic work loop: `DEPLOYED / 112 TESTS PASS / BUILD PASS`.
+- Migrations 016–018: `APPLIED`; remote migration history is `001–018`.
 
 The company pilot is deployed to Aliyun behind Nginx and HTTPS. The Next.js
 application listens on `127.0.0.1:3002`; the application and Feishu Worker run
@@ -43,7 +43,18 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
   Membership and related-row residue: `0`.
 - Current organization baseline: `53` Auth users, `31` active team members,
   `1` active Owner.
-- `npm test`: `102/102 PASS`; `npm run build`: `PASS` locally and on production.
+- `npm test`: `112/112 PASS`; `npm run build`: `PASS` locally and on production.
+- My Work now uses compact Top 3 rows, a 320px quick-record rail, a de-duplicated
+  task map, collapsed collaborator checkboxes and a URL-addressable task drawer.
+- Web and Feishu use the same AI semantic interpreter and confirmation gate.
+  A production DeepSeek smoke test ignored the report title, date, section names
+  and result placeholder, merged the cross-line task description and split the
+  second action; the database task count for both synthetic candidates remained
+  `0` before confirmation.
+- Migration 018 task-edit scope passed the local authenticated SQL matrix for
+  self, direct manager, project owner and business Boss, while colleague, pure
+  Owner/Admin and cross-Workspace actors were denied. Same-day report sync,
+  revisions and field-level work events passed.
 - Production Owner acceptance passed for `我的工作 / 项目 / 复盘 / 更多 /
   管理态势`, shared submitted-plan state, explicit plan revision, workflow
   settings and old `reports/ai` redirects.
@@ -55,23 +66,24 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
   viewport; exact authenticated three-viewport automation remains unverified
   because the system-Chrome debugging bridge timed out on the long data page.
 - There are currently no active business Boss accounts. Real Boss acceptance
-  and a fresh employee/direct-manager Feishu round trip remain pending; no
+  and a fresh employee/direct-manager task-edit and Feishu round trip remain pending; no
   existing member role was changed to manufacture test evidence.
 - Unresolved P0: `0`.
-- Unresolved P1: `3` — real Boss acceptance, fresh employee/manager Feishu
-  round trip, and exact authenticated three-viewport automation.
+- Unresolved P1: `3` — real Boss acceptance, fresh employee/direct-manager
+  edit and Feishu round trip, and exact authenticated three-viewport automation.
 
 ## Release closure
 
 - GitHub implementation branch: `codex/opc-role-work-loop-ui`; `main` remains
   unmerged.
-- One-time deployment key `codex-opc-layering-2026-08-22` was removed from the
+- One-time deployment key `codex-opc-today-ui-2026-08-22` was removed from the
   server, a fresh SSH attempt was denied, and the local private key plus transfer
   archives were deleted.
 - Temporary server and local deployment archives, environment transfer files
   and the one-time SSH key were removed. The removed key was confirmed unable
   to authenticate before its local private key was deleted.
-- Approved rollback assets remain at `/opt/opc-ai-workbench`,
+- Rollback backup `/etc/opc/backups/20260822-today-ui-7be3eaa` preserves the
+  previous `def0dc9` units. Approved rollback assets remain at `/opt/opc-ai-workbench`,
   `/opt/opc-releases/fb636d5`, `/opt/opc-releases/ae3450f` and the matching
   `/etc/opc/backups` entries; the active
   runtime environment remains protected at `/etc/opc/opc.env`.

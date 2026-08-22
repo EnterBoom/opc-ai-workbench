@@ -1,6 +1,17 @@
 # OPC Today UI & Semantic Work Loop
 
-Status: `ACTIVE`
+Status: `DEPLOYED / P1 ACCEPTANCE OPEN`
+
+Production release: `7be3eaa`
+
+Migration 018: `APPLIED`; remote history `001-018`.
+
+Automated verification: `112/112 PASS`; local and production builds `PASS`.
+
+Open acceptance: authenticated three-viewport automation, a real employee /
+direct-manager edit round trip, and a real business-Boss round trip. Production
+currently has no active Boss account, and no existing role was changed to
+manufacture evidence.
 
 ## Goal
 
