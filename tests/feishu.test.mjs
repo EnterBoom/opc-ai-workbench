@@ -7,6 +7,7 @@ import { workspaceDateKey } from "../lib/workspace-time.mjs";
 import {
   buildMemberToday,
   deliverTeamOutbox,
+  formatMemberDailyBrief,
   processTeamFeishuMessage,
   redactFeishuText,
   reportReminderRecipients,
@@ -24,9 +25,9 @@ function event(openId, messageId, text) {
   };
 }
 
-function fakeService({ tasks = [], workRecords = [], bindings } = {}) {
+function fakeService({ tasks = [], workRecords = [], bindings, pending = "daily_plan" } = {}) {
   const claimed = new Set();
-  const calls = { complete: 0, wait: 0, confirmPlan: 0, records: [], finish: [] };
+  const calls = { complete: 0, wait: 0, confirmPlan: 0, confirmProgress: 0, records: [], finish: [] };
   return {
     calls,
     async getBinding(openId) { return bindings ? bindings[openId] || null : { user_id: "user-a", workspace_id: "workspace-a", open_id: openId, chat_id: `chat-${openId}` }; },
@@ -36,7 +37,9 @@ function fakeService({ tasks = [], workRecords = [], bindings } = {}) {
     async createWorkRecord(binding, content, messageId) { calls.records.push({ binding, content, messageId }); return { id: "record-1" }; },
     async completeTask(_binding, id) { calls.complete += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
     async waitTask(_binding, id) { calls.wait += 1; return { id, title: tasks.find((item) => item.id === id)?.title }; },
-    async confirmDailyPlan() { calls.confirmPlan += 1; return { status: "submitted" }; }
+    async pendingConfirmation() { return pending; },
+    async confirmDailyPlan() { calls.confirmPlan += 1; return { status: "submitted" }; },
+    async confirmMorningProgress() { calls.confirmProgress += 1; return { content: "今日计划草稿" }; }
   };
 }
 
@@ -50,10 +53,14 @@ test("Feishu parser keeps explicit mutations and recognizes work-assistant entri
   assert.deepEqual(parseFeishuCommand("周报"), { type: "report_draft", reportType: "weekly" });
   assert.deepEqual(parseFeishuCommand("双周报"), { type: "report_draft", reportType: "biweekly" });
   assert.deepEqual(parseFeishuCommand("确认今日计划"), { type: "confirm_daily_plan" });
+  for (const text of ["确认", "确认无误", "没问题", "可以", "好的", "好", "行", "就这样", "嗯，可以。", "没问题，可以", "确认吧"])
+    assert.deepEqual(parseFeishuCommand(text), { type: "confirm_context" });
   assert.deepEqual(parseFeishuCommand("提交今日计划：完成知识库更新"), { type: "report_submit", reportType: "daily_plan", content: "完成知识库更新" });
   assert.deepEqual(parseFeishuCommand("修改日报：完成知识库更新并补充验收"), { type: "report_revise", reportType: "daily_plan", content: "完成知识库更新并补充验收" });
   assert.equal(parseFeishuCommand("复盘").type, "review");
   assert.deepEqual(parseFeishuCommand("工作记录：今天完成两个脚本"), { type: "record", content: "今天完成两个脚本" });
+  const report = "# P1 验收日报（2026-08-23）\n## 今日重点\n今天完成 P1 飞书闭环验收，\n包括检查日报同步和直属管理者编辑。\n## 说明\n暂无，这是测试计划。";
+  assert.deepEqual(parseFeishuCommand(report), { type: "daily_plan_text", content: report });
 });
 
 test("member Today never includes another assignee's tasks", () => {
@@ -72,6 +79,32 @@ test("member Today keeps assigned work that has no project", () => {
     { id: taskA, project_id: null, title: "临时事项", status: "in_progress", priority: "normal", assignee_id: "user-a" }
   ] }, "user-a", "2026-08-19");
   assert.deepEqual(today.recommended.map((task) => task.id), [taskA]);
+});
+
+test("Feishu Today prioritizes today's plan and hides report/control records", () => {
+  const today = workspaceDateKey();
+  const yesterday = "2026-08-22";
+  const text = formatMemberDailyBrief(
+    {
+      projects: [],
+      tasks: [
+        { id: taskA, project_id: null, title: "昨天误生成的标题", status: "planned", priority: "normal", planned_date: yesterday, assignee_id: "user-a" },
+        { id: taskB, project_id: null, title: "今天经理确认的任务", status: "planned", priority: "normal", planned_date: today, assignee_id: "user-a" },
+      ],
+      workRecords: [
+        { id: "report", user_id: "user-a", raw_text: `# P1 验收日报（${today}）\n## 今日重点\n今天完成闭环验收`, record_date: today },
+        { id: "confirm", user_id: "user-a", raw_text: "确认", record_date: today },
+        { id: "real", user_id: "user-a", raw_text: "已完成网页核验\n等待管理者反馈", record_date: today },
+      ],
+    },
+    { user_id: "user-a" },
+    today,
+  );
+  assert.match(text, /今天经理确认的任务/);
+  assert.doesNotMatch(text, /昨天误生成的标题/);
+  assert.doesNotMatch(text, /P1 验收日报/);
+  assert.doesNotMatch(text, /^\- 确认$/m);
+  assert.match(text, /已完成网页核验 等待管理者反馈/);
 });
 
 test("report reminders only target active members with a real Feishu conversation", () => {
@@ -121,6 +154,26 @@ test("daily-plan confirmation is idempotent at the Feishu event boundary", async
     { duplicate: true },
   );
   assert.equal(service.calls.confirmPlan, 1);
+});
+
+test("short affirmative replies confirm only the pending conversation stage", async () => {
+  const plan = fakeService({ pending: "daily_plan" });
+  await processTeamFeishuMessage({
+    data: event("open-a", "confirm-short-plan", "没问题"),
+    service: plan,
+    sendText: async () => {},
+  });
+  assert.equal(plan.calls.confirmPlan, 1);
+  assert.equal(plan.calls.confirmProgress, 0);
+
+  const progress = fakeService({ pending: "progress" });
+  await processTeamFeishuMessage({
+    data: event("open-a", "confirm-short-progress", "可以"),
+    service: progress,
+    sendText: async () => {},
+  });
+  assert.equal(progress.calls.confirmPlan, 0);
+  assert.equal(progress.calls.confirmProgress, 1);
 });
 
 test("free work text is persisted as a member work record", async () => {

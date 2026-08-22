@@ -36,6 +36,23 @@ test("structural report text never becomes a task", () => {
   assert.deepEqual(parsed.items.map((item) => item.title), ["完成发布验收"]);
 });
 
+test("AI candidates cannot turn a Markdown report heading into a task", () => {
+  const result = validateDailyPlanCandidates(
+    [
+      {
+        title: "P1 验收日报（2026-08-23）",
+        evidenceText: "# P1 验收日报（2026-08-23）",
+      },
+      {
+        title: "完成 P1 飞书闭环验收",
+        evidenceText: "今天完成 P1 飞书闭环验收",
+      },
+    ],
+    { projects, tasks, userId: "user-a" },
+  );
+  assert.deepEqual(result.items.map((item) => item.title), ["完成 P1 飞书闭环验收"]);
+});
+
 test("AI interpretation merges semantic work and requires confirmation only for new work", async () => {
   const fetchImpl = async () =>
     new Response(

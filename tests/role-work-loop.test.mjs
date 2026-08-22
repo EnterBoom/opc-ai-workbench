@@ -24,6 +24,12 @@ test("daily report intent recognizes a structured task arrangement and its follo
   assert.equal(looksLikeDailyPlan("今天做了点工作"), false);
 });
 
+test("daily report intent recognizes an actionable Markdown report without numbered lines", () => {
+  const report =
+    "# P1 验收日报（2026-08-23）\n## 今日重点\n今天完成 P1 飞书闭环验收，\n包括检查日报同步和直属管理者编辑。\n## 说明\n暂无，这是测试计划。";
+  assert.equal(looksLikeDailyPlan(report), true);
+});
+
 test("daily schedule uses exact Shanghai phases and configured weekdays", () => {
   const policy = {
     active_weekdays: [6],
