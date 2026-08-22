@@ -10,14 +10,13 @@ Current implementation branch: `codex/opc-role-work-loop-ui`
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED`.
-- Company pilot production deployment: `READY FOR COMPANY TRIAL / PHASES 1–5 PASS`.
+- Company pilot production deployment: `LIVE / P0 CLEAR`.
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
-- Production code release: `cc402aa`.
+- Production code release: `def0dc9`.
 - V2.3 AI Work Coach: `NOT_STARTED`.
-- Current Active Plan: `ROLE_WORK_LOOP_UI — ACTIVE`.
-- Role work loop local implementation: `CODE COMPLETE / 99 TESTS PASS / BUILD PASS`.
-- Migration 016: `NOT_APPLIED` — the local Supabase CLI has no access token and
-  no database connection URL is configured. Production remains on `cc402aa`.
+- Current Active Plan: `NONE`.
+- Feishu/workbench layering: `DEPLOYED / 102 TESTS PASS / BUILD PASS`.
+- Migrations 016–017: `APPLIED`; remote migration history is `001–017`.
 
 The company pilot is deployed to Aliyun behind Nginx and HTTPS. The Next.js
 application listens on `127.0.0.1:3002`; the application and Feishu Worker run
@@ -44,20 +43,37 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
   Membership and related-row residue: `0`.
 - Current organization baseline: `53` Auth users, `31` active team members,
   `1` active Owner.
-- `npm test`: `92/92 PASS`; `npm run build`: `PASS` locally and on production.
-- Production deployment added no migration. Company-pilot migrations 012–015
-  remain applied; historical migrations were not rewritten.
+- `npm test`: `102/102 PASS`; `npm run build`: `PASS` locally and on production.
+- Production Owner acceptance passed for `我的工作 / 项目 / 复盘 / 更多 /
+  管理态势`, shared submitted-plan state, explicit plan revision, workflow
+  settings and old `reports/ai` redirects.
+- A production-only `更多` page ReferenceError was found during acceptance,
+  fixed in `def0dc9`, redeployed and rechecked. No other server warning/error
+  remains after the fix.
+- Public login responsive checks passed at `1440×900`, `1024×768` and
+  `390×844`. The authenticated Owner surface passed at the real desktop
+  viewport; exact authenticated three-viewport automation remains unverified
+  because the system-Chrome debugging bridge timed out on the long data page.
+- There are currently no active business Boss accounts. Real Boss acceptance
+  and a fresh employee/direct-manager Feishu round trip remain pending; no
+  existing member role was changed to manufacture test evidence.
 - Unresolved P0: `0`.
+- Unresolved P1: `3` — real Boss acceptance, fresh employee/manager Feishu
+  round trip, and exact authenticated three-viewport automation.
 
 ## Release closure
 
-- GitHub branch: `agent/zhufeng-ai-work-assistant-v01`; Draft PR #4 is updated
-  against `main` and remains unmerged.
+- GitHub implementation branch: `codex/opc-role-work-loop-ui`; `main` remains
+  unmerged.
+- One-time deployment key `codex-opc-layering-2026-08-22` was removed from the
+  server, a fresh SSH attempt was denied, and the local private key plus transfer
+  archives were deleted.
 - Temporary server and local deployment archives, environment transfer files
   and the one-time SSH key were removed. The removed key was confirmed unable
   to authenticate before its local private key was deleted.
 - Approved rollback assets remain at `/opt/opc-ai-workbench`,
-  `/opt/opc-releases/cc402aa` and `/etc/opc/backups/20260821-180243`; the active
+  `/opt/opc-releases/fb636d5`, `/opt/opc-releases/ae3450f` and the matching
+  `/etc/opc/backups` entries; the active
   runtime environment remains protected at `/etc/opc/opc.env`.
 - Non-blocking follow-ups:
   - custom SMTP / Email OTP;

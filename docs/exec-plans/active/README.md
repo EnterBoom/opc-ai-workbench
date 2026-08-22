@@ -2,19 +2,14 @@
 
 ## Current active plan
 
-**ROLE_WORK_LOOP_UI — ACTIVE**
-
-Source: `ROLE_WORK_LOOP_UI.md`.
+**NONE**
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED / RELEASE CANDIDATE`.
 - Company pilot deployment: `PHASES 1–5 PASS / ARCHIVED`.
-- Role work loop and full-site light redesign: `IN PROGRESS`.
+- Feishu/workbench layering and light-density redesign: `DEPLOYED / P0 CLEAR`.
 
-Implement only the approved role work loop, business Boss boundary, morning
-report confirmation, evidence-backed growth trajectory and full-site light UI.
-Do not add employee scoring, ranking, silent AI state mutation, a second work
-database or unrelated V3 product modules.
+Do not start another product phase without a new approved Active Plan.
 
 ## Completed / historical plans
 
@@ -25,5 +20,6 @@ database or unrelated V3 product modules.
 - `../completed/V2.2.4.md` — Notification RLS Closure & Full Multiplayer Re-Acceptance.
 - `../completed/V2.2.5.md` — Team Onboarding UX & P0 Security Closure.
 - `../completed/COMPANY_PILOT_V01.md` — Company pilot production deployment and acceptance.
+- `../completed/ROLE_WORK_LOOP_UI.md` — Feishu/workbench layering and role-work-loop production delivery.
 
 Current release status is defined in `docs/CURRENT_STATE.md`.

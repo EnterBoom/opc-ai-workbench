@@ -1,5 +1,39 @@
 # Codex Execution Result
 
+## 飞书协同与网页工作台重新分层 — 生产结果（2026-08-22）
+
+- Branch: `codex/opc-role-work-loop-ui`; production release: `def0dc9`;
+  previous `ae3450f` and `fb636d5` releases are retained for rollback.
+- Primary implementation: `ae3450f`; production acceptance hotfix: `def0dc9`.
+- Navigation is now `我的工作 / 项目 / 复盘 / 更多`, with conditional
+  `管理态势`. Old `view=reports` and `view=ai` links redirect to `review`.
+- Web and Feishu now share one daily-plan report state. My Work owns draft,
+  submission and explicit revision; Review owns reports, results and growth
+  evidence; orchestration is under `/settings/workflows`.
+- Migration 017 was applied after 016. The remote history is `001–017`;
+  `save_report_schedule` keeps its signature, fixed empty `search_path`,
+  authenticated grant and Owner/Admin/business-Boss write boundary.
+- Production Owner browser acceptance: My Work shared submission state,
+  explicit revision, Review, More, workflow settings, management dashboard and
+  old-link compatibility all `PASS`.
+- Production acceptance found `canManageWorkflows is not defined` on More.
+  The missing local permission declaration was fixed with a regression check,
+  deployed as `def0dc9`, and the same page then passed.
+- HTTPS health, HTTP→HTTPS, certificate, app, Nginx, cloud Worker long
+  connection and client-secret scan: `PASS`. Mac Worker remains unloaded.
+- Deployment cleanup: server archives removed; one-time SSH key removed;
+  post-revocation BatchMode SSH denied; local private key and temporary archives
+  removed. Rollback releases and unit backups remain intact.
+- `npm test`: `102/102 PASS`; `npm run build`: `PASS` locally and on both
+  production build attempts.
+- Public login responsive check: `1440×900`, `1024×768`, `390×844` `PASS`.
+  Authenticated exact three-viewport automation is `UNVERIFIED`; real desktop
+  Owner UI is `PASS`.
+- Real business Boss acceptance is `BLOCKED`: active Boss account count is `0`.
+  Fresh employee/direct-manager Feishu cross-entry acceptance is also pending;
+  no account or member role was changed for test convenience.
+- Unresolved P0: `0`. Unresolved P1: `3`.
+
 ## 角色任务闭环与浅色 UI — 本地实施结果（2026-08-22）
 
 - Branch: `codex/opc-role-work-loop-ui`; production deployment: `NOT_PERFORMED`;
