@@ -49,6 +49,7 @@ test("Feishu parser keeps explicit mutations and recognizes work-assistant entri
   assert.deepEqual(parseFeishuCommand("周报"), { type: "report_draft", reportType: "weekly" });
   assert.deepEqual(parseFeishuCommand("双周报"), { type: "report_draft", reportType: "biweekly" });
   assert.deepEqual(parseFeishuCommand("提交今日计划：完成知识库更新"), { type: "report_submit", reportType: "daily_plan", content: "完成知识库更新" });
+  assert.deepEqual(parseFeishuCommand("修改日报：完成知识库更新并补充验收"), { type: "report_revise", reportType: "daily_plan", content: "完成知识库更新并补充验收" });
   assert.equal(parseFeishuCommand("复盘").type, "review");
   assert.deepEqual(parseFeishuCommand("工作记录：今天完成两个脚本"), { type: "record", content: "今天完成两个脚本" });
 });

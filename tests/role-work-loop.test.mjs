@@ -4,12 +4,16 @@ import fs from "node:fs/promises";
 import {
   buildGrowthTrajectory,
   buildProgressProposals,
+  dailyPlanTaskId,
   formatPlanItems,
   isDailyPlanCorrection,
   looksLikeDailyPlan,
   parseDailyPlanItems,
   parseAIProgressProposals,
+  prepareDailyPlanSubmission,
   reportSchedulePhase,
+  removedPlanTaskIds,
+  submittedReportWorkflow,
 } from "../lib/role-work-loop.mjs";
 
 test("daily report intent recognizes a structured task arrangement and its follow-up correction", () => {
@@ -152,6 +156,57 @@ test("growth trajectory is evidence based and contains no score or ranking", () 
   assert.deepEqual(growth.recurringBlockers, ["等待素材"]);
   assert.equal("score" in growth, false);
   assert.equal("rank" in growth, false);
+});
+
+test("web and Feishu submissions share parsing and preserve explicit revisions", () => {
+  const prepared = prepareDailyPlanSubmission("[临时] 完成发布前检查", {
+    userId: "u1",
+    tasks: [],
+    projects: [],
+  });
+  assert.deepEqual(prepared.errors, []);
+  assert.equal(prepared.items[0].kind, "adhoc");
+  assert.match(prepared.content, /\[临时\] 完成发布前检查/);
+  const report = {
+    content: "1. [临时] 原计划",
+    workflow_state: { phase: "submitted", plan_items: [{ title: "原计划" }] },
+  };
+  const workflow = submittedReportWorkflow(report, prepared.items, {
+    source: "feishu",
+    revision: true,
+    now: new Date("2026-08-22T04:00:00Z"),
+  });
+  assert.equal(workflow.submission_source, "feishu");
+  assert.equal(workflow.revisions.length, 1);
+  assert.equal(workflow.revisions[0].previous_content, report.content);
+  assert.deepEqual(
+    removedPlanTaskIds(
+      { workflow_state: { plan_items: [{ taskId: "old", kind: "adhoc" }, { taskId: "routine", kind: "routine" }] } },
+      prepared.items,
+    ),
+    ["old"],
+  );
+  const taskId = dailyPlanTaskId({
+    workspaceId: "workspace",
+    userId: "user",
+    reportId: "report",
+    item: prepared.items[0],
+  });
+  assert.equal(taskId, dailyPlanTaskId({ workspaceId: "workspace", userId: "user", reportId: "report", item: prepared.items[0] }));
+  assert.match(taskId, /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+});
+
+test("migration 017 keeps the RPC contract and removes direct-manager writes", async () => {
+  const sql = await fs.readFile(
+    new URL("../supabase/migrations/017_restrict_report_schedule_management.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(sql, /create or replace function public\.save_report_schedule/);
+  assert.match(sql, /public\.is_business_boss\(target_workspace, caller\)/);
+  assert.match(sql, /array\['owner','admin'\]::public\.workspace_role\[\]/);
+  assert.match(sql, /security definer set search_path = ''/);
+  assert.match(sql, /revoke execute[\s\S]+from public, anon/);
+  assert.doesNotMatch(sql, /manager_id\s*=\s*caller/);
 });
 
 test("migration 016 separates business Boss, secures growth and preserves human confirmation", async () => {

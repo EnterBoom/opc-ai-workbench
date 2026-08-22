@@ -75,6 +75,7 @@ import { workspaceDateKey } from "@/lib/workspace-time.mjs";
 import {
   createWorkReportDraft,
   saveReportPolicy,
+  saveWorkReportDraft,
   saveWorkspaceAISettings,
   submitWorkReport,
 } from "@/lib/backend/reports.mjs";
@@ -1586,7 +1587,25 @@ export async function generateTeamReportAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "reports", { notice }));
+  const returnView = formData.get("returnView") === "today" ? "today" : "review";
+  redirect(teamUrl(workspaceId, returnView, { notice }));
+}
+
+export async function saveTeamReportDraftAction(formData) {
+  const { accessToken, workspaceId } = await teamAccess(formData);
+  let notice = "report-draft-saved";
+  try {
+    await saveWorkReportDraft(
+      accessToken,
+      workspaceId,
+      String(formData.get("reportId") || ""),
+      formData.get("content"),
+    );
+  } catch (error) {
+    notice = teamFailureNotice(error);
+  }
+  revalidatePath("/");
+  redirect(teamUrl(workspaceId, "today", { notice }));
 }
 
 export async function submitTeamReportAction(formData) {
@@ -1598,12 +1617,16 @@ export async function submitTeamReportAction(formData) {
       workspaceId,
       String(formData.get("reportId") || ""),
       formData.get("content"),
+      {
+        allowRevision: formData.get("mode") === "revision",
+        source: "web",
+      },
     );
   } catch (error) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "reports", { notice }));
+  redirect(teamUrl(workspaceId, formData.get("returnView") === "today" ? "today" : "review", { notice }));
 }
 
 export async function saveTeamReportPolicyAction(formData) {
@@ -1627,7 +1650,7 @@ export async function saveTeamReportPolicyAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "reports", { notice }));
+  redirect(`/settings/workflows?${new URLSearchParams({ team: workspaceId, notice }).toString()}`);
 }
 
 export async function saveTeamAISettingsAction(formData) {
@@ -1644,7 +1667,7 @@ export async function saveTeamAISettingsAction(formData) {
     notice = teamFailureNotice(error);
   }
   revalidatePath("/");
-  redirect(teamUrl(workspaceId, "reports", { notice }));
+  redirect(`/settings/integrations?${new URLSearchParams({ team: workspaceId, notice }).toString()}`);
 }
 
 export async function enableTeamDeliveryAction(formData) {

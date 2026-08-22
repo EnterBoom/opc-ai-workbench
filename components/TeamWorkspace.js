@@ -14,9 +14,8 @@ import {
   updateTeamRiskStatusAction,
   updateTeamTaskAction,
   generateTeamReportAction,
-  saveTeamAISettingsAction,
-  saveTeamReportPolicyAction,
   saveRoutineDutyAction,
+  saveTeamReportDraftAction,
   submitTeamReportAction,
   enableTeamDeliveryAction,
   createDeliveryCohortAction,
@@ -41,7 +40,6 @@ import {
   tasksWaitingOnMember,
 } from "@/lib/team-collaboration.mjs";
 import { workspaceDateKey } from "@/lib/workspace-time.mjs";
-import { configuredAIProviders } from "@/lib/ai-provider.mjs";
 
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
 const TASK_STATUS_LABELS = {
@@ -62,7 +60,8 @@ const NOTICES = {
   "permission-denied": "当前角色无权执行这项操作，服务端已拒绝。",
   "login-required": "登录已过期，请重新登录。",
   "team-action-failed": "操作未完成，团队数据没有被伪装成已更新。",
-  "report-draft-created": "报告草稿已生成，请确认或修改后提交。",
+  "report-draft-created": "今日计划草稿已生成，网页与飞书会读取同一份内容。",
+  "report-draft-saved": "今日计划草稿已保存。",
   "report-submitted": "报告已正式提交。",
   "report-policy-saved": "报告规则已保存。",
   "ai-settings-saved": "报告模型设置已保存。",
@@ -189,6 +188,9 @@ function ScopeBanner({ state }) {
     ["owner", "admin"].includes(state.role) ||
     state.managementScope?.businessRole === "boss" ||
     (state.managementScope?.directReportIds || []).length > 0;
+  const canManageWorkflows =
+    ["owner", "admin"].includes(state.role) ||
+    state.managementScope?.businessRole === "boss";
   return (
     <section className={`scope-banner ${isTeam ? "team" : "personal"}`}>
       <div>
@@ -1456,6 +1458,69 @@ function ProjectsView({ state }) {
   );
 }
 
+function DailyPlanPanel({ state, report, policy, phaseLabel }) {
+  const submitted = ["submitted", "late"].includes(report?.status);
+  return (
+    <section className="daily-plan-panel" aria-labelledby="daily-plan-title">
+      <header>
+        <div>
+          <span className={`status-pill status-${report?.status || "waiting"}`}>
+            {submitted ? (report.status === "late" ? "迟交" : "已提交") : phaseLabel}
+          </span>
+          <h2 id="daily-plan-title">今天的完整工作计划</h2>
+        </div>
+        <small>网页与飞书共用同一份</small>
+      </header>
+      {!policy ? (
+        <p className="empty-state">
+          当前账号还没有分配工作协同规则，请联系系统管理员或业务 Boss。
+        </p>
+      ) : !report ? (
+        <form action={generateTeamReportAction}>
+          <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
+          <input type="hidden" name="reportType" value="daily_plan" />
+          <input type="hidden" name="returnView" value="today" />
+          <p>先根据现有项目、日常职责和工作证据生成一份可编辑计划。</p>
+          <button className="button" type="submit">开始今天的计划</button>
+        </form>
+      ) : submitted ? (
+        <>
+          <pre className="daily-plan-content">{report.content}</pre>
+          <div className="daily-plan-meta">
+            <span>提交来源：{report.workflowState?.submission_source === "feishu" ? "飞书" : "网页"}</span>
+            <span>{report.submittedAt?.slice(0, 16).replace("T", " ")}</span>
+          </div>
+          <details className="daily-plan-revision">
+            <summary>修订今日计划</summary>
+            <form action={submitTeamReportAction} className="stack-form">
+              <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
+              <input type="hidden" name="reportId" value={report.id} />
+              <input type="hidden" name="returnView" value="today" />
+              <input type="hidden" name="mode" value="revision" />
+              <textarea name="content" rows={8} defaultValue={report.content} required />
+              <small>修订会保留上一版内容和来源，不会生成第二份日报。</small>
+              <button className="button" type="submit">确认修订</button>
+            </form>
+          </details>
+        </>
+      ) : (
+        <form className="stack-form" action={submitTeamReportAction}>
+          <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
+          <input type="hidden" name="reportId" value={report.id} />
+          <input type="hidden" name="returnView" value="today" />
+          <textarea name="content" rows={8} defaultValue={report.content} required />
+          <div className="dialog-actions">
+            <button className="button ghost" formAction={saveTeamReportDraftAction} type="submit">
+              保存草稿
+            </button>
+            <button className="button" type="submit">正式提交并同步任务</button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
 function TodayView({ state }) {
   const mine = tasksForMember(state);
   const waitingOnMe = tasksWaitingOnMember(state);
@@ -1492,6 +1557,17 @@ function TodayView({ state }) {
       report.userId === state.userId &&
       report.reportType === "daily_plan" &&
       report.periodEnd === today,
+  );
+  const assignedPolicyIds = new Set(
+    (state.reportPolicyMembers || [])
+      .filter((item) => item.userId === state.userId)
+      .map((item) => item.policyId),
+  );
+  const dailyPolicy = (state.reportPolicies || []).find(
+    (item) =>
+      item.reportType === "daily_plan" &&
+      item.enabled &&
+      assignedPolicyIds.has(item.id),
   );
   const reportPhase =
     dailyReport?.workflowState?.phase ||
@@ -1572,9 +1648,6 @@ function TodayView({ state }) {
             日报状态：{reportPhaseLabel}
             。项目是主线，持续职责每天结算结果，临时事项作为支线处理。
           </p>
-          <Link className="button" href={href(state.workspaceId, "reports")}>
-            打开每日结算
-          </Link>
         </div>
         <div className="quest-stat-strip">
           <span>
@@ -1594,6 +1667,12 @@ function TodayView({ state }) {
             <strong>{adhocTasks.length}</strong>
           </span>
         </div>
+        <DailyPlanPanel
+          state={state}
+          report={dailyReport}
+          policy={dailyPolicy}
+          phaseLabel={reportPhaseLabel}
+        />
       </section>
       <section className="card ai-today-tip">
         <div className="dashboard-panel-heading">
@@ -1876,320 +1955,6 @@ function TodayView({ state }) {
   );
 }
 
-function ReportsView({ state }) {
-  const mine = (state.workReports || []).filter(
-    (item) => item.userId === state.userId,
-  );
-  const assigned = new Set(
-    (state.reportPolicyMembers || [])
-      .filter((item) => item.userId === state.userId)
-      .map((item) => item.policyId),
-  );
-  const policies = (state.reportPolicies || []).filter(
-    (item) => assigned.has(item.id) && item.enabled,
-  );
-  const systemManager = ["owner", "admin"].includes(state.role);
-  const boss = state.managementScope?.businessRole === "boss";
-  const directReportIds = new Set(state.managementScope?.directReportIds || []);
-  const canManage = systemManager || boss || directReportIds.size > 0;
-  const managedMembers =
-    systemManager || boss
-      ? state.members
-      : state.members.filter((member) => directReportIds.has(member.id));
-  const providers = configuredAIProviders();
-  const typeLabel = {
-    daily_plan: "今日计划",
-    weekly: "周报",
-    biweekly: "双周报",
-  };
-  return (
-    <section className="workspace-section">
-      <div className="section-heading workspace-page-heading">
-        <div>
-          <div className="eyebrow">每日结算</div>
-          <h1>今天的任务地图与工作复盘</h1>
-          <p className="section-note">
-            先回顾上一次计划，再确认进度和今天的主线、日常、临时任务。AI
-            只解释和建议。
-          </p>
-        </div>
-      </div>
-      <div className="report-action-grid">
-        {["daily_plan", "weekly", "biweekly"].map((type) => {
-          const policy = policies.find((item) => item.reportType === type);
-          return (
-            <section className="card report-action-card" key={type}>
-              <span>{typeLabel[type]}</span>
-              <h2>{policy ? policy.name : "尚未分配规则"}</h2>
-              <p>
-                {policy
-                  ? `${policy.promptTime?.slice(0, 5) || "10:20"} 回顾 · ${policy.followupTime?.slice(0, 5) || "10:40"} 提醒 · ${policy.dueTime?.slice(0, 5)} 截止`
-                  : "请联系管理员分配报告规则。"}
-              </p>
-              {policy ? (
-                <form action={generateTeamReportAction}>
-                  <input
-                    type="hidden"
-                    name="teamWorkspaceId"
-                    value={state.workspaceId}
-                  />
-                  <input type="hidden" name="reportType" value={type} />
-                  <button className="button" type="submit">
-                    生成草稿
-                  </button>
-                </form>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
-      <section className="report-feed">
-        <div className="dashboard-panel-heading">
-          <div>
-            <span className="panel-index">报</span>
-            <h2>当前可见报告</h2>
-          </div>
-          <span>{state.workReports?.length || 0} 份</span>
-        </div>
-        {(state.workReports || []).length ? (
-          (state.workReports || []).map((report) => (
-            <article className="card report-card" key={report.id}>
-              <header>
-                <div>
-                  <span className={`status-pill status-${report.status}`}>
-                    {report.status === "draft"
-                      ? "草稿"
-                      : report.status === "late"
-                        ? "迟交"
-                        : "已提交"}
-                  </span>
-                  <h3>
-                    {typeLabel[report.reportType]} ·{" "}
-                    {memberName(state.members, report.userId)}
-                  </h3>
-                </div>
-                <time>
-                  {report.periodStart} 至 {report.periodEnd}
-                </time>
-              </header>
-              {report.userId === state.userId && report.status === "draft" ? (
-                <form action={submitTeamReportAction} className="stack-form">
-                  <input
-                    type="hidden"
-                    name="teamWorkspaceId"
-                    value={state.workspaceId}
-                  />
-                  <input type="hidden" name="reportId" value={report.id} />
-                  <textarea
-                    name="content"
-                    rows={10}
-                    defaultValue={report.content}
-                    required
-                  />
-                  <button className="button" type="submit">
-                    确认并正式提交
-                  </button>
-                  <small>生成方式：{report.generatedBy}</small>
-                </form>
-              ) : (
-                <div className="report-content">
-                  <pre>{report.content}</pre>
-                  <small>
-                    {report.submittedAt
-                      ? `提交于 ${report.submittedAt.slice(0, 16).replace("T", " ")}`
-                      : "尚未提交"}
-                  </small>
-                </div>
-              )}
-            </article>
-          ))
-        ) : (
-          <p className="empty-state">还没有报告。先生成一份今日计划草稿。</p>
-        )}
-      </section>
-      {canManage ? (
-        <section className="settings-grid report-settings">
-          <section className="card">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">规</span>
-                <h2>新建报告规则</h2>
-              </div>
-            </div>
-            <form action={saveTeamReportPolicyAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <label className="field-label">
-                规则名称
-                <input name="name" placeholder="例如：管理层周报" required />
-              </label>
-              <label className="field-label">
-                类型
-                <select name="reportType">
-                  <option value="daily_plan">今日计划</option>
-                  <option value="weekly">周报</option>
-                  <option value="biweekly">双周报</option>
-                </select>
-              </label>
-              <fieldset className="weekday-picker">
-                <legend>工作日</legend>
-                {["一", "二", "三", "四", "五", "六", "日"].map(
-                  (label, index) => (
-                    <label key={label}>
-                      <input
-                        name="activeWeekdays"
-                        type="checkbox"
-                        value={index + 1}
-                        defaultChecked
-                      />
-                      <span>周{label}</span>
-                    </label>
-                  ),
-                )}
-              </fieldset>
-              <div className="grid-3 compact-grid report-time-grid">
-                <label className="field-label">
-                  首次回顾
-                  <input name="promptTime" type="time" defaultValue="10:20" />
-                </label>
-                <label className="field-label">
-                  再次提醒
-                  <input name="followupTime" type="time" defaultValue="10:40" />
-                </label>
-                <label className="field-label">
-                  截止时间
-                  <input name="dueTime" type="time" defaultValue="11:00" />
-                </label>
-              </div>
-              <label className="field-label">
-                周报截止星期（今日计划可不选）
-                <select name="dueWeekday" defaultValue="">
-                  <option value="">不指定</option>
-                  <option value="1">周一</option>
-                  <option value="2">周二</option>
-                  <option value="3">周三</option>
-                  <option value="4">周四</option>
-                  <option value="5">周五</option>
-                  <option value="6">周六</option>
-                  <option value="7">周日</option>
-                </select>
-              </label>
-              <label className="field-label">
-                可见范围
-                <select name="visibility">
-                  <option value="workspace">团队全员</option>
-                  <option value="restricted">仅指定查看人</option>
-                </select>
-              </label>
-              <label className="field-label">
-                适用成员
-                <select
-                  name="memberIds"
-                  multiple
-                  size={Math.min(7, managedMembers.length)}
-                  required
-                >
-                  {managedMembers.map((member) => (
-                    <option value={member.id} key={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field-label">
-                指定查看人
-                <select
-                  name="viewerIds"
-                  multiple
-                  size={Math.min(5, state.members.length)}
-                >
-                  {state.members.map((member) => (
-                    <option value={member.id} key={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="button" type="submit">
-                保存规则
-              </button>
-            </form>
-          </section>
-          {systemManager ? (
-            <section className="card">
-              <div className="dashboard-panel-heading">
-                <div>
-                  <span className="panel-index">AI</span>
-                  <h2>报告模型</h2>
-                </div>
-              </div>
-              {providers.length ? (
-                <form action={saveTeamAISettingsAction} className="stack-form">
-                  <input
-                    type="hidden"
-                    name="teamWorkspaceId"
-                    value={state.workspaceId}
-                  />
-                  <label className="field-label">
-                    Provider
-                    <select
-                      name="providerId"
-                      defaultValue={
-                        state.workspaceAiSettings?.provider_id ||
-                        providers[0].id
-                      }
-                    >
-                      {providers.map((provider) => (
-                        <option value={provider.id} key={provider.id}>
-                          {provider.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    模型
-                    <input
-                      name="model"
-                      defaultValue={
-                        state.workspaceAiSettings?.model || providers[0].model
-                      }
-                    />
-                  </label>
-                  <button className="button" type="submit">
-                    保存模型设置
-                  </button>
-                  <small>
-                    密钥只从服务器环境变量读取，不写入数据库或页面。
-                  </small>
-                </form>
-              ) : (
-                <p className="empty-state">
-                  服务器还没有配置可用模型，报告会使用规则草稿。
-                </p>
-              )}
-            </section>
-          ) : (
-            <section className="card report-permission-note">
-              <div className="dashboard-panel-heading">
-                <div>
-                  <span className="panel-index">权</span>
-                  <h2>你的管理范围</h2>
-                </div>
-              </div>
-              <p>
-                你只能为自己的直接下属设置日报节奏。模型与系统密钥仍由系统管理员维护。
-              </p>
-            </section>
-          )}
-        </section>
-      ) : null}
-    </section>
-  );
-}
-
 function ToolsView({ state }) {
   const configured = Boolean(
     process.env.SALES_ASSISTANT_URL &&
@@ -2234,6 +1999,23 @@ function ToolsView({ state }) {
           <span>账号与绑定</span>
           <strong>飞书、登录和外部服务状态 →</strong>
         </Link>
+        {canManageWorkflows ? (
+          <Link
+            className="tool-shortcut"
+            href={`/settings/workflows?team=${state.workspaceId}`}
+          >
+            <span>工作协同规则</span>
+            <strong>飞书问询、提醒、截止与汇总范围 →</strong>
+          </Link>
+        ) : null}
+        <Link className="tool-shortcut" href={href(state.workspaceId, "knowledge")}>
+          <span>知识库</span>
+          <strong>查看团队知识与任务上下文 →</strong>
+        </Link>
+        <Link className="tool-shortcut" href={href(state.workspaceId, "runs")}>
+          <span>执行记录</span>
+          <strong>查看 Runner 与工作证据 →</strong>
+        </Link>
       </div>
       <article className="card tool-library-card">
         <div>
@@ -2273,18 +2055,23 @@ function SecondaryView({ state, view }) {
   const growthRuns = (state.runs || []).filter(
     (run) => run.runType === "growth",
   );
-  const executionRuns = (state.runs || []).filter(
-    (run) => run.runType !== "growth",
-  );
   if (view === "review") {
     const daily = buildDailyReview(state);
     const weekly = buildWeeklyReview(state);
+    const typeLabel = {
+      daily_plan: "今日计划",
+      weekly: "周报",
+      biweekly: "双周报",
+    };
+    const reports = [...(state.workReports || [])].sort((a, b) =>
+      String(b.periodEnd).localeCompare(String(a.periodEnd)),
+    );
     return (
       <section className="workspace-section">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">06 · Review</div>
-            <h2>复盘</h2>
+            <div className="eyebrow">工作证据</div>
+            <h2>复盘与成长轨迹</h2>
             <p className="section-note">
               由工作事件与结果自动生成草稿；不修改任务与项目状态
             </p>
@@ -2348,94 +2135,57 @@ function SecondaryView({ state, view }) {
               ) : null}
             </div>
           </section>
-        </div>
-      </section>
-    );
-  }
-  if (view === "ai")
-    return (
-      <section className="workspace-section">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">AI 教练</div>
-            <h2>角色成长轨迹</h2>
-            <p className="section-note">
-              团队知识和执行记录只用于观察、解释和建议；AI
-              输出仍需人工确认，不会自动修改工作状态。
-            </p>
-          </div>
-        </div>
-        <div className="team-today-grid">
-          <section className="card dashboard-focus-panel">
+          <section className="card dashboard-focus-panel review-history-panel">
             <div className="dashboard-panel-heading">
               <div>
-                <span className="panel-index">↗</span>
-                <h2>证据式成长回顾</h2>
+                <span className="panel-index">档</span>
+                <h2>正式提交记录</h2>
+              </div>
+              <span>{reports.length} 份</span>
+            </div>
+            <div className="report-history-list">
+              {reports.length ? reports.map((report) => (
+                <article key={report.id}>
+                  <div>
+                    <span className={`status-pill status-${report.status}`}>
+                      {report.status === "draft" ? "草稿" : report.status === "late" ? "迟交" : "已提交"}
+                    </span>
+                    <strong>{typeLabel[report.reportType]} · {memberName(state.members, report.userId)}</strong>
+                  </div>
+                  <time>{report.periodStart} 至 {report.periodEnd}</time>
+                  <pre>{report.content}</pre>
+                  {report.workflowState?.revisions?.length ? (
+                    <small>已保留 {report.workflowState.revisions.length} 次修订记录</small>
+                  ) : null}
+                </article>
+              )) : <p className="empty-state">还没有正式日报或周报。</p>}
+            </div>
+          </section>
+          <section className="card dashboard-focus-panel review-growth-panel">
+            <div className="dashboard-panel-heading">
+              <div>
+                <span className="panel-index">AI</span>
+                <h2>证据式成长建议</h2>
               </div>
               <span>{growthRuns.length} 次</span>
             </div>
             <div className="growth-track-list">
-              {growthRuns.length ? (
-                growthRuns.map((run) => (
-                  <article className="growth-track-item" key={run.id}>
-                    <div>
-                      <span>{run.completedAt?.slice(0, 10) || "本期"}</span>
-                      <h3>{memberName(state.members, run.subjectUserId)}</h3>
-                    </div>
-                    <p>{run.summary || "暂无建议"}</p>
-                    {run.artifact?.progress?.length ? (
-                      <small>
-                        最近推进：{run.artifact.progress.join("、")}
-                      </small>
-                    ) : null}
-                    {run.artifact?.recurringBlockers?.length ? (
-                      <small>
-                        反复阻塞：{run.artifact.recurringBlockers.join("、")}
-                      </small>
-                    ) : null}
-                  </article>
-                ))
-              ) : (
-                <p className="empty-state">
-                  正式提交日报后，这里会出现第一条成长轨迹。
-                </p>
-              )}
-            </div>
-          </section>
-          <section className="card dashboard-focus-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">◎</span>
-                <h2>团队执行记录</h2>
-              </div>
-              <span>{executionRuns.length} 条</span>
-            </div>
-            <div className="run-list">
-              {executionRuns.length ? (
-                executionRuns.map((run) => (
-                  <article
-                    className="run-card"
-                    id={`team-run-${run.id}`}
-                    key={run.id}
-                  >
-                    <span className={`status-pill status-${run.status}`}>
-                      {run.status}
-                    </span>
-                    <h3>
-                      {state.tasks.find((task) => task.id === run.taskId)
-                        ?.title || "团队任务"}
-                    </h3>
-                    <p>{run.summary || "暂无摘要"}</p>
-                  </article>
-                ))
-              ) : (
-                <p className="empty-state">还没有团队执行记录。</p>
-              )}
+              {growthRuns.length ? growthRuns.map((run) => (
+                <article className="growth-track-item" key={run.id}>
+                  <div>
+                    <span>{run.completedAt?.slice(0, 10) || "本期"}</span>
+                    <h3>{memberName(state.members, run.subjectUserId)}</h3>
+                  </div>
+                  <p>{run.summary || "暂无建议"}</p>
+                  {run.artifact?.evidenceRefs?.length ? <small>{run.artifact.evidenceRefs.length} 条可追溯证据</small> : null}
+                </article>
+              )) : <p className="empty-state">正式提交日报后，这里会出现成长建议。</p>}
             </div>
           </section>
         </div>
       </section>
     );
+  }
   if (view === "content")
     return (
       <section className="workspace-section">
@@ -2546,6 +2296,10 @@ export function TeamWorkspace({ state, currentView, notice, teamWorkspaces }) {
           ? `${href(state.workspaceId, "projects", { task: item.targetId })}#team-task-${item.targetId}`
           : href(state.workspaceId, "runs"),
   }));
+  const canViewManagement =
+    ["owner", "admin"].includes(state.role) ||
+    state.managementScope?.businessRole === "boss" ||
+    (state.managementScope?.directReportIds || []).length > 0;
   return (
     <main className="page-shell workspace-app">
       <TopNav
@@ -2554,6 +2308,7 @@ export function TeamWorkspace({ state, currentView, notice, teamWorkspaces }) {
         teamWorkspaceId={state.workspaceId}
         teamWorkspace={state.workspace}
         teamWorkspaces={teamWorkspaces}
+        canViewManagement={canViewManagement}
         sidebar
       />
       <div className="shell workspace-shell">
@@ -2580,8 +2335,6 @@ export function TeamWorkspace({ state, currentView, notice, teamWorkspaces }) {
           <TodayView state={state} />
         ) : currentView === "projects" ? (
           <ProjectsView state={state} />
-        ) : currentView === "reports" ? (
-          <ReportsView state={state} />
         ) : currentView === "tools" ? (
           <ToolsView state={state} />
         ) : (

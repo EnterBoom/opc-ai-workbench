@@ -117,11 +117,12 @@ test("V2.2 management page feeds raw state into manager insights", async () => {
 
 test("team navigation exposes the role-work-loop modules", async () => {
   const source = await fs.readFile(path.join(process.cwd(), "components", "TopNav.js"), "utf8");
-  assert.match(source, /label: "今天"/);
+  assert.match(source, /label: "我的工作"/);
   assert.match(source, /label: "项目"/);
-  assert.match(source, /label: "每日结算"/);
-  assert.match(source, /label: "AI 教练"/);
+  assert.match(source, /label: "复盘"/);
   assert.match(source, /label: "更多"/);
   assert.match(source, /label: "管理态势"/);
+  assert.doesNotMatch(source, /label: "每日结算"/);
+  assert.doesNotMatch(source, /label: "AI 教练"/);
   assert.match(source, /if \(teamWorkspaceId\)/);
 });

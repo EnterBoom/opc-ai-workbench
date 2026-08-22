@@ -6,18 +6,18 @@ import { normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { SidebarToggle } from "@/components/SidebarToggle";
 
-function buildNavItems(workspaceId, teamWorkspaceId) {
+function buildNavItems(workspaceId, teamWorkspaceId, canViewManagement = false) {
   const suffix = teamWorkspaceId
     ? `team=${teamWorkspaceId}&`
     : workspaceId
       ? `workspace=${workspaceId}&`
       : "";
   if (teamWorkspaceId) {
-    return [
+    const items = [
       {
         href: `/?${suffix}view=today`,
         view: "today",
-        label: "今天",
+        label: "我的工作",
         icon: "⌂",
       },
       {
@@ -27,25 +27,25 @@ function buildNavItems(workspaceId, teamWorkspaceId) {
         icon: "▦",
       },
       {
-        href: `/?${suffix}view=reports`,
-        view: "reports",
-        label: "每日结算",
+        href: `/?${suffix}view=review`,
+        view: "review",
+        label: "复盘",
         icon: "↺",
       },
-      { href: `/?${suffix}view=ai`, view: "ai", label: "AI 教练", icon: "◇" },
       {
         href: `/?${suffix}view=tools`,
         view: "tools",
         label: "更多",
         icon: "＋",
       },
-      {
+    ];
+    if (canViewManagement) items.push({
         href: `/management/${teamWorkspaceId}`,
         view: "management",
         label: "管理态势",
         icon: "◎",
-      },
-    ];
+      });
+    return items;
   }
   return [
     { href: `/?${suffix}view=today`, view: "today", label: "今天", icon: "⌂" },
@@ -108,6 +108,7 @@ export async function TopNav({
   teamWorkspaces = null,
   currentView = "today",
   knowledgeReviewCount = 0,
+  canViewManagement = false,
   setupMissingCount = 0,
   setupMode = false,
   sidebar = false,
@@ -147,7 +148,7 @@ export async function TopNav({
       ? [{ href: "/start", label: "01 基础资料" }]
       : isOnboarding
         ? onboardingItems(workspaceId)
-        : buildNavItems(workspaceId, teamWorkspaceId);
+        : buildNavItems(workspaceId, teamWorkspaceId, canViewManagement);
 
   return (
     <div className={`top-nav-wrap${sidebar ? " workspace-nav" : ""}`}>
@@ -178,7 +179,9 @@ export async function TopNav({
             const itemPath = item.href.split("?")[0];
             const isHome = itemPath === "/";
             const isActive = item.view
-              ? item.view === currentView
+              ? item.view === currentView ||
+                (item.view === "tools" &&
+                  ["content", "knowledge", "runs"].includes(currentView))
               : isHome
                 ? currentPath === itemPath
                 : currentPath === itemPath ||

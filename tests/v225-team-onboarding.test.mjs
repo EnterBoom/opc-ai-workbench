@@ -92,7 +92,7 @@ test("V2.2.5 provisioning uses the server-only Auth Admin path, never public sig
 
 test("V2.2.5 migrations stay intact when Zhufeng V0.1 adds later migrations", async () => {
   const migrations = (await fs.readdir(path.join(process.cwd(), "supabase/migrations"))).sort();
-  assert.deepEqual(migrations.filter((name) => !/^(012|013|014|015|016)_/.test(name)), [
+  assert.deepEqual(migrations.filter((name) => !/^(011|012|013|014|015|016|017)_/.test(name)), [
     "001_opc_v1.sql",
     "002_team_backend.sql",
     "003_collaboration_actions.sql",
@@ -104,10 +104,11 @@ test("V2.2.5 migrations stay intact when Zhufeng V0.1 adds later migrations", as
     "009_v22_collaboration_loop.sql",
     "010_v224_notification_trigger_security.sql"
   ]);
-  assert.equal(migrations.some((name) => name.startsWith("011")), false);
+  assert.deepEqual(migrations.filter((name) => name.startsWith("011_")), ["011_current_work_consistency.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("012_")), ["012_feishu_work_records.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("013_")), ["013_feishu_binding_code_pgcrypto.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("014_")), ["014_feishu_team_workspace_binding.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("015_")), ["015_company_pilot_work_os.sql"]);
   assert.deepEqual(migrations.filter((name) => name.startsWith("016_")), ["016_role_work_loop.sql"]);
+  assert.deepEqual(migrations.filter((name) => name.startsWith("017_")), ["017_restrict_report_schedule_management.sql"]);
 });

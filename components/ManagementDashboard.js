@@ -57,6 +57,7 @@ export function ManagementDashboard({
   dashboard,
   managerInsights = [],
   teamWorkspaces,
+  canManageWorkflows = false,
 }) {
   const { workspace, totals, risks } = dashboard;
   const riskTotal =
@@ -69,6 +70,7 @@ export function ManagementDashboard({
         teamWorkspaceId={workspace.id}
         teamWorkspace={workspace}
         teamWorkspaces={teamWorkspaces}
+        canViewManagement
         sidebar
       />
       <div className="shell workspace-shell">
@@ -143,8 +145,8 @@ export function ManagementDashboard({
               <strong>{dashboard.reportCompliance.missing}</strong>
             </span>
           </div>
-          <Link className="button" href={`/?team=${workspace.id}&view=reports`}>
-            设置日报节奏
+          <Link className="button" href={canManageWorkflows ? `/settings/workflows?team=${workspace.id}` : `/?team=${workspace.id}&view=review`}>
+            {canManageWorkflows ? "工作协同规则" : "查看复盘记录"}
           </Link>
         </section>
 

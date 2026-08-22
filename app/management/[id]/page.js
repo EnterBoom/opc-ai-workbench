@@ -22,7 +22,8 @@ export default async function ManagementPage({ params }) {
     const state = normalizeTeamSnapshot(snapshot);
     const dashboard = buildManagementDashboard(state);
     const managerInsights = buildManagerInsights(state);
-    return <ManagementDashboard dashboard={dashboard} managerInsights={managerInsights} teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)} />;
+    const canManageWorkflows = ["owner", "admin"].includes(state.role) || state.managementScope?.businessRole === "boss";
+    return <ManagementDashboard dashboard={dashboard} managerInsights={managerInsights} teamWorkspaces={rows.map(normalizeTeamWorkspace).filter(Boolean)} canManageWorkflows={canManageWorkflows} />;
   } catch (error) {
     if (error?.code === "PASSWORD_CHANGE_REQUIRED") redirect("/account/password");
     if (error?.status === 401) redirect("/login");
