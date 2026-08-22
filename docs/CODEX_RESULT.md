@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 2.2 — TeamWorkspace Projects Extraction（2026-08-23）
+
+- Branch: `codex/opc-role-work-loop-ui`; base commit: `40c00c2237a639c37e6379a13984d8917e6b14fc`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 Phase 2.3。
+- `components/TeamWorkspace.js` 从 `1907` 行降到 `712` 行，减少 `1195` 行；新增 `components/team-workspace/ProjectsView.js`，共 `1249` 行。
+- 按原函数边界机械移动：`MemberPanel`、`TaskRow`、`DeliveryModule`、`ProjectWorkspaceView`、`ProjectsView`。Projects 现在由独立导入的 `<ProjectsView />` 渲染；Delivery 仅随项目页搬迁，内部逻辑未重构。
+- 共享依赖 `memberName`、`ROLE_LABELS`、`TASK_STATUS_LABELS`、`MemberCheckboxPicker`、`CommentThread` 仍留在 `TeamWorkspace.js`，因为 Today、Review、Tools 或 TeamWorkspace shell 仍在使用；通过显式 props 注入 ProjectsView，没有新增 shared 架构。
+- `href` 仍由 Today、Tools 与 shell 使用，但 Projects 当前不调用，因此没有增加无用 prop。未被现有 UI 调用的旧 `dateFromKey`、`dateKey`、`buildTimeline` 保留原位，遵守本轮“不清理 dead code”。
+- 行为修改：`NONE`。DOM 层级/顺序、className、文案、URL/query、Project/Task CRUD、Server Action wiring、form field、formAction、hidden value、权限、owner/member/collaborator、status、milestone、risk、decision、timeline、Delivery 和 responsive 行为保持原样。
+- 静态迁移核对：搬迁前后 `152` 个 className、`87` 个 form field name、`17` 个 action/formAction、`31` 个 hidden input、`0` 个 aria 属性和 `1` 个 href wiring 数量及关键顺序一致。
+- 原有源码 contract 测试无需改路径或弱化；`components/team-workspace/TodayView.js` 与浏览器测试均未修改。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；`390×844`、`1024×768`、`1440×900` 全部通过，Projects 主体可见，Task Drawer 真实 pointer click 保持通过。
+- Browser guards: pageerror `0`；console error `0`；ReferenceError `0`；新增横向 overflow `0`。
+- Files changed: `components/TeamWorkspace.js`, `components/team-workspace/ProjectsView.js`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: 本 Phase 2.2 范围内无阻塞；真实生产角色与 Feishu round trip 仍属于既有 P1 验收项。
+
 ## Frontend Stabilization Phase 2.1 — TeamWorkspace Today Extraction（2026-08-23）
 
 - Branch: `codex/opc-role-work-loop-ui`; base commit: `5052d37f8aec67f1f2fe9421ee7f7e14ca0a650e`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 Phase 2.2。
