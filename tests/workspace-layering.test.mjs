@@ -12,6 +12,7 @@ test("work reports live in My Work and orchestration lives in settings", async (
   assert.match(workspace, /function DailyPlanPanel/);
   assert.match(workspace, /saveTeamReportDraftAction/);
   assert.doesNotMatch(workspace, /function ReportsView/);
+  assert.match(workspace, /function ToolsView[\s\S]*const canManageWorkflows\s*=/);
   assert.match(settings, /工作协同规则/);
   assert.match(settings, /businessRole === "boss"/);
   assert.match(page, /\["reports", "ai"\]/);

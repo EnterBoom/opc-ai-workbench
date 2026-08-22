@@ -1960,6 +1960,9 @@ function ToolsView({ state }) {
     process.env.SALES_ASSISTANT_URL &&
       process.env.SALES_ASSISTANT_SIGNING_SECRET,
   );
+  const canManageWorkflows =
+    ["owner", "admin"].includes(state.role) ||
+    state.managementScope?.businessRole === "boss";
   const canViewManagement =
     ["owner", "admin"].includes(state.role) ||
     state.managementScope?.businessRole === "boss" ||
