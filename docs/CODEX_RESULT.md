@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 2.1 — TeamWorkspace Today Extraction（2026-08-23）
+
+- Branch: `codex/opc-role-work-loop-ui`; base commit: `5052d37f8aec67f1f2fe9421ee7f7e14ca0a650e`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 Phase 2.2。
+- `components/TeamWorkspace.js` 从 `2456` 行降到 `1907` 行，减少 `549` 行；新增 `components/team-workspace/TodayView.js`，共 `605` 行。
+- 按原函数边界移动：`canEditTask`、`TodayTaskRow`、`TaskEditDrawer`、`DailyPlanPanel`、`TodayView`。Today 现在由独立导入的 `<TodayView />` 渲染。
+- 共享依赖 `href`、`TASK_STATUS_LABELS`、`MemberCheckboxPicker`、`CommentThread` 仍留在 `TeamWorkspace.js`，因为 Projects/TaskRow 等既有 View 仍在使用；通过显式 props 注入 TodayView，没有新建 shared 层或复制实现。
+- 行为修改：`NONE`。DOM 层级/顺序、className、文案、URL/query、Server Action wiring、form field name、权限判断、state、Today 排序、Top 3、Task Drawer、collaborator/waiting_on 和 responsive 行为均保持原样。
+- 静态迁移核对：搬迁前后 `86` 个 className、`50` 个 form field name、`9` 个 action/formAction、`26` 个固定 value、`7` 个 aria 属性数量与顺序一致。
+- 三个源码结构测试仅将 Today 断言读取路径改到 `components/team-workspace/TodayView.js`，原断言未弱化；浏览器测试内容未修改。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；`390×844`、`1024×768`、`1440×900` 全部通过，Task Drawer 使用真实 pointer click 打开 Result Dialog。
+- Browser guards: pageerror `0`；console error `0`；ReferenceError `0`；新增横向 overflow `0`。
+- Files changed: `components/TeamWorkspace.js`, `components/team-workspace/TodayView.js`, `tests/today-semantic-ui.test.mjs`, `tests/v21-today-collaboration.test.mjs`, `tests/workspace-layering.test.mjs`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: 本 Phase 2.1 范围内无阻塞；真实生产角色与 Feishu round trip 仍属于既有 P1 验收项。
+
 ## Frontend Stabilization Phase 1.1 — 移动端 Drawer 点击修复（2026-08-23）
 
 - Branch: `codex/opc-role-work-loop-ui`。本轮未部署、未修改数据库、未新增 Migration、未合并 `main`。

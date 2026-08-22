@@ -79,7 +79,7 @@ test("V2.1 migration 008 contains collaboration schema, indexes and RLS", async 
 });
 
 test("V2.1 Today quick-add form pins returnView=today and plannedDate=today", async () => {
-  const source = await fs.readFile(path.join(process.cwd(), "components", "TeamWorkspace.js"), "utf8");
+  const source = await fs.readFile(path.join(process.cwd(), "components", "team-workspace", "TodayView.js"), "utf8");
   const actionSource = await fs.readFile(path.join(process.cwd(), "app", "actions.js"), "utf8");
   assert.match(source, /name="returnView" value="today"/);
   assert.match(source, /name="plannedDate" value=\{today\}/);

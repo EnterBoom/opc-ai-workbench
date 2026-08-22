@@ -149,7 +149,7 @@ test("Feishu confirmation formats the same validated plan and growth failure sta
 
 test("Today UI is compact, URL-addressable and never exposes a native expanded member list", async () => {
   const component = await fs.readFile(
-    path.join(process.cwd(), "components", "TeamWorkspace.js"),
+    path.join(process.cwd(), "components", "team-workspace", "TodayView.js"),
     "utf8",
   );
   const page = await fs.readFile(path.join(process.cwd(), "app", "page.js"), "utf8");
