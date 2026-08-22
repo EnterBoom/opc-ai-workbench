@@ -6572,6 +6572,9 @@ textarea {
   body {
     padding-bottom: 76px;
   }
+  .task-edit-drawer {
+    z-index: 70;
+  }
   .workspace-nav {
     position: fixed;
     inset: auto 0 0;

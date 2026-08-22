@@ -17,6 +17,7 @@ dist/
 output/
 tmp/
 .playwright-mcp/
+.playwright-cli/
 
 # Adjacent private experiments that are not part of the OPC application repo
 knowledge-pipeline/

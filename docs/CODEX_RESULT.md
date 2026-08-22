@@ -1,5 +1,19 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 1.1 — 移动端 Drawer 点击修复（2026-08-23）
+
+- Branch: `codex/opc-role-work-loop-ui`。本轮未部署、未修改数据库、未新增 Migration、未合并 `main`。
+- 根因：`390px` 下固定 Bottom Navigation 使用 `z-index: 60`，Task Drawer 使用 `z-index: 40`，导致导航链接覆盖 Drawer 底部并拦截“提交工作结果”的 pointer events。
+- 最小 CSS 修复：仅在 `app/globals.css` 的 `@media (max-width: 720px)` 内将 `.task-edit-drawer` 提升为 `z-index: 70`；未修改尺寸、间距、颜色、class、组件结构或桌面布局。
+- Browser regression 将“提交工作结果”从 keyboard `Enter` 改为真实 `locator.click()`。修复前该测试稳定失败并明确报告 Bottom Navigation 拦截 pointer events；修复后 Result Dialog 正常打开和关闭。
+- `.gitignore` 已显式加入 `.playwright-cli/`，不依赖本机 global gitignore。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；`390×844`、`1024×768`、`1440×900` 均通过，其中三档都以真实 pointer click 打开 Result Dialog。
+- Browser guards: pageerror `0`；console error `0`；ReferenceError `0`；新增横向 overflow `0`。
+- Files changed: `.gitignore`, `app/globals.css`, `tests/browser/frontend-stabilization.spec.mjs`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: 本 Phase 1.1 范围内无阻塞；真实生产账号与 Feishu round trip 仍属于既有 P1 验收项，不在本次移动端 CSS 修复范围内。
+
 ## Frontend Stabilization Phase 1 — 浏览器级回归安全网（2026-08-23）
 
 - Branch: `codex/opc-role-work-loop-ui`。本轮未部署、未修改数据库、未新增 Migration。

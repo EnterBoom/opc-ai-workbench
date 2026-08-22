@@ -65,7 +65,7 @@ test("Team Today renders, opens and closes the task drawer and result dialog", a
   await expect(page.getByRole("button", { name: "保存任务" })).toBeVisible();
 
   const resultButton = page.getByRole("button", { name: "提交工作结果" });
-  await resultButton.press("Enter");
+  await resultButton.click();
   const dialog = page.getByRole("dialog", { name: "提交结果：确认本周交付方案" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "关闭提交结果：确认本周交付方案" }).click();
