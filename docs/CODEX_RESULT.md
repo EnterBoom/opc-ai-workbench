@@ -1,5 +1,20 @@
 # Codex Execution Result
 
+## Phase 4.2A — Personal Today Extraction Contract Audit（2026-08-24）
+
+- PHASE 4.2A VERDICT: `READY FOR EXTRACTION`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `168b97c6ed1188560698293283afc7a75740311a`。本轮只读审计；未修改产品源码、测试、CSS、actions、lib、database、migration 或 snapshots，未执行 Phase 4.2B。
+- 新增 `docs/PHASE4_TODAY_EXTRACTION_AUDIT.md`。准确边界为 `app/page.js:684–825`：35 行 `opc-hero` + 106 行 `#today.workspace-section`，应由单一 `PersonalTodayView` 同时拥有；TopNav、notice 与 Personal scope banner 保留在 shell。
+- Required leaves: `PersonalTaskCard.js`（当前 TaskCard `145–328`，Today/Projects 共用）、`NewTaskDialog.js`（`334–362`，Today/Projects 共用）、`EmptyState.js`（`330–332`，7 个 call sites）。这三项是 naive JSX-only move 的 blocker，但都有无行为变化的机械迁移路径，因此总 verdict 不需要 HOLD。
+- Recommended props: 采用明确的 Option B domain/display groups：`hero`, `today`, `focus`, `projects`, `tasks`, `members`, `runs`, `planning`, `todayHrefs`, `workspaceId`, `workspaceToolsProps`, `hidden`；拒绝约 25 个 flat props 与单个 giant viewModel。
+- Href strategy: `opcHref` 继续只在 HomePage；预计算 6 个 Today scalar href 与 `taskById/projectById/runById` 三个有限 map。不把 route function 传入 View，不复制 helper，不建 generic registry。
+- Action boundary: Today 两个 root 内 direct forms/actions 为 `0/0`。WorkspaceTools mark-read action 继续通过原 props；NewTaskDialog 直接复用 create/suggest actions；完整 TaskCard 的 9 个既有 task actions 随 leaf 原样移动。PersonalTodayView 本身不 import actions。
+- DOM contract: Hero + Today 共 142 source lines、87 lowercase element openings、46 className attrs、14 direct Link occurrences、8 direct aria attrs、2 hidden roots、0 direct form/action；Hero 固定 4 metrics，Today 顺序固定为 focus/attention → planning → project progress/recent runs。
+- Phase 4.2B proposed files: `app/page.js`, `PersonalTodayView.js`, `PersonalTaskCard.js`, `NewTaskDialog.js`, `EmptyState.js`, `tests/visual/visual-baseline.visual.spec.mjs`, `docs/PHASE4_PERSONAL_ARCHITECTURE_PLAN.md`, `docs/CODEX_RESULT.md`。不预期修改 CSS/actions/lib/database/migration/snapshots 或 Personal Review/Content/Runs。
+- Test protection verdict: current 390/1024/1440 Personal Today PNG + Personal computed contract 足以保护视觉；4.2B 需在现有 case 增加 greeting、今日重点、planning、项目进展、近期 Codex 和 NewTaskDialog 真实 open/close assertions，不新增 snapshot。
+- `npm test`: `117/117 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`；`npm run test:visual`: `42 passed / 12 skipped`。38 PNG diff `0`，6 computed contracts PASS，snapshot update `NONE`，runtime/pageerror/console/ReferenceError/horizontal overflow `0`。
+- CSS hashes: globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`; foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`; Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`; Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`; IA `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- Behavior / visual / CSS / database / migration modification: `NONE`。Remaining blocker: Phase 4.2A scope `NONE`; Phase 4.2B requires separate approval and has not started。未部署阿里云、未合并 `main`。
+
 ## Phase 4.1 — Personal Content / Runs Server Component Extraction（2026-08-24）
 
 - PHASE 4.1 VERDICT: `PASS`。Branch: `codex/opc-role-work-loop-ui`；base SHA: `ab252e7ed9c46363378eced08129a72b0b3b229b`；implementation SHA: `106ffe2998de3502f73eaea1977312f4749d34ba`。未部署阿里云、未合并 `main`、未开始 Phase 4.2；共享 infra worktree 未切换或修改。

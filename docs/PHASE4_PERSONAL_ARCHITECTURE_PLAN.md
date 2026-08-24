@@ -22,18 +22,25 @@
 
 保护：保留全部 38 张 PNG 与 6 份 computed-style contract，不更新 snapshot；强化 Personal Content / Runs 在 390/1440 的 heading 与主体可见性断言。实现未创建 client boundary、shared framework、dependency hub 或 generic View abstraction。
 
-## 4.2 — Today extraction re-evaluation
+## 4.2A — Today extraction contract audit
 
-**Status: RECOMMENDED NEXT / NOT STARTED**
+**Status: COMPLETED / READY FOR EXTRACTION（2026-08-24）**
 
-Today 仍是下一项合理边界，但它同时依赖 hero、WorkspaceTools、NewTaskDialog、TaskCard、planning board 与多个 HomePage 派生集合，风险明显高于 4.1。开始前应先独立完成 props/Server Action/DOM contract 审计，并继续把 data loading 与 derived-state orchestration 留在 HomePage；本轮不执行 4.2。
+只读 contract audit 详见 `docs/PHASE4_TODAY_EXTRACTION_AUDIT.md`。结论：Hero 与 `#today` 应由单一 `PersonalTodayView` 同时拥有；HomePage 保留 data loading、routing、derived state 与 href construction。`TaskCard`、`NewTaskDialog`、`EmptyState` 必须先/同步机械移动为明确 leaf，不能让新 View 反向 import `app/page.js`。
+
+## 4.2B — Personal Today extraction
+
+**Status: READY / NOT STARTED**
+
+推荐边界与 props/href/DOM contract 已固定。本轮未执行 4.2B；后续仍需独立批准，并以 38 张 PNG diff 0、三档 Personal Today runtime assertions 和现有全量门禁作为验收。
 
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
 |---|---|---|
 | 4.1 | Content / Runs extraction | COMPLETED / PASS |
-| 4.2 | Today extraction | RECOMMENDED NEXT / NOT STARTED |
+| 4.2A | Today extraction contract audit | COMPLETED / READY FOR EXTRACTION |
+| 4.2B | Today extraction | READY / NOT STARTED |
 | 4.3 | Projects extraction | NOT STARTED |
 | 4.4 | Knowledge extraction | NOT STARTED |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |
