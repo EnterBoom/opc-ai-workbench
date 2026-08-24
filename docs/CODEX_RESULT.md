@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.4 — Light Operating System CSS Stratum Extraction（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `ce115215c8327b7890949478242c1293d01eb27a`；implementation commit: `afead7ffe0b974b9ff9897b8973ed43a7590d44b`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.5。
+- Exact migrated range: Phase 3.3 后 `app/globals.css:5971–6655` 的完整连续尾层，从 `/* V2.3 role work loop — one restrained light operating system */` 到文件末尾，共同移动第二套 `:root`、late body/typography/form、button/card、workspace shell/nav、Today/Projects/Management/Auth/Settings、1100/960/720 media 与 reduced motion 到 `app/styles/light-operating-system.css:1–685`。没有选择性移动、删除、合并、改名、重排或改值。
+- Pre-migration evidence: 完整 `globals.css` 为 `6,655` 行 / `118,698` bytes、SHA-256 `f2ab85a05aa57e3b33d1ee833695b3a6cd0fb37197c5b52071cd391bbbf6063c`；Light OS block 为 `685` 行 / `12,859` bytes、SHA-256 `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`。
+- Loading strategy: `app/layout.js` 按 foundation → globals → Light Operating System → Company Pilot → IA overrides 显式导入；除新增必要 import 外 layout 无其他修改。
+- Mechanical equivalence: 迁移后 `light-operating-system.css` 仍为 `685` 行 / `12,859` bytes、同一 SHA-256；`globals.css` 为 `5,970` 行 / `105,839` bytes、SHA-256 `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`。五文件总计仍为 `7,242` 行 / `129,155` bytes，拼接 SHA-256 仍为 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。聚合 rule `1,219`、selector entry `1,542`、unique selector `1,151`、duplicate exact `256`、declaration `3,626`、media `18`、`!important` `13`，全部不变。
+- Emitted CSS order proof: manifest 与构建 HTML 均为 foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/cccee647d11fe2d6.css` → final `static/css/1ce2bf1fa4a03681.css`。Final chunk 内 Light OS second root offset `0`、workspace marker `699`、card `1923`、button `7395`、1100/960/720 media `7777/8155/8469`、reduced-motion `10229`，Company marker `10380`，之后是 IA markers/media；逻辑五层顺序保持不变。
+- Visual/computed acceptance: 35 张 PNG 全部 diff `0`，6 份 computed-style contract 全部匹配，未更新 snapshot。1024px Team / Personal / Management shell 均为 `764px`，Management grid 为 `254px 254px 254px`；390px mobile Nav/Drawer z-index 仍为 `60/70`，desktop 为 `30/40`。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer →“提交工作结果”真实 pointer click、pageerror `0`、console error `0`、ReferenceError `0`、新增 horizontal overflow `0`。
+- `npm run test:visual`: `39 passed / 12 matrix skip`；35 PNG existing baseline diff `0`；6 computed-style contract PASS；snapshot update `NONE`。
+- Changed files: `app/globals.css`, `app/styles/light-operating-system.css`, `app/layout.js`, `docs/CSS_OWNERSHIP_MAP.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。Dependency / Server Action / database / Migration / Supabase / production config change: `NONE`。
+- CSS modification: `NONE`（仅机械搬迁）。Visual modification: `NONE`。Behavior modification: `NONE`。Migration status: `NONE`。
+- Remaining blockers: Personal Review 仍为 `BLOCKED / KNOWN STRUCTURAL GAP`；Phase 3.5 保持 `HOLD / NOT_STARTED`，需先做只读 legacy ownership/winner audit；跨 OS/CI 字体栅格 baseline 尚未建立。以上不影响 Phase 3.4 closure。
+
 ## Frontend Stabilization Phase 3.3.5 — Pre-3.4 Visual Coverage Expansion（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `319b67ae7a60f417490aab804f8db2c95a657546`；implementation commit: `9e641ed9dad5ce6418d6635898d594947292915e`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.4。

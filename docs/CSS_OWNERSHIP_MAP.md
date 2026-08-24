@@ -1,17 +1,17 @@
-# CSS Ownership Map — Phase 3.0 Baseline
+# CSS Ownership Map — Phase 3.4 Current State
 
 日期：2026-08-24
 
 分支：`codex/opc-role-work-loop-ui`
 
 生产 UI 基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`
-分析文件：`app/styles/foundation.css`，SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；`app/globals.css`，SHA-256 `f2ab85a05aa57e3b33d1ee833695b3a6cd0fb37197c5b52071cd391bbbf6063c`；`app/styles/company-pilot.css`，SHA-256 `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；`app/styles/work-os-ia-overrides.css`，SHA-256 `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`
+分析文件：`app/styles/foundation.css`，SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；`app/globals.css`，SHA-256 `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；`app/styles/light-operating-system.css`，SHA-256 `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；`app/styles/company-pilot.css`，SHA-256 `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；`app/styles/work-os-ia-overrides.css`，SHA-256 `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`
 
-Phase 3.1 已将原 `globals.css:1–43` 机械迁移到 `app/styles/foundation.css`。Phase 3.2 已将当时的连续尾层 `globals.css:6897–7199` 机械迁移到 `app/styles/work-os-ia-overrides.css`。Phase 3.3 已将当时的连续尾层 `globals.css:6656–6896` 机械迁移到 `app/styles/company-pilot.css`。四个逻辑 stratum 按 foundation → globals → Company Pilot → IA overrides 加载；拼接后的 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。没有修改、合并或删除任何 CSS declaration。
+Phase 3.1 已将原 `globals.css:1–43` 机械迁移到 `app/styles/foundation.css`。Phase 3.2 已将当时的连续尾层 `globals.css:6897–7199` 机械迁移到 `app/styles/work-os-ia-overrides.css`。Phase 3.3 已将当时的连续尾层 `globals.css:6656–6896` 机械迁移到 `app/styles/company-pilot.css`。Phase 3.4 已将剩余 globals 的连续尾层 `globals.css:5971–6655` 机械迁移到 `app/styles/light-operating-system.css`。五个逻辑 stratum 按 foundation → globals → Light Operating System → Company Pilot → IA overrides 加载；拼接后的 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。没有修改、合并或删除任何 CSS declaration。
 
 ## 1. Inventory 口径
 
-PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。单文件现状为 `foundation.css` 43 行 / 943 bytes，`globals.css` 6,655 行 / 118,698 bytes，`company-pilot.css` 241 行 / 3,811 bytes，`work-os-ia-overrides.css` 303 行 / 5,703 bytes。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面 detailed line references 仍保留 Phase 3.0 原始坐标，已迁移尾层的实际 owner 见 Phase 3.2 / 3.3 记录。
+PostCSS 对五个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。单文件现状为 `foundation.css` 43 行 / 943 bytes，`globals.css` 5,970 行 / 105,839 bytes，`light-operating-system.css` 685 行 / 12,859 bytes，`company-pilot.css` 241 行 / 3,811 bytes，`work-os-ia-overrides.css` 303 行 / 5,703 bytes。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面 detailed line references 仍保留 Phase 3.0 原始坐标，已迁移尾层的实际 owner 见 Phase 3.2 / 3.3 / 3.4 记录。
 
 ### Phase 3.2 migrated ownership
 
@@ -25,11 +25,17 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 |---|---|---:|---|---|
 | Company Pilot layer | `app/styles/company-pilot.css:1–241` | `app/globals.css:6656–6896` | Auth、reports、delivery、tool library，以及 900/620 media | **Phase 3.3 migrated**；晚于 globals，早于 IA overrides |
 
+### Phase 3.4 migrated ownership
+
+| Stratum | Owner | Phase 3.3 后原物理范围 | 内容 / dependency | 状态 |
+|---|---|---:|---|---|
+| Light Operating System layer | `app/styles/light-operating-system.css:1–685` | `app/globals.css:5971–6655` | 第二套 `:root`、late body/typography/form、button/card、workspace shell/nav、Today/Projects/Management/Auth/Settings、1100/960/720 media 与 reduced motion | **Phase 3.4 migrated**；晚于 globals，早于 Company Pilot 与 IA overrides |
+
 ## 2. Ownership groups
 
 | 组 | Selector / family 与当前大致行范围 | 主要 consumer | 跨页面 | 重复 / override dependency | Media dependency | 迁移风险 |
 |---|---|---|---|---|---|---|
-| A. Foundation — **Phase 3.1 migrated** | Owner: `app/styles/foundation.css:1–43`（第一套 root、box-sizing、html/body base）；late root/body/typography/form 仍在 `app/globals.css:5972–6026` | `app/layout.js` 与全部页面 | 是 | 两套 token；第二套 root 继续晚于第一套 | late `body` 与 mobile override 仍留 globals | High：完成文件边界，不代表可以合并两套 root |
+| A. Foundation — **Phase 3.1 / 3.4 migrated** | Owner: `app/styles/foundation.css:1–43`（第一套 root、box-sizing、html/body base）；第二套 root/body/typography/form 在 `app/styles/light-operating-system.css:1–56` | `app/layout.js` 与全部页面 | 是 | 两套 token；第二套 root 继续晚于第一套 | late `body` 与 1100/960/720 overrides 位于 Light OS | High：完成文件边界，不代表可以合并两套 root |
 | B. Primitives | `.card` 638、731、6154；form controls 750–808、6050–6054、6491–6498；`.button` 813–853、6056–6064、6501；notice/status/dialog 1650–1791、4999–5208 | 全部 app/components | 是 | Card/Button/form 都是多段合成，不存在单一 canonical block | reduced-motion 与页面断点会改变交互态 | High |
 | C. Shell / Navigation | `.page-shell` / `.shell` 219–240；workspace nav/shell 447–630、5619–5684、6071–6122、6527–6628、7205–7242 | `TopNav.js`、`TeamWorkspace.js`、个人/设置/管理 shell | 是 | `.workspace-shell` 7 次；`.workspace-nav` 与 nav-links 各 5 次 | 961、960、1100、720 多段交叠 | Critical-to-move |
 | D. Team Today | 旧 team Today 2577–2832；`today-*`、task map、drawer、semantic confirmation 3008–3616；light/IA patches 6194–6318、6533、6639、6941、7001–7040、7209 | `TodayView.js`、`TeamWorkspace.js` | 主要单页，drawer/dialog primitive 跨层 | 新旧 Today family 共存；`.today-command-surface` 5 次且无当前 literal consumer | 1180、820、560、1100、720 | Critical-to-move |
@@ -74,7 +80,7 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 
 ## 4. Source order / cascade map
 
-`app/layout.js` 当前按 `./styles/foundation.css` → `./globals.css` → `./styles/company-pilot.css` → `./styles/work-os-ia-overrides.css` 加载。Next production build 将后两个同目录文件合并为一个 final chunk；manifest 与实际 HTML link 顺序为 foundation → globals → final chunk，且 final chunk 内 Company Pilot 先于 IA overrides。
+`app/layout.js` 当前按 `./styles/foundation.css` → `./globals.css` → `./styles/light-operating-system.css` → `./styles/company-pilot.css` → `./styles/work-os-ia-overrides.css` 加载。Next production build 将后三个同目录文件合并为一个 final chunk；manifest 与实际 HTML link 顺序为 foundation → globals → final chunk，且 final chunk 内 Light Operating System → Company Pilot → IA overrides。
 
 | 当前顺序 | 内容 | 风险 |
 |---|---|---|
@@ -83,7 +89,7 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 | `globals.css:2965–3573` | Today semantic work surface 与 1180/820/560 overrides | Today/Drawer 高风险区 |
 | `globals.css:3574–5575` | Management、Project timeline/detail、Knowledge、Dialog、Runner/legacy | 跨个人与团队；browser matrix 不完整 |
 | `globals.css:5576–5970` | 960/1100/620 responsive append | 早于后写 light base，部分同 specificity rule 被后续规则反向覆盖 |
-| `globals.css:5971–6655` | 第二套 root、base typography/form、light shell/nav/cards、Today/Project、1100/960/720、reduced-motion | 当前视觉系统主要 winner 层 |
+| `light-operating-system.css:1–685` | 第二套 root、base typography/form、light shell/nav/cards、Today/Project、1100/960/720、reduced-motion | Phase 3.4 owner；当前视觉系统主要 winner 层 |
 | `company-pilot.css:1–241` | Company pilot reports/delivery/tools + 900/620 media | Phase 3.3 owner；Settings/Review/Projects/Tools 共享 |
 | `work-os-ia-overrides.css:1–303` | Work OS IA EOF patches + 1100/720 media | Phase 3.2 owner；继续是最后 winner 层，禁止无归属 append |
 
@@ -105,6 +111,12 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 - `app-build-manifest.json` 与 `.next/server/pages/404.html` 均为 foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/38b4d64251d8570a.css` → final `static/css/f9e8413145f8be8c.css`。
 - Foundation chunk 的 first root offset 为 `0`；globals chunk 的第二套 root offset 为 `89260`，reduced-motion marker 为 `99535`。
 - Next 将 Company Pilot 与 IA 合并到 final chunk；该 chunk 内 Company `.feishu-login-button` offset `0`、report marker `410`、delivery marker `1685`，IA `.today-command-surface` offset `3131`。因此实际逻辑顺序仍是 first root → second root/reduced-motion → Company Pilot → IA，且 IA 继续是最后 winner layer。
+
+### Phase 3.4 emitted order proof
+
+- `app-build-manifest.json` 与 `.next/server/pages/404.html` 均为 foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/cccee647d11fe2d6.css` → final `static/css/1ce2bf1fa4a03681.css`。
+- Foundation chunk 的 first root offset 为 `0`；globals chunk 以 legacy `.compliance-footer` 开始且不含第二套 root。
+- Final chunk 内 Light OS 第二套 root offset `0`、workspace-nav `699`、card `1923`、button `7395`、1100/960/720 media 分别为 `7777` / `8155` / `8469`、reduced-motion `10229`；Company `.feishu-login-button` offset `10380`；IA `.daily-plan-panel` 的最后 occurrence `13588`、`.settings-workflow-shell` `15560`，其后仍有 IA 1100/720 media。实际逻辑顺序与 source order 一致，IA 继续是最后 winner layer。
 
 ### 必须保持 source order 的高风险 rule groups
 

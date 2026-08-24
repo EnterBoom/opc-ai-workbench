@@ -76,7 +76,15 @@ Personal Review：`BLOCKED / KNOWN STRUCTURAL GAP`。当前 `view=review` 被个
 
 ## Phase 3.4 — Light operating-system stratum
 
-**Next recommendation only — NOT_STARTED。** 当前实际候选范围是 `app/globals.css:5971–6655`（Phase 3.0 原坐标 `6014–6698`）；Phase 3.3 没有移动或修改该 block。
+**Status: COMPLETED / PASS（2026-08-24）**
+
+实际结果：Phase 3.3 后 `app/globals.css:5971–6655` 从语义起点 `/* V2.3 role work loop — one restrained light operating system */` 起，完整逐字移动到 `app/styles/light-operating-system.css:1–685`。迁移前 block 与迁移后文件均为 685 行、12,859 bytes、SHA-256 `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`。`globals.css` 从 6,655 行 / 118,698 bytes 降为 5,970 行 / 105,839 bytes；其新 SHA-256 为 `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`。
+
+机械等价：foundation + globals + Light OS + Company Pilot + IA 的总计仍为 7,242 行 / 129,155 bytes，拼接 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。聚合 rule node `1,219`、selector entry `1,542`、unique selector `1,151`、duplicate exact selector `256`、declaration `3,626`、media block `18`、`!important` `13`，全部不变。
+
+构建证据：manifest 与构建 HTML 均为 foundation `ac1509c488f80e5d` → globals `cccee647d11fe2d6` → final `1ce2bf1fa4a03681`。Final chunk 内 Light OS second root offset `0`、workspace marker `699`、card `1923`、button `7395`、1100/960/720 media `7777/8155/8469`、reduced-motion `10229`，随后 Company marker `10380`，最后进入 IA marker 与 media。实际 emitted order 保持 foundation → globals → Light OS → Company Pilot → IA。
+
+验收结果：35 张 PNG 全部 diff `0`，6 份 computed-style contract 全部匹配，未更新 snapshot。1024px 的 Team / Personal / Management shell 均为 `764px`；Management metric grid 为 `254px 254px 254px`。390px mobile Nav `z-index:60`、Drawer `70`；desktop Nav `30`、Drawer `40` 均保持。
 
 移动：连续 `6014–6698`，包括第二套 root、late base、light shell/nav/card/Today/Project、1100/960/720 和 reduced-motion rules，作为一个完整 stratum。
 
@@ -89,6 +97,8 @@ Personal Review：`BLOCKED / KNOWN STRUCTURAL GAP`。当前 `view=review` 被个
 Rollback criteria：任何 baseline diff，或 721–960 / 961–1100 overlap 的 computed winner 改变。
 
 ## Phase 3.5 — Legacy ownership migration（feature-touch only）
+
+**Status: HOLD / NOT_STARTED。** Phase 3.4 后 `app/globals.css:1–5970` 仍是跨 Personal、Team、Management、Settings 与 responsive 的 multi-owner legacy layer。当前不应为了缩短 globals 自动继续 bulk migration；下一步必须先做只读 candidate ownership / consumer / source-order winner audit，并只在真实 feature touch 时批准一个封闭 family。
 
 移动：仅在有真实 feature touch 时，从 legacy `44–6013` 选择一个明确 owner 的连续/封闭 family；优先 Auth/Login 或低耦合 primitive，个人 Workspace 必须先补 route baseline。
 
