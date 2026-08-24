@@ -1,0 +1,70 @@
+{
+  "personalShell": {
+    "display": "block",
+    "width": "764px",
+    "max-width": "1280px",
+    "padding": "28px 0px 72px",
+    "overflow-x": "visible"
+  },
+  "personalHero": {
+    "display": "grid",
+    "width": "764px",
+    "max-width": "none",
+    "padding": "2px 0px 8px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "personalCard": {
+    "display": "block",
+    "width": "764px",
+    "padding": "18px",
+    "border-radius": "12px",
+    "background-color": "rgb(252, 253, 249)",
+    "overflow": "visible"
+  },
+  "personalPrimaryButton": {
+    "display": "flex",
+    "padding": "9px 12px",
+    "border-radius": "8px",
+    "background-color": "rgb(45, 106, 82)",
+    "font-size": "14px"
+  },
+  "personalInput": {
+    "display": "block",
+    "width": "526px",
+    "padding": "10px 11px",
+    "border-radius": "8px",
+    "background-color": "rgb(255, 255, 255)",
+    "font-size": "14px"
+  },
+  "managementShell": {
+    "display": "block",
+    "width": "764px",
+    "max-width": "1280px",
+    "padding": "28px 0px 72px",
+    "overflow-x": "visible"
+  },
+  "managementMetricGrid": {
+    "display": "grid",
+    "width": "764px",
+    "padding": "0px",
+    "grid-template-columns": "254px 254px 254px",
+    "overflow": "hidden"
+  },
+  "managementPanel": {
+    "display": "block",
+    "width": "764px",
+    "padding": "18px",
+    "border-radius": "12px",
+    "background-color": "rgb(252, 253, 249)",
+    "overflow": "visible"
+  },
+  "managementReportCommand": {
+    "display": "grid",
+    "width": "764px",
+    "padding": "28px 30px",
+    "grid-template-columns": "702px",
+    "border-radius": "16px",
+    "background-color": "rgb(248, 251, 247)"
+  }
+}

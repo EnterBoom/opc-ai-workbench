@@ -2,6 +2,26 @@ import { expect, test } from "@playwright/test";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 const baseHost = "127.0.0.1";
+const personalBaseURL = "http://127.0.0.1:3311";
+const runtimeErrors = new WeakMap();
+
+test.beforeEach(async ({ page }) => {
+  const errors = [];
+  runtimeErrors.set(page, errors);
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  expect(runtimeErrors.get(page), "visual page emitted a runtime error").toEqual([]);
+  await expect(page.locator("body")).not.toContainText(/ReferenceError|is not defined/);
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(overflow, "visual page should not overflow the active viewport").toBeLessThanOrEqual(1);
+});
 
 async function openAs(page, token, path) {
   await page.context().clearCookies();
@@ -155,4 +175,71 @@ test("critical computed-style contract", async ({ page }) => {
   ]);
 
   expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("computed-styles.json");
+});
+
+test("Personal Today visual baseline", async ({ page }) => {
+  await openAs(page, "", `${personalBaseURL}/?view=today`);
+  await expect(page.locator(".opc-hero")).toBeVisible();
+  await expect(page.locator("#today")).toBeVisible();
+  await visualSnapshot(page, "personal-today.png");
+});
+
+for (const [name, view, selector] of [
+  ["personal-projects", "projects", "#projects"],
+  ["personal-content", "content", "#content"],
+  ["personal-knowledge", "knowledge", "#knowledge"],
+  ["personal-runs", "runs", "#runs"],
+]) {
+  test(`${name} visual baseline`, async ({ page }, testInfo) => {
+    test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
+    await openAs(page, "", `${personalBaseURL}/?view=${view}`);
+    await expect(page.locator(selector)).toBeVisible();
+    await visualSnapshot(page, `${name}.png`);
+  });
+}
+
+test("Management Dashboard visual baseline", async ({ page }) => {
+  await openAs(page, "token-owner", `/management/${workspaceId}`);
+  await expect(page.getByRole("heading", { name: "浏览器回归团队 管理驾驶舱" })).toBeVisible();
+  await expect(page.locator(".management-report-command")).toBeVisible();
+  await visualSnapshot(page, "management-dashboard.png");
+});
+
+test("Personal and Management computed-style contract", async ({ page }) => {
+  await openAs(page, "", `${personalBaseURL}/?view=today`);
+  const contract = {
+    personalShell: await computedStyle(page.locator(".workspace-shell"), [
+      "display", "width", "max-width", "padding", "overflow-x",
+    ]),
+    personalHero: await computedStyle(page.locator(".opc-hero"), [
+      "display", "width", "max-width", "padding", "border-radius", "background-color",
+    ]),
+    personalCard: await computedStyle(page.locator(".dashboard-focus-panel"), [
+      "display", "width", "padding", "border-radius", "background-color", "overflow",
+    ]),
+    personalPrimaryButton: await computedStyle(page.getByRole("button", { name: "＋ 新建任务" }), [
+      "display", "padding", "border-radius", "background-color", "font-size",
+    ]),
+  };
+
+  await openAs(page, "", `${personalBaseURL}/?view=projects&create=task`);
+  contract.personalInput = await computedStyle(page.locator(".form-dialog[open] input:not([type=hidden])").first(), [
+    "display", "width", "padding", "border-radius", "background-color", "font-size",
+  ]);
+
+  await openAs(page, "token-owner", `/management/${workspaceId}`);
+  contract.managementShell = await computedStyle(page.locator(".workspace-shell"), [
+    "display", "width", "max-width", "padding", "overflow-x",
+  ]);
+  contract.managementMetricGrid = await computedStyle(page.locator(".management-metric-grid"), [
+    "display", "width", "padding", "grid-template-columns", "overflow",
+  ]);
+  contract.managementPanel = await computedStyle(page.locator(".management-panel").first(), [
+    "display", "width", "padding", "border-radius", "background-color", "overflow",
+  ]);
+  contract.managementReportCommand = await computedStyle(page.locator(".management-report-command"), [
+    "display", "width", "padding", "grid-template-columns", "border-radius", "background-color",
+  ]);
+
+  expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("personal-management-computed-styles.json");
 });
