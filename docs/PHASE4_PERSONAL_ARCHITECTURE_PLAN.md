@@ -14,12 +14,26 @@
 
 保护：Personal Review `390×844`、`1024×768`、`1440×900` 三张视觉基线，Personal fixture 纯函数兼容性测试，以及现有 browser/visual runtime、overflow、Task Drawer pointer-click 门禁。
 
+## 4.1 — Personal Content / Runs extraction
+
+**Status: COMPLETED / PASS（2026-08-24）**
+
+将 Personal `view=content` 与 `view=runs` 的现有 JSX 按原 section 边界机械移动到独立 Server Components。HomePage 继续负责 routing、数据读取、派生 href 与 WorkspaceTools orchestration；Content / Runs 只接收实际渲染所需 props。DOM、className、文案、href、action、hidden 行为和 Codex run lifecycle 均未改变。
+
+保护：保留全部 38 张 PNG 与 6 份 computed-style contract，不更新 snapshot；强化 Personal Content / Runs 在 390/1440 的 heading 与主体可见性断言。实现未创建 client boundary、shared framework、dependency hub 或 generic View abstraction。
+
+## 4.2 — Today extraction re-evaluation
+
+**Status: RECOMMENDED NEXT / NOT STARTED**
+
+Today 仍是下一项合理边界，但它同时依赖 hero、WorkspaceTools、NewTaskDialog、TaskCard、planning board 与多个 HomePage 派生集合，风险明显高于 4.1。开始前应先独立完成 props/Server Action/DOM contract 审计，并继续把 data loading 与 derived-state orchestration 留在 HomePage；本轮不执行 4.2。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
 |---|---|---|
-| 4.1 | Content / Runs extraction | NOT STARTED |
-| 4.2 | Today extraction | NOT STARTED |
+| 4.1 | Content / Runs extraction | COMPLETED / PASS |
+| 4.2 | Today extraction | RECOMMENDED NEXT / NOT STARTED |
 | 4.3 | Projects extraction | NOT STARTED |
 | 4.4 | Knowledge extraction | NOT STARTED |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |

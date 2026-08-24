@@ -1,5 +1,25 @@
 # Codex Execution Result
 
+## Phase 4.1 — Personal Content / Runs Server Component Extraction（2026-08-24）
+
+- PHASE 4.1 VERDICT: `PASS`。Branch: `codex/opc-role-work-loop-ui`；base SHA: `ab252e7ed9c46363378eced08129a72b0b3b229b`；implementation SHA: `106ffe2998de3502f73eaea1977312f4749d34ba`。未部署阿里云、未合并 `main`、未开始 Phase 4.2；共享 infra worktree 未切换或修改。
+- Exact moved views: Personal `view=content` 的完整 Content Loop section 移入 `components/personal-workspace/PersonalContentView.js`；Personal `view=runs` 的完整执行记录/验收 section 移入 `components/personal-workspace/PersonalRunsView.js`。两者均为 Server Component，client boundary `NONE`。
+- `app/page.js`: `1,640` 行 → `1,514` 行，减少 `126` 行。HomePage 仍负责 routing、`getOpcDashboard` / `getWorkspaceBundle`、backend selection、searchParams、全部 data orchestration 和 derived state；只以两个 View 组件替换原 JSX body。
+- `PersonalContentView.js`: `64` 行；imports 为 `Link`、`WorkspaceTools`；props 为 `content`, `hidden`, `itemTaskHrefs`, `newTaskHref`, `workspaceToolsProps`。HomePage 继续用既有 `opcHref` 预计算新建内容任务与逐 item href，没有复制或移动导航 helper。
+- `PersonalRunsView.js`: `98` 行；imports 为既有 `acceptOpcRunAction`, `Link`, `PendingSubmitButton`, `WorkspaceTools`；props 为 `focusRunId`, `hidden`, `newTaskHref`, `runs`, `tasks`, `workspaceId`, `workspaceToolsProps`。Run status/lifecycle、artifact/path/error、form action、hidden fields 与接受后状态语义均未改变。
+- Mechanical-equivalence audit: Content 搬迁前后 element `23`、className `15`、id `1`、aria `1` 的数量与顺序一致；Runs 将原 `EmptyState` 展开为其实际 `<p className="empty-state">` 输出后，element `32`、className `18`、id `2`、hidden input name/type `2/2`、form action `1` 的数量与顺序一致。href 全部由原 `opcHref` 在 HomePage 预计算，实际 visual diff 为 `0`。
+- Architecture checks: circular imports involving new Views `0`；new dependency hub `NONE`；generic abstraction `NONE`；Context/provider/shared registry `NONE`；`PersonalReviewView.js` modification `NONE`。
+- Runtime protection: 原 Personal Content / Runs 390/1440 visual cases新增 heading 与 `.content-flow` / `.run-list` 主体可见性断言；没有增加测试数量或修改 snapshot。
+- CSS modification: `NONE`。五个产品 CSS SHA-256 保持：globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；IA overrides `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- `npm test`: `117/117 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440 与 390px Task Drawer →“提交工作结果”真实 pointer click 保持通过。
+- `npm run test:visual`: `42 passed / 12 matrix skipped`；38 PNG diff `0`，6 computed-style contracts PASS，snapshot update `NONE`。Canonical Personal fixture SHA-256 与 isolated copy 均为 `927d20544666e21ea1caa11f80db559ea793e5c593dd577e4ba830d3b084816e`；测试 portability 未混入 implementation commit。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Behavior modification: `NONE`。Visual modification: `NONE`。CSS modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。Component architecture modification: `YES`。
+- Changed files: `app/page.js`, `components/personal-workspace/PersonalContentView.js`, `components/personal-workspace/PersonalRunsView.js`, `tests/visual/visual-baseline.visual.spec.mjs`, `docs/PHASE4_PERSONAL_ARCHITECTURE_PLAN.md`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: Phase 4.1 范围内 `NONE`。Phase 4.2 Today extraction 已重新评估为下一项合理边界，但依赖面更大，必须另行批准并先做独立 contract audit；本轮未执行。跨 checkout absolute fixture path 与跨 OS/CI font raster 仍是既有测试环境限制。
+
 ## Phase 4.0 — Personal Review Structural Fix（2026-08-24）
 
 - PHASE 4.0 VERDICT: `PASS`。Branch: `codex/opc-role-work-loop-ui`；base SHA: `6c9b5fda9171e604615af462efd15352043d0c4c`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 4.1。
