@@ -3,25 +3,15 @@ import {
   confirmKnowledgeDocumentsAction,
   createOpcIntakeAction,
   createOpcProjectAction,
-  createOpcTaskAction,
   closeOpcProjectAction,
   createOpcProjectRetrospectiveAction,
   reopenOpcProjectAction,
-  structureOpcTaskAction,
-  suggestOpcTaskStructureAction,
-  toggleOpcTaskChecklistAction,
-  updateOpcTaskMetricAction,
   promoteAllOpcIntakesAction,
   promoteOpcIntakeAction,
   reviseKnowledgeDocumentAction,
-  runOpcTaskAction,
   updateOpcProjectAction,
-  updateOpcTaskScheduleAction,
-  upsertOpcTaskDependencyAction,
   applyOpcDependencySuggestionsAction,
-  addOpcCommentAction,
   markOpcNotificationsReadAction,
-  updateOpcTaskAction,
   updateWorkspaceKnowledgeAction,
   startOpcDistillationBatchAction,
   applyOpcDistillationBatchAction
@@ -30,13 +20,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { FormDialog } from "@/components/FormDialog";
-import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
+import { EmptyState } from "@/components/personal-workspace/EmptyState";
+import { NewTaskDialog } from "@/components/personal-workspace/NewTaskDialog";
 import { PersonalContentView } from "@/components/personal-workspace/PersonalContentView";
 import { PersonalReviewView } from "@/components/personal-workspace/PersonalReviewView";
 import { PersonalRunsView } from "@/components/personal-workspace/PersonalRunsView";
+import { PersonalTaskCard, TASK_STATUS_LABELS } from "@/components/personal-workspace/PersonalTaskCard";
+import { PersonalTodayView } from "@/components/personal-workspace/PersonalTodayView";
 import { ProjectTimeline } from "@/components/ProjectTimeline";
-import { TaskEditorForm } from "@/components/TaskEditorForm";
 import { TeamWorkspace, TeamWorkspaceUnavailable } from "@/components/TeamWorkspace";
 import { TopNav } from "@/components/TopNav";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
@@ -52,26 +44,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const TASK_STATUS_LABELS = {
-  inbox: "收件箱",
-  planned: "已计划",
-  in_progress: "进行中",
-  waiting: "等待中",
-  review: "待验收",
-  done: "已完成"
-};
 const PROJECT_STATUS_LABELS = {
   active: "进行中",
   waiting: "等待中",
   closing: "待收尾",
   done: "已完成",
   archived: "已归档"
-};
-const RUN_STATUS_LABELS = {
-  proposed: "待验收",
-  accepted: "已采用",
-  failed: "失败",
-  running: "运行中"
 };
 const WORKFLOW_LABELS = {
   operations: "日常综合操盘",
@@ -129,237 +107,6 @@ function documentReviewGroup(item) {
   return "review";
 }
 
-function projectFor(task, projects) {
-  return projects.find((project) => project.id === task.projectId);
-}
-
-const METRIC_OPERATORS = { gte: "≥", lte: "≤", eq: "=" };
-
-function metricMet(metric) {
-  if (metric.actualValue === null || metric.actualValue === undefined) return null;
-  if (metric.operator === "lte") return metric.actualValue <= metric.targetValue;
-  if (metric.operator === "eq") return metric.actualValue === metric.targetValue;
-  return metric.actualValue >= metric.targetValue;
-}
-
-function TaskCard({ task, project, compact = false, focusTaskId = "", workspaceId = "", latestRun = null, members = [], projectTasks = [], dependencies = [], comments = [] }) {
-  const progress = taskProgress(task);
-  const candidateLabel = task.expectedOutput || task.summary || task.title;
-  return (
-    <article
-      id={`task-${task.id}`}
-      className={`task-card${compact ? " task-card-compact" : ""}`}
-    >
-      <div className="task-card-head">
-        <div>
-          <span className={`status-pill status-${task.status}`}>
-            {TASK_STATUS_LABELS[task.status] || task.status}
-          </span>
-          <h3>{task.title}</h3>
-        </div>
-        <div className="task-card-head-actions">
-          <span className="date-chip">{task.dueAt || "未设日期"}</span>
-          {!compact ? (
-            <FormDialog label="编辑 / AI 整理" title={`编辑任务：${task.title}`} secondary>
-              <TaskEditorForm
-                action={structureOpcTaskAction}
-                suggestAction={suggestOpcTaskStructureAction}
-                workspaceId={workspaceId}
-                taskId={task.id}
-                fullEdit
-                members={members}
-                initialTitle={task.title}
-                initialSummary={task.summary || task.expectedOutput || task.acceptanceCriteria}
-                initialKind={task.kind}
-                initialPriority={task.priority}
-                initialStartDate={task.startDate}
-                initialEndDate={task.endDate || task.dueAt}
-                initialAssigneeId={task.assigneeId}
-                initialMetrics={task.metrics}
-                initialChecklist={task.checklist}
-                submitLabel="保存任务"
-              />
-            </FormDialog>
-          ) : null}
-        </div>
-      </div>
-      <p className="task-summary">
-        {task.summary || task.expectedOutput || task.acceptanceCriteria || "待补充任务简要"}
-      </p>
-      <div className="task-card-meta-row">
-        <span className="project-tag">{project?.name || "未归属项目"}</span>
-        {progress.structured ? (
-          <><span>{progress.checklistDone}/{progress.checklistTotal} 完成项</span><span className={`result-state result-${progress.resultStatus}`}>{progress.resultStatus === "met" ? "已达标" : progress.resultStatus === "unmet" ? "未达标" : "数据待回填"}</span></>
-        ) : <span className="legacy-flag">待结构化</span>}
-      </div>
-      {compact ? (
-        <Link className="task-jump" href={`${opcHref(workspaceId, "projects", { task: task.id })}#task-${task.id}`}>
-          去项目推进 →
-        </Link>
-      ) : (
-        <details className="task-detail" open={focusTaskId === task.id}>
-          <summary>{progress.structured ? "完成项、指标与操作" : "历史要求与结构化"}</summary>
-          <div className="task-detail-body">
-            {progress.structured ? (
-              <div className="task-execution-grid">
-                <section>
-                  <div className="subsection-heading"><h4>完成项</h4><span>{progress.checklistDone} / {progress.checklistTotal}</span></div>
-                  <div className="task-checklist">
-                    {task.checklist.map((item) => (
-                      <form action={toggleOpcTaskChecklistAction} key={item.id}>
-                        <input type="hidden" name="workspaceId" value={workspaceId} />
-                        <input type="hidden" name="taskId" value={task.id} />
-                        <input type="hidden" name="checklistId" value={item.id} />
-                        <button className={`checklist-toggle${item.done ? " done" : ""}`} name="done" value={item.done ? "false" : "true"} aria-pressed={item.done}>
-                          <span aria-hidden="true">{item.done ? "✓" : ""}</span>{item.title}
-                        </button>
-                      </form>
-                    ))}
-                  </div>
-                </section>
-                <section>
-                  <div className="subsection-heading"><h4>数据指标</h4><span>{progress.metricsMet} / {progress.metricsTotal} 达标</span></div>
-                  <div className="task-metrics">
-                    {task.metrics.map((metric) => {
-                      const met = metricMet(metric);
-                      return (
-                        <form action={updateOpcTaskMetricAction} className="metric-result-row" key={metric.id}>
-                          <input type="hidden" name="workspaceId" value={workspaceId} />
-                          <input type="hidden" name="taskId" value={task.id} />
-                          <input type="hidden" name="metricId" value={metric.id} />
-                          <div><strong>{metric.name}</strong><span>{METRIC_OPERATORS[metric.operator]} {metric.targetValue}{metric.unit}</span></div>
-                          <input name="actualValue" type="number" step="any" defaultValue={metric.actualValue ?? ""} placeholder="实际值" aria-label={`${metric.name}实际值`} />
-                          <button className="button ghost" type="submit">保存</button>
-                          <span className={`metric-mark ${met === null ? "pending" : met ? "met" : "unmet"}`}>{met === null ? "待回填" : met ? "达标" : "未达标"}</span>
-                        </form>
-                      );
-                    })}
-                  </div>
-                </section>
-              </div>
-            ) : (
-              <section className="legacy-task-panel">
-                <div><strong>原预期产物</strong><p>{task.expectedOutput || "未填写"}</p></div>
-                <div><strong>原验收标准</strong><p>{task.acceptanceCriteria || "未填写"}</p></div>
-                <p className="legacy-edit-hint">使用任务标题右侧的“编辑 / AI 整理”，可让 Codex 重新提取指标和完成项。</p>
-              </section>
-            )}
-            {task.blocker ? (
-              <p className="notice notice-warning">阻塞：{task.blocker}</p>
-            ) : null}
-            {task.artifactPaths?.length ? (
-              <p className="path-line">产物：{task.artifactPaths.at(-1)}</p>
-            ) : null}
-            {task.status !== "done" ? (
-              <section className="codex-run-brief">
-                <div>
-                  <strong>这次让 Codex 做什么</strong>
-                  <p>根据任务说明、完成项和指标，生成“{candidateLabel}”的候选稿。</p>
-                </div>
-                <ul>
-                  <li>最多读取 5 份相关知识与显式资料</li>
-                  <li>不会自动勾选完成项，也不会修改正式知识库</li>
-                  <li>完成后自动进入「05 执行记录」等你验收</li>
-                </ul>
-                {latestRun?.status === "failed" ? <p className="run-inline-state failed">上一次未完成：{latestRun.error || "Codex 没有返回有效产物"}</p> : null}
-              </section>
-            ) : null}
-            <div className="task-collaboration-grid">
-              <FormDialog label="排期与依赖" title={`排期与依赖：${task.title}`} secondary>
-                <form action={updateOpcTaskScheduleAction} className="stack-form">
-                  <input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="taskId" value={task.id} />
-                  <div className="grid-2 compact-grid"><label className="field-label">开始日期<input type="date" name="startDate" defaultValue={task.startDate} /></label><label className="field-label">结束日期<input type="date" name="endDate" defaultValue={task.endDate || task.dueAt} /></label></div>
-                  <label className="field-label">负责人<select name="assigneeId" defaultValue={task.assigneeId || ""}><option value="">暂不指派</option>{members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label>
-                  <button className="button" type="submit">保存排期</button>
-                </form>
-                {projectTasks.length > 1 ? <form action={upsertOpcTaskDependencyAction} className="stack-form dependency-form"><input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="successorTaskId" value={task.id} /><label className="field-label">前置任务<select name="predecessorTaskId" required defaultValue=""><option value="" disabled>选择前置任务</option>{projectTasks.filter((item) => item.id !== task.id).map((item) => <option key={item.id} value={item.id}>{projectTasks.find((entry) => entry.id === item.id)?.projectId !== task.projectId ? `${item.title}（其他项目）` : item.title}</option>)}</select></label><div className="grid-2 compact-grid"><label className="field-label">依赖类型<select name="type" defaultValue="FS"><option value="FS">FS 完成后开始</option><option value="SS">SS 同时开始</option><option value="FF">FF 同时完成</option><option value="SF">SF 开始后完成</option></select></label><label className="field-label">间隔天数<input name="lagDays" type="number" defaultValue="0" /></label></div><button className="button ghost" type="submit">添加依赖</button></form> : null}
-                {dependencies.length ? <ul className="dependency-list">{dependencies.map((item) => <li key={item.id} className={item.conflict ? "conflict" : ""}>{item.type} · {projectTasks.find((entry) => entry.id === item.predecessorTaskId)?.title} → {projectTasks.find((entry) => entry.id === item.successorTaskId)?.title}{item.conflict ? <strong>{item.dateConflict ? `日期冲突，建议不早于 ${item.requiredDate}` : "前置未完成"}</strong> : <span>正常</span>}</li>)}</ul> : null}
-              </FormDialog>
-              <FormDialog label={`评论 ${comments.length || ""}`} title={`评论：${task.title}`} secondary>
-                <div className="comment-list">{comments.length ? comments.map((comment) => <article key={comment.id}><strong>{members.find((member) => member.id === comment.authorId)?.name || "本机成员"}</strong><p>{comment.body}</p><time>{comment.createdAt.slice(0, 16).replace("T", " ")}</time></article>) : <p>还没有评论。输入 @姓名 可生成站内提醒。</p>}</div>
-                <form action={addOpcCommentAction} className="stack-form"><input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="targetType" value="task" /><input type="hidden" name="targetId" value={task.id} /><input type="hidden" name="authorId" value={members[0]?.id || "local"} /><textarea name="body" rows={3} placeholder="写评论，支持 @成员姓名" required /><button className="button" type="submit">发布评论</button></form>
-              </FormDialog>
-            </div>
-            <div className="task-actions">
-              <form action={updateOpcTaskAction} className="inline-form">
-                <input type="hidden" name="workspaceId" value={workspaceId} />
-                <input type="hidden" name="taskId" value={task.id} />
-                <select name="status" defaultValue={task.status} aria-label="任务状态">
-                  {opcConstants.taskStatuses.filter((status) => !progress.structured || status !== "done").map((status) => (
-                    <option key={status} value={status}>
-                      {TASK_STATUS_LABELS[status]}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  name="blocker"
-                  defaultValue={task.blocker}
-                  placeholder="阻塞原因，可留空"
-                  aria-label="阻塞原因"
-                />
-                <button className="button ghost" type="submit">
-                  更新
-                </button>
-              </form>
-              {task.status !== "done" && latestRun?.status === "proposed" ? (
-                <Link className="button" href={`${opcHref(workspaceId, "runs", { run: latestRun.id })}#run-${latestRun.id}`}>
-                  查看待验收候选产物
-                </Link>
-              ) : task.status !== "done" && latestRun?.status === "running" ? (
-                <span className="run-inline-state running">Codex 正在生成候选产物，完成后刷新本页或进入执行记录。</span>
-              ) : task.status !== "done" ? (
-                <form action={runOpcTaskAction}>
-                  <input type="hidden" name="workspaceId" value={workspaceId} />
-                  <input type="hidden" name="taskId" value={task.id} />
-                  <PendingSubmitButton
-                    pendingChildren="Codex 正在生成候选产物…"
-                    pendingHint="正在读取任务说明和相关资料；完成后会自动跳到 05 执行记录，不会直接改任务。"
-                  >
-                    生成候选产物草稿
-                  </PendingSubmitButton>
-                </form>
-              ) : null}
-            </div>
-          </div>
-        </details>
-      )}
-    </article>
-  );
-}
-
-function EmptyState({ children }) {
-  return <p className="empty-state">{children}</p>;
-}
-
-function NewTaskDialog({
-  activeProjects,
-  defaultProjectId,
-  initialKind,
-  initialSummary,
-  initialTitle,
-  initiallyOpen = false,
-  label = "+ 新建任务",
-  workspaceId,
-  members = []
-}) {
-  return (
-    <FormDialog label={label} title="新建任务" initiallyOpen={initiallyOpen}>
-      {activeProjects.length ? (
-        <TaskEditorForm
-          action={createOpcTaskAction}
-          workspaceId={workspaceId}
-          projects={activeProjects}
-          defaultProjectId={defaultProjectId}
-          initialTitle={initialTitle}
-          initialSummary={initialSummary}
-          initialKind={initialKind}
-          suggestAction={suggestOpcTaskStructureAction}
-          members={members}
-        />
-      ) : <EmptyState>先新建或重新开启一个项目。</EmptyState>}
-    </FormDialog>
-  );
-}
 
 function dateKey(date) {
   const year = date.getFullYear();
@@ -605,9 +352,6 @@ export default async function HomePage({ searchParams }) {
   const todayFocusTasks = [...today.overdue, ...today.dueToday, ...today.recommended].slice(0, 5);
   const todayFocusTotal = today.overdue.length + today.dueToday.length + today.recommended.length;
   const firstProposedRun = state.runs.find((run) => run.status === "proposed");
-  const taskHref = (task) => task
-    ? `${opcHref(workspaceId, "projects", { task: task.id })}#task-${task.id}`
-    : opcHref(workspaceId, "projects");
   const todayLabel = new Intl.DateTimeFormat("zh-CN", {
     month: "long",
     day: "numeric",
@@ -660,6 +404,26 @@ export default async function HomePage({ searchParams }) {
   };
   const greetingName = String(workspaceBundle?.workspace?.name || state.workspace?.name || "Vanya")
     .replace(/\s*(OPC|工作台).*$/i, "") || "Vanya";
+  const todayHrefs = {
+    projects: opcHref(workspaceId, "projects"),
+    activeProjects: opcHref(workspaceId, "projects", { scope: "active" }),
+    closingProjects: opcHref(workspaceId, "projects", { scope: "closing" }),
+    newTask: opcHref(workspaceId, "projects", { create: "task" }),
+    knowledgeReview: opcHref(workspaceId, "knowledge", { review: reviewKind }),
+    runs: opcHref(workspaceId, "runs"),
+    taskById: Object.fromEntries(state.tasks.map((task) => [
+      task.id,
+      `${opcHref(workspaceId, "projects", { task: task.id })}#task-${task.id}`
+    ])),
+    projectById: Object.fromEntries(activeProjects.map((project) => [
+      project.id,
+      opcHref(workspaceId, "projects", { project: project.id })
+    ])),
+    runById: Object.fromEntries(state.runs.map((run) => [
+      run.id,
+      `${opcHref(workspaceId, "runs", { run: run.id })}#run-${run.id}`
+    ]))
+  };
   const contentTaskHref = opcHref(workspaceId, "projects", { create: "task", kind: "content" });
   const contentItemTaskHrefs = Object.fromEntries(content.items.map((item) => [item.id, opcHref(workspaceId, "projects", {
     create: "task",
@@ -681,148 +445,32 @@ export default async function HomePage({ searchParams }) {
       <div className="shell workspace-shell">
         {notice ? <p className="action-feedback" role="status">{notice}</p> : null}
         <section className="scope-banner personal"><div><strong>本地个人范围</strong><span>项目、任务、评论和私人知识保存在当前本机 JSON，不会自动同步或发布到团队 Workspace。</span></div><span className="role-chip">个人工作台</span></section>
-        <section className="opc-hero" hidden={currentView !== "today"}>
-          <div className="dashboard-hero-main workspace-page-heading">
-            <div className="dashboard-intro">
-              <div className="eyebrow">One Person Company OS</div>
-              <h1>你好，{greetingName}</h1>
-              <p>{todayLabel} · 已完成 {completedTasks} / {state.tasks.length} 个任务</p>
-            </div>
-            <WorkspaceTools {...workspaceToolsProps}>
-              <NewTaskDialog
-                activeProjects={activeProjects}
-                defaultProjectId={defaultProjectId}
-                initialKind="general"
-                initialSummary=""
-                initialTitle=""
-                label="＋ 新建任务"
-                workspaceId={workspaceId}
-                members={state.members}
-              />
-            </WorkspaceTools>
-          </div>
-          <nav className="metric-grid" aria-label="工作台状态">
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "active" })}>
-              <span>待推进任务</span><strong>{openTaskCount}</strong><small>{today.overdue.length + today.dueToday.length} 项今日或逾期</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "active" })}>
-              <span>进行中项目</span><strong>{activeProjects.length}</strong><small>查看阶段与节点</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "projects", { scope: "closing" })}>
-              <span>待收尾项目</span><strong>{closingProjects.length}</strong><small>{closingProjects.length ? "需要完成复盘" : "当前没有待复盘"}</small>
-            </Link>
-            <Link className="metric" href={opcHref(workspaceId, "knowledge", { review: reviewKind })}>
-              <span>知识待确认</span><strong>{knowledgeReviewCount}</strong><small>{proposedRuns} 份 Codex 产物待验收</small>
-            </Link>
-          </nav>
-        </section>
-
-        <section
-          id="today"
-          className="workspace-section"
+        <PersonalTodayView
           hidden={currentView !== "today"}
-        >
-          <div className="dashboard-execution-grid">
-            <section className="card dashboard-focus-panel">
-              <div className="dashboard-panel-heading">
-                <div><span className="panel-index">01</span><h2>今日重点</h2></div>
-                <span>{today.overdue.length} 项逾期 · {today.dueToday.length} 项今天到期</span>
-              </div>
-              {todayFocusTasks.length ? (
-                <div className="task-stack dashboard-focus-list">
-                  {todayFocusTasks.map((task) => (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      project={projectFor(task, state.projects)}
-                      compact
-                      workspaceId={workspaceId}
-                    />
-                  ))}
-                  {todayFocusTotal > todayFocusTasks.length ? (
-                    <Link className="dashboard-more-link" href={opcHref(workspaceId, "projects", { scope: "active" })}>还有 {todayFocusTotal - todayFocusTasks.length} 项待推进任务 →</Link>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="dashboard-clear-state">
-                  <span aria-hidden="true">✓</span>
-                  <div><strong>今天已清空</strong><small>没有逾期、今天到期或系统建议任务。</small></div>
-                  <Link className="button ghost" href={opcHref(workspaceId, "projects", { create: "task" })}>安排任务</Link>
-                </div>
-              )}
-            </section>
-
-            <aside className="card dashboard-attention-panel">
-              <div className="dashboard-panel-heading"><div><span className="panel-index">!</span><h2>需要留意</h2></div></div>
-              <nav className="dashboard-attention-list" aria-label="需要留意的事项">
-                <Link className={today.overdue.length ? "is-alert" : ""} href={taskHref(today.overdue[0])}>
-                  <span className="attention-dot" aria-hidden="true" /><span><strong>逾期任务</strong><small>需要重新安排或完成</small></span><b>{today.overdue.length}</b>
-                </Link>
-                <Link className={today.waiting.length ? "is-waiting" : ""} href={taskHref(today.waiting[0])}>
-                  <span className="attention-dot" aria-hidden="true" /><span><strong>等待中</strong><small>检查阻塞是否已经解除</small></span><b>{today.waiting.length}</b>
-                </Link>
-                <Link className={closingProjects.length ? "is-closing" : ""} href={opcHref(workspaceId, "projects", { scope: "closing" })}>
-                  <span className="attention-dot" aria-hidden="true" /><span><strong>项目待收尾</strong><small>补复盘后进入完成历史</small></span><b>{closingProjects.length}</b>
-                </Link>
-                <Link className={proposedRuns ? "is-review" : ""} href={firstProposedRun ? `${opcHref(workspaceId, "runs", { run: firstProposedRun.id })}#run-${firstProposedRun.id}` : opcHref(workspaceId, "runs")}>
-                  <span className="attention-dot" aria-hidden="true" /><span><strong>Codex 待验收</strong><small>候选产物需要你的判断</small></span><b>{proposedRuns}</b>
-                </Link>
-              </nav>
-            </aside>
-          </div>
-
-          <DashboardPlanningBoard
-            monthCalendar={monthCalendar}
-            timeline={timeline}
-            taskStatusLabels={TASK_STATUS_LABELS}
-            workspaceId={workspaceId}
-            projectsHref={opcHref(workspaceId, "projects")}
-          />
-
-          <div className="today-context-grid">
-            <section className="card dashboard-panel">
-              <div className="dashboard-panel-heading">
-                <div><span className="panel-index">02</span><h3>项目进展</h3></div>
-                <Link href={opcHref(workspaceId, "projects")}>查看全部项目 →</Link>
-              </div>
-              <div className="dashboard-project-list">
-                {activeProjects.length ? activeProjects.slice(0, 4).map((project) => {
-                  const projectTasks = state.tasks.filter((task) => task.projectId === project.id);
-                  const done = projectTasks.filter((task) => task.status === "done").length;
-                  const progress = projectTasks.length ? Math.round((done / projectTasks.length) * 100) : 0;
-                  return (
-                    <Link className="dashboard-project-row" href={opcHref(workspaceId, "projects", { project: project.id })} key={project.id}>
-                      <div><strong>{project.name}</strong><small>{project.currentStage || "待补充阶段"}</small></div>
-                      <div className="dashboard-progress"><span>{progress}%</span><div className="progress-track"><i style={{ width: `${progress}%` }} /></div></div>
-                      <span className="project-next">{project.nextAction || "待补充下一动作"}</span>
-                      <time>{project.deadline || "未设截止"}</time>
-                    </Link>
-                  );
-                }) : <EmptyState>当前没有进行中的项目。</EmptyState>}
-              </div>
-            </section>
-
-            <section className="card dashboard-panel">
-              <div className="dashboard-panel-heading">
-                <div><span className="panel-index">05</span><h3>近期 Codex 执行</h3></div>
-                <Link href={opcHref(workspaceId, "runs")}>查看全部记录 →</Link>
-              </div>
-              <div className="dashboard-run-list">
-                {recentRuns.length ? recentRuns.map((run) => {
-                  const task = state.tasks.find((item) => item.id === run.taskId);
-                  return (
-                    <Link className="dashboard-run-row" href={`${opcHref(workspaceId, "runs", { run: run.id })}#run-${run.id}`} key={run.id}>
-                      <span className={`run-dot status-${run.status}`} aria-hidden="true" />
-                      <span className="run-state">{RUN_STATUS_LABELS[run.status] || run.status}</span>
-                      <time>{run.createdAt.slice(11, 16)}</time>
-                      <div><strong>{task?.title || "未知任务"}</strong><small>{run.status === "running" ? "正在生成候选产物" : run.summary || run.error || "等待查看"}</small></div>
-                    </Link>
-                  );
-                }) : <EmptyState>还没有 Codex 执行记录。</EmptyState>}
-              </div>
-            </section>
-          </div>
-        </section>
+          hero={{
+            greetingName,
+            todayLabel,
+            completedTasks,
+            openTaskCount,
+            knowledgeReviewCount,
+            proposedRuns
+          }}
+          today={today}
+          focus={{ tasks: todayFocusTasks, total: todayFocusTotal }}
+          projects={{
+            all: state.projects,
+            active: activeProjects,
+            closing: closingProjects,
+            defaultProjectId
+          }}
+          tasks={state.tasks}
+          members={state.members}
+          runs={{ recent: recentRuns, firstProposed: firstProposedRun }}
+          planning={{ monthCalendar, timeline }}
+          todayHrefs={todayHrefs}
+          workspaceId={workspaceId}
+          workspaceToolsProps={workspaceToolsProps}
+        />
 
         <section
           id="projects"
@@ -1030,20 +678,22 @@ export default async function HomePage({ searchParams }) {
                     ) : null}
                     {project.status !== "closing" ? <div className={`task-stack project-tasks${["done", "archived"].includes(project.status) ? " history-tasks" : ""}`}>
                       {projectTasks.length ? (
-                        projectTasks.map((task) => (
-                          <TaskCard
+                        projectTasks.map((task) => {
+                          const latestRun = state.runs.find((run) => run.taskId === task.id);
+                          return <PersonalTaskCard
                             key={task.id}
                             task={task}
                             project={project}
                             focusTaskId={focusTaskId}
                             workspaceId={workspaceId}
-                            latestRun={state.runs.find((run) => run.taskId === task.id)}
+                            latestRun={latestRun}
+                            latestRunHref={latestRun ? `${opcHref(workspaceId, "runs", { run: latestRun.id })}#run-${latestRun.id}` : ""}
                             members={state.members}
                             projectTasks={state.tasks.filter((item) => activeProjects.some((activeProject) => activeProject.id === item.projectId))}
                             dependencies={dependencyAnalysis.filter((item) => item.predecessorTaskId === task.id || item.successorTaskId === task.id)}
                             comments={state.comments.filter((item) => item.targetType === "task" && item.targetId === task.id)}
-                          />
-                        ))
+                          />;
+                        })
                       ) : (
                         <EmptyState>先把“下一动作”拆成第一条可验收任务。</EmptyState>
                       )}

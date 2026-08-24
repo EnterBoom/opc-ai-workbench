@@ -181,6 +181,18 @@ test("Personal Today visual baseline", async ({ page }) => {
   await openAs(page, "", `${personalBaseURL}/?view=today`);
   await expect(page.locator(".opc-hero")).toBeVisible();
   await expect(page.locator("#today")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^你好，/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "今日重点", exact: true })).toBeVisible();
+  await expect(page.locator(".dashboard-focus-list .task-card-compact").first()).toBeVisible();
+  await expect(page.locator(".dashboard-planning-panel")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "项目进展", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "近期 Codex 执行", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "＋ 新建任务", exact: true }).click();
+  const newTaskDialog = page.getByRole("dialog", { name: "新建任务", exact: true });
+  await expect(newTaskDialog).toBeVisible();
+  await expect(newTaskDialog.locator(".task-editor-form")).toBeVisible();
+  await page.getByRole("button", { name: "关闭新建任务", exact: true }).click();
+  await expect(newTaskDialog).toBeHidden();
   await visualSnapshot(page, "personal-today.png");
 });
 
@@ -194,6 +206,9 @@ for (const [name, view, selector] of [
     test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
     await openAs(page, "", `${personalBaseURL}/?view=${view}`);
     await expect(page.locator(selector)).toBeVisible();
+    if (view === "projects") {
+      await expect(page.locator(".project-tasks .task-card:not(.task-card-compact)").first()).toBeVisible();
+    }
     if (view === "content") {
       await expect(page.getByRole("heading", { name: "内容运营闭环", exact: true })).toBeVisible();
       await expect(page.locator(".content-flow")).toBeVisible();
