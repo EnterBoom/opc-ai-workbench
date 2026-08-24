@@ -38,6 +38,20 @@
 
 Phase 4.3 重新评估：Projects 仍是下一项合理候选，但它包含 Project lifecycle、timeline、dependency、closeout 与完整 TaskCard consumer，必须先做独立 contract audit 并另行批准。4.2B 没有产生阻塞，也不授权直接开始 4.3。
 
+## 4.3A — Projects extraction contract audit
+
+**Status: COMPLETED / READY FOR EXTRACTION（2026-08-24）**
+
+只读 contract audit 详见 `docs/PHASE4_PROJECTS_EXTRACTION_AUDIT.md`。准确边界为 `app/page.js:475–716` 的完整 Projects section。Phase 4.2B 的 `PersonalTaskCard`、`NewTaskDialog`、`EmptyState` 已消除 reverse dependency blocker；推荐 4.3B 只新增一个 `PersonalProjectsView`，不再创建 shared leaf。
+
+HomePage 必须继续拥有 project scope/selection、selected-content new-task defaults、dependency analysis、timeline/suggestion construction 与全部 direct `opcHref` construction。当前 closing/done/archived、retrospective 和 date-conflict suggestion 缺少 deterministic browser fixture coverage，属于 High Risk static-contract surface，但没有发现需要修改行为才能搬迁的 blocker。
+
+## 4.3B — Projects extraction
+
+**Status: READY / NOT STARTED**
+
+4.3A 已固定 bounded props、五类 href map、六个 direct action / 七个 action occurrence、Project lifecycle 与 DOM/form contract。必须另行批准；本轮未执行。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
@@ -45,7 +59,8 @@ Phase 4.3 重新评估：Projects 仍是下一项合理候选，但它包含 Pro
 | 4.1 | Content / Runs extraction | COMPLETED / PASS |
 | 4.2A | Today extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.2B | Today extraction | COMPLETED / PASS |
-| 4.3 | Projects extraction | NEXT CANDIDATE / NOT STARTED |
+| 4.3A | Projects extraction contract audit | COMPLETED / READY FOR EXTRACTION |
+| 4.3B | Projects extraction | READY / NOT STARTED |
 | 4.4 | Knowledge extraction | NOT STARTED |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |
 
