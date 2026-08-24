@@ -46,7 +46,11 @@ Rollback criteria：nav columns、mobile z-index、Today/Review/Settings 任一 
 
 ## Phase 3.3 — Company pilot stratum
 
-**Next recommendation only — NOT_STARTED。** 如独立批准，当前实际候选范围是 `app/globals.css:6656–6896`（Phase 3.0 原坐标 6699–6939）；本轮没有移动或修改该 block。
+**Status: COMPLETED / PASS（2026-08-24）**
+
+实际结果：Phase 3.2 后的连续尾层 `app/globals.css:6656–6896` 已逐字移动到 `app/styles/company-pilot.css:1–241`；Root Layout 以 foundation → globals → Company Pilot → IA overrides 顺序导入。迁移前后 block 均为 241 行、3,811 bytes、SHA-256 `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；四文件拼接后仍与 Phase 3.0 聚合 CSS 的 SHA-256 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd` 逐字节一致，聚合指标不变。
+
+构建证据：Next 将 Company Pilot 与 IA 合并到同一个 final CSS chunk；manifest 与实际 HTML 均为 foundation → globals → final chunk，而 final chunk 内 Company marker offset `0`，IA Today marker offset `3131`。因此 Company 继续晚于第二套 root/reduced-motion，IA 继续晚于 Company。21 张 PNG diff `0`，3 份 computed-style contract 全部匹配。
 
 移动：连续 `6699–6939` 的 reports、delivery、tool library 与其 900/620 media，加载在 Phase 3.2 文件之前、legacy/light layer 之后。
 
@@ -59,6 +63,8 @@ Rollback criteria：nav columns、mobile z-index、Today/Review/Settings 任一 
 Rollback criteria：Delivery/Report/Tool/Settings diff、form computed contract 变化、任何 5xx/runtime error。
 
 ## Phase 3.4 — Light operating-system stratum
+
+**Next recommendation only — NOT_STARTED。** 当前实际候选范围是 `app/globals.css:5971–6655`（Phase 3.0 原坐标 `6014–6698`）；Phase 3.3 没有移动或修改该 block。
 
 移动：连续 `6014–6698`，包括第二套 root、late base、light shell/nav/card/Today/Project、1100/960/720 和 reduced-motion rules，作为一个完整 stratum。
 

@@ -1,5 +1,23 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.3 — Company Pilot CSS Stratum Extraction（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `3b3629b09039069f12c1b24efbe1f9f8317c8f25`；implementation commit: `4da45ba2f72fcaec396003753aaddf97472b9308`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.4。
+- Exact migrated range: Phase 3.2 后 `app/globals.css:6656–6896` 的完整连续 EOF block，从 `/* Company pilot: reports, project delivery and tool library. */` 到文件末尾，共同移动 Auth、reports、delivery、tool library、900px media 与 620px media 到 `app/styles/company-pilot.css:1–241`。紧邻起点前的两段 reduced-motion（原 `6637`、`6647`）继续保留在 globals；没有选择性移动、删除、合并、改名或重排。
+- Pre-migration evidence: 完整 `globals.css` 为 `6,896` 行 / `122,509` bytes、SHA-256 `701575672fa8ed5623dee03bcda5f907fed7322fe9607573716d7a13a74c4cfc`；Company Pilot block 为 `241` 行 / `3,811` bytes、SHA-256 `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`。
+- Loading strategy: `app/layout.js` 按 `./styles/foundation.css` → `./globals.css` → `./styles/company-pilot.css` → `./styles/work-os-ia-overrides.css` 显式导入；除新增必要 import 外 layout 无其他修改。
+- Mechanical equivalence: 迁移后 `company-pilot.css` 仍为 `241` 行、`3,811` bytes、同一 SHA-256。`foundation + globals + Company Pilot + IA` 的 SHA-256 为 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`，与 Phase 3.0 聚合 CSS 逐字节一致；selector/rule/declaration/media/value/order 无变化。Foundation 与 IA 文件内容哈希未变。
+- Emitted CSS order proof: production manifest 与 `.next/server/pages/404.html` 均为 foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/38b4d64251d8570a.css` → final `static/css/f9e8413145f8be8c.css`。Next 将 Company 与 IA 合并在 final chunk；其中 Company marker offset `0`、report `410`、delivery `1685`，IA `.today-command-surface` offset `3131`。Foundation first root offset `0`；globals 第二套 root `89260`、reduced-motion `99535`。因此实际逻辑顺序仍为 first root → second root/reduced-motion → Company Pilot → IA，IA 继续最后。
+- CSS metrics: `globals.css` 从 `6,896` 行 / `122,509` bytes 降为 `6,655` 行 / `118,698` bytes；`company-pilot.css` 为 `241` 行 / `3,811` bytes；`foundation.css` 保持 `43` 行 / `943` bytes；`work-os-ia-overrides.css` 保持 `303` 行 / `5,703` bytes；总计仍为 `7,242` 行 / `129,155` bytes。聚合 rule node `1,219`、selector entry `1,542`、unique selector `1,151`、duplicate exact selector `256`、declaration `3,626`、media block `18`、`!important` `13`，全部不变。
+- Visual acceptance: 原有 `21` 张 PNG 全部匹配，screenshot diff `0`，未执行 update-snapshots；`3` 份 computed-style contract 全部 PASS。Login、Projects/Delivery、Review/Reports、Tools、Workflow Settings、Integrations、Members、Today/Drawer 全量 baseline 无 diff。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`，并完成 emitted CSS 逻辑四层顺序验证。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer →“提交工作结果”真实 pointer click、pageerror `0`、console error `0`、ReferenceError `0`、新增 horizontal overflow `0`。
+- `npm run test:visual`: `22 passed / 8 matrix skip`；baseline diff `0`，computed-style 全部匹配。
+- Changed files: `app/styles/company-pilot.css`, `app/globals.css`, `app/layout.js`, `docs/CSS_OWNERSHIP_MAP.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。Foundation、IA content、snapshot、dependency、Server Action、数据库、Migration、Supabase change: `NONE`。
+- 行为修改：`NONE`。视觉修改：`NONE`。
+- Remaining blockers: Phase 3.4 未开始且需要独立批准；个人 Workspace/legacy screenshot coverage、Unknown/shared CSS runtime confirmation 与跨 OS/CI baseline 仍是既有后续项，不影响 Phase 3.3 closure。
+
 ## Frontend Stabilization Phase 3.2 — Terminal IA Override Stratum Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `73e6a5682657b458279bb8f3ea85cb4c23da67e8`；implementation commit: `a3b2332efaf3c4aacaa950a9ea3b5b1b5ac3bede`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.3。
