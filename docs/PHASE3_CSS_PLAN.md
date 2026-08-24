@@ -62,6 +62,18 @@ Rollback criteria：nav columns、mobile z-index、Today/Review/Settings 任一 
 
 Rollback criteria：Delivery/Report/Tool/Settings diff、form computed contract 变化、任何 5xx/runtime error。
 
+## Phase 3.3.5 — Pre-3.4 visual coverage expansion
+
+**Status: COMPLETED / PASS（2026-08-24）**
+
+实际结果：没有执行 Phase 3.4 CSS migration，也没有修改产品 CSS、JSX、DOM、className 或业务逻辑。新增一个独立的 deterministic Personal JSON fixture server，继续复用现有 Supabase owner fixture 覆盖 Management。新增 `14` 张 PNG：Personal Today `390/1024/1440`，Personal Projects / Content / Knowledge / Runs `390/1440`，Management Dashboard `390/1024/1440`；总 PNG baseline 从 `21` 增至 `35`。
+
+Computed-style：新增独立的 `3` 份 Personal / Management contract（390/1024/1440），保护 Personal shell/hero/card/primary button/input，以及 Management shell/metric grid/panel/report command 的关键 display、width/max-width、padding、grid columns、radius、background、font-size 与 overflow；原 `3` 份 contract 未更新，总计 `6` 份。
+
+Personal Review：`BLOCKED / KNOWN STRUCTURAL GAP`。当前 `view=review` 被个人 view whitelist 与导航接受，但 `app/page.js` 没有对应可见实体 section；本轮没有截图固化空白结构，也没有修复产品页面。
+
+基线证据：已有 `21` 张 PNG diff `0` 且未更新；新增 baseline 首轮定向生成后立即只读复跑为 `17 passed / 4 skipped`、diff `0`。完整 visual 为 `39 passed / 12 skipped`，35 张 PNG 与 6 份 computed contract 全部匹配。fixture state SHA-256 在两次运行前后均为 `927d20544666e21ea1caa11f80db559ea793e5c593dd577e4ba830d3b084816e`，没有测试写回。
+
 ## Phase 3.4 — Light operating-system stratum
 
 **Next recommendation only — NOT_STARTED。** 当前实际候选范围是 `app/globals.css:5971–6655`（Phase 3.0 原坐标 `6014–6698`）；Phase 3.3 没有移动或修改该 block。
@@ -72,7 +84,7 @@ Rollback criteria：Delivery/Report/Tool/Settings diff、form computed contract 
 
 保持顺序：该文件必须晚于 legacy `1–6013`、早于 Company pilot 和 IA patch。先证明整个 stratum 的 emitted order，之后才讨论内部拆分。
 
-验收截图：全部 21 个 PNG、3 个 computed contract；尤其核对 mobile Nav z-index 60、Drawer 70，desktop Nav 30、Drawer 40，以及 Card/Button/form winners。
+验收截图：全部 35 个 PNG、6 个 computed contract；尤其核对 mobile Nav z-index 60、Drawer 70，desktop Nav 30、Drawer 40，以及 Team/Personal/Management 的 Card/Button/form/shell winners。Personal Review 仍是单独的已知结构 blocker，不得在 CSS migration 中顺手修复或用空白截图掩盖。
 
 Rollback criteria：任何 baseline diff，或 721–960 / 961–1100 overlap 的 computed winner 改变。
 

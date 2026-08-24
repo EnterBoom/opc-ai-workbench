@@ -38,9 +38,9 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 | G. Tools | tool menu 1965–2016；WorkspaceTools 1990–2080；tool library 6751–6822 | `ToolsView.js`、`WorkspaceTools.js`、TopNav notification/search | 是 | generic `.tool-*` 同时覆盖 shell popover 与业务工具卡 | 960、900、720、620 | Medium-High |
 | H. Knowledge / Runs | run status 1245–1536、run details 5000–5600；knowledge 4386–4998、6250–6318 | `KnowledgeView.js`、`RunsView.js`、个人 Knowledge/Runner | 是 | 多代 knowledge grid / run presenter；`.knowledge-grid` 6 次 | 960、820、620 | High |
 | I. Settings / Members / Integrations | integration 2393–2576；members 2833–3007、3632–3669；settings shells/forms 6506–6679、6800–6939、7041–7189 | `app/settings/**`、Provision/Integration/Workflow components | 是 | auth/settings shell 共用 card/form/nav primitive；report settings 6 次 | 1100、960、900、720、620 | High |
-| J. Management | dashboard 707–1536；management 2790–2806、3673–3973、6250–6489、7001–7034 | `ManagementDashboard.js`、`app/management/**` | 是 | management card/grid families 大量同形，依赖 shared card winner | 1180、1100、960、820、720、620 | High |
+| J. Management | dashboard 707–1536；management 2790–2806、3673–3973、6250–6489、7001–7034 | `ManagementDashboard.js`、`app/management/**` | 是 | management card/grid families 大量同形，依赖 shared card winner | 1180、1100、960、820、720、620 | High；Phase 3.3.5 已补 390/1024/1440 screenshot + computed contract |
 | K. Auth / Login | 293–312、6506–6512、6671–6679、6927–6939 | `app/login/page.js`、`AuthForm.js`、不可用/error shells | 是 | Auth card 同时受 `.card`、form、button 后写规则影响 | 720、620 | Medium-High |
-| L. Personal Workspace / legacy compatibility | desktop shell 45–213；个人 hero/card/task/content/calendar/timeline 631–2576、3974–5600 | `app/page.js` 与个人工作台组件 | 是 | 历史 presenter 与新团队 family 共享 `.card`、`.button`、status 等 primitive | 1100、960、820、720、620、560 | High，当前浏览器矩阵覆盖不足 |
+| L. Personal Workspace / legacy compatibility | desktop shell 45–213；个人 hero/card/task/content/calendar/timeline 631–2576、3974–5600 | `app/page.js` 与个人工作台组件 | 是 | 历史 presenter 与新团队 family 共享 `.card`、`.button`、status 等 primitive | 1100、960、820、720、620、560 | High；Today/Projects/Content/Knowledge/Runs 已补 baseline，Review 仍为结构 blocker |
 | M. Responsive overrides | 18 个 `@media`：571、2981、2987、3546、3567、3592、5619、5785、5817、6527、6552、6571、6680、6690、6907、6926、7191、7205 | 所有 ownership group | 是 | 248 个 selector entry；同 breakpoint 在不同历史阶段重复出现 | 本组本身即 media dependency | Critical-to-reorder |
 | N. Unknown / Shared / Requires confirmation | generic grid/list/layout、动态 `status-*` / `priority-*` / `kind-*`、无 literal consumer candidate，散布 45–7073 | 多页面或运行时数据决定 | 未确认 | 静态 literal 缺失不等于 dead；不能按名字直接归属/删除 | 可能 | High until runtime confirmation |
 
@@ -118,10 +118,13 @@ PostCSS 对四个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 
 ## 5. Visual protection attached to this map
 
-- 21 个 PNG baseline：Login 390/1440；Today 390/1024/1440；Task Drawer、Result Dialog、Projects、Review、Tools、Members、Workflow Settings、Integrations 均为 390/1440。
-- 3 个 computed-style baseline：390/1024/1440，保护 Workspace Shell、Nav/Bottom Nav、Card、Primary/Ghost Button、Today Task Row、Task Drawer/Panel、Dialog、Project container。
-- Screenshot 运行使用只读 deterministic fixture，不读取生产 Cookie 或真实数据；日期文本与 date input 只在测试页面中归一化，动画/caret 只在截图时关闭。
-- 当前没有发现 random ID、网络图片或生产数据噪声。跨 OS 字体栅格差异仍需在引入 CI 时重新生成对应平台 baseline，不能用放宽大面积 pixel threshold 掩盖。
+- 原有 21 个 PNG baseline：Login 390/1440；Team Today 390/1024/1440；Task Drawer、Result Dialog、Team Projects、Review、Tools、Members、Workflow Settings、Integrations 均为 390/1440。
+- Phase 3.3.5 新增 14 个 PNG：Personal Today 390/1024/1440；Personal Projects、Content、Knowledge、Runs 390/1440；Management Dashboard 390/1024/1440。当前总计 35 个 PNG。
+- 原有 3 个 computed-style baseline 继续保护 Team Workspace Shell、Nav/Bottom Nav、Card、Primary/Ghost Button、Today Task Row、Task Drawer/Panel、Dialog、Project container。新增 3 个独立 contract 保护 Personal shell/hero/card/button/input 与 Management shell/metric grid/panel/report command；当前总计 6 份。
+- Screenshot 运行使用只读 deterministic fixture，不读取生产 Cookie 或真实数据；Personal 使用独立本地 JSON/knowledge/content fixture server，Management 使用现有 Supabase owner fixture。日期文本与 date input 只在测试页面中归一化，动画/caret 只在截图时关闭。
+- Personal Review baseline 为 `BLOCKED / KNOWN STRUCTURAL GAP`：个人导航和 whitelist 接受 `view=review`，但 `app/page.js` 没有对应可见实体 section。本 map 不把空白 route 固化为正确视觉。
+- 首次 Personal Knowledge 390 生成暴露了测试配置把空格路径保留为 `%20` 的噪声；改用 Node `fileURLToPath()` 后真实 fixture 正常读取，overflow 回到 `0`。产品 CSS/JSX 未修改。
+- 新 baseline 首轮生成后立即只读复跑 diff `0`；完整 visual 为 39 passed / 12 skipped。当前没有发现 random ID、网络图片、状态写回或日期/动画噪声。跨 OS 字体栅格差异仍需在引入 CI 时重新生成对应平台 baseline，不能用放宽大面积 pixel threshold 掩盖。
 
 ## 6. Ownership protection rules（建议，尚未修改 AGENTS.md）
 

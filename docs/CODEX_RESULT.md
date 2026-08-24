@@ -1,5 +1,25 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.3.5 — Pre-3.4 Visual Coverage Expansion（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `319b67ae7a60f417490aab804f8db2c95a657546`；implementation commit: `9e641ed9dad5ce6418d6635898d594947292915e`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.4。
+- Scope: 仅扩展 Playwright visual test/config、deterministic fixture 与新 snapshot。`app/globals.css`、`foundation.css`、`company-pilot.css`、`work-os-ia-overrides.css` 的 SHA-256 分别保持 `f2ab85a05aa57e3b33d1ee833695b3a6cd0fb37197c5b52071cd391bbbf6063c`、`869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`、`2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`、`e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`；产品 JSX/JS、DOM/className、业务逻辑、Server Action、数据库与生产配置均未修改。
+- New PNG baseline: `14`。Personal Today 覆盖 `390×844`、`1024×768`、`1440×900`；Personal Projects / Content / Knowledge / Runs 各覆盖 `390×844`、`1440×900`，共 `11` 张 Personal PNG。Management Dashboard 覆盖三档 viewport，共 `3` 张。总 PNG baseline 从 `21` 增至 `35`。
+- Personal fixture: 新增独立 local JSON app server，数据、知识与内容均来自 `tests/visual/fixtures/personal/`，不读取真实生产账号、真实 Supabase、生产 Cookie、真实个人 JSON 或真实知识库。fixture state SHA-256 在只读复跑前后均为 `927d20544666e21ea1caa11f80db559ea793e5c593dd577e4ba830d3b084816e`，无状态写回。
+- Management fixture: 继续使用现有 deterministic Supabase owner fixture，只提供当前 Management 可见性；没有修改产品权限逻辑。截图覆盖 management shell、hero、report command、growth、AI、metric、risk、project/result、member 与 review areas。
+- Computed-style expansion: 新增 `3` 份独立 JSON（390/1024/1440），没有更新原 `3` 份 contract。Personal guards: shell、hero、card、primary button、input；Management guards: shell、metric grid、panel、report command。只记录 Phase 3.4 风险属性：display、width/max-width、padding、grid-template-columns、border-radius、background、font-size、overflow。
+- Personal Review visual baseline: `BLOCKED / KNOWN STRUCTURAL GAP`。当前个人 `view=review` 存在于 whitelist 与导航，但 `app/page.js` 没有对应可见实体 section；本轮没有建立空白 snapshot，也没有修复或修改产品页面。
+- Baseline noise: 首次 Personal Knowledge 390 生成因 test config 使用 URL pathname，带空格的仓库路径被保留为 `%20`，导致 fixture knowledge root ENOENT 与 `218px` 人工溢出。仅在测试配置改用 Node `fileURLToPath()` 后恢复真实 fixture，所有新页面 overflow `0`；没有 CSS/产品补丁。
+- Snapshot proof: 变更前原 visual 全量为 `22 passed / 8 skipped`，旧 `21` 张 PNG diff `0`。新增 baseline 定向生成修正后为 `17 passed / 4 skipped`；随后立即无 update 参数只读复跑仍为 `17 passed / 4 skipped`、new diff `0`。最终完整 visual 为 `39 passed / 12 skipped`，35 张 PNG 与 6 份 computed contract 全部匹配；旧 snapshot 无 Git 修改。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer →“提交工作结果”真实 pointer click 保持通过。
+- `npm run test:visual`: `39 passed / 12 matrix skip`；existing baseline diff `0`；new baseline second-run diff `0`。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；新增 horizontal overflow `0`。这些 guards 现在同时应用于完整 visual matrix。
+- Changed files: `playwright.visual.config.mjs`, `tests/visual/visual-baseline.visual.spec.mjs`, `tests/visual/fixtures/personal/`（3 files）, `tests/visual/__snapshots__/`（14 PNG + 3 JSON）, `docs/PHASE3_CSS_PLAN.md`, `docs/CSS_OWNERSHIP_MAP.md`, `docs/CODEX_RESULT.md`。Migration/dependency change: `NONE`。
+- CSS modification: `NONE`。Visual modification: `NONE`。Behavior modification: `NONE`。
+- Remaining blockers: Personal Review 仍为已知结构缺口；Phase 3.4 未开始且需要独立批准；跨 OS/CI 字体栅格 baseline 仍未建立。以上不影响 Phase 3.3.5 visual safety-net closure。
+
 ## Frontend Stabilization Phase 3.3 — Company Pilot CSS Stratum Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `3b3629b09039069f12c1b24efbe1f9f8317c8f25`；implementation commit: `4da45ba2f72fcaec396003753aaddf97472b9308`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.4。
