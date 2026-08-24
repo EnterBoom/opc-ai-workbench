@@ -1,5 +1,24 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.0 — Visual Baseline & CSS Ownership Map（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；production UI baseline: `d35b568fb96606ada6fcf296ce63f2777796cfec`。本轮只建立视觉/样式 contract、ownership map 与 migration plan；未修改 `app/globals.css`、产品 JSX、DOM、className、视觉、业务逻辑、action、lib、数据库或 Migration，未部署阿里云、未合并 `main`、未执行实际 CSS migration。
+- 新增独立 `npm run test:visual`，沿用 production `next start` 与现有只读 deterministic Supabase fixture，不读取生产 Cookie 或真实数据，也不改变 `npm run test:browser` 的职责。Screenshot failure 保留在既有 `output/playwright/visual-results/`，trace 与 actual/diff artifact 仍由 Playwright 生成。
+- Visual baseline: `21` 个 PNG。Login `390/1440`；Today `390/1024/1440`；Task Drawer、Result Dialog、Projects、Review、Tools、Members、Workflow Settings、Integrations 均为 `390/1440`。截图前只在测试页面关闭动画/caret并归一化可见日期/date input，未修改产品 CSS/DOM source。
+- Computed-style baseline: `3` 份（390/1024/1440），保护 Workspace Shell、TopNav/Bottom Nav、nav-links、Card、Primary/Ghost Button、Today Task Row、Task Drawer/Panel、Dialog、Project container 的关键 display/position/z-index/width/padding/radius/background/overflow 属性。当前关键层级：mobile Bottom Nav `60`、Drawer `70`；desktop Nav `30`、Drawer `40`。
+- Baseline noise: 首次 `--update-snapshots` 成功后立即以只读模式全量复跑，`22 passed / 8 matrix skip`，snapshot diff `0`；未发现 random ID、生产数据、网络图片、日期或动画即时噪声。跨 OS 字体栅格差异尚无 CI 证据，未来不能靠扩大 pixel threshold 掩盖。
+- 新增 `docs/CSS_OWNERSHIP_MAP.md`，共 `14` 个 ownership group（A–N）：Foundation、Primitives、Shell/Nav、Today、Projects、Review、Tools、Knowledge/Runs、Settings/Members/Integrations、Management、Auth、Personal/legacy、Responsive、Unknown/shared。
+- Duplicate exact selector map: `256` 个按主要原因分类为 intentional responsive `162`、theme/token `1`、historical append `53`、likely accidental `5`、unknown `35`。没有合并或删除任何 selector。
+- 高风险 source-order groups：两套 `:root`；workspace-shell/nav/nav-links 多段链；Card/Button/form-control 合成链；mobile Drawer `70` 对 Bottom Nav `60`；Today/Project late sizing；6940–7242 EOF IA winner；18 个不可自动按 breakpoint 重排的 media blocks。
+- `app/globals.css` 保持 `7,242` 行 / `129,155` bytes，SHA-256 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`，仓库 diff 为 `0`。
+- 新增 `docs/PHASE3_CSS_PLAN.md`。Phase 3.1 推荐范围仅为连续 prefix `globals.css:1–43`（第一套 root、box-sizing、html/body base）的机械 extraction；第二套 root、late typography/form、primitive、Today、Projects、workspace-nav、Task Drawer 和 media 均不动，且必须验证 production build emitted order。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、真实 Drawer/Result pointer click、runtime/console/ReferenceError/overflow guards 保持通过。
+- `npm run test:visual`: `22 passed / 8 matrix skip`；`21` 个 screenshot baseline + `3` 个 computed-style contract 全部匹配。
+- Files changed: `package.json`, `playwright.visual.config.mjs`, `tests/visual/visual-baseline.visual.spec.mjs`, `tests/visual/__snapshots__/`（24 个 baseline artifact）, `docs/CSS_OWNERSHIP_MAP.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。Dependency / lockfile change: `NONE`；Migration status: `NONE`；behavior/visual change: `NONE`。
+- Remaining blockers: 个人 Workspace/legacy route 尚无对应 screenshot matrix；Unknown/shared CSS 与 dead candidate 仍需 runtime confirmation；跨 OS/CI baseline 尚未建立。以上不阻塞 Phase 3.0 closure，但在迁移 legacy 或启用 CI 前必须补齐，不能更新 snapshot 掩盖未知 diff。
+
 ## Phase 2 Aliyun RC Deployment（2026-08-24）
 
 - Final status: `CONDITIONAL PASS`。`Phase 2 Architecture Closure RC` 已部署到阿里云并稳定运行；未发生 rollback。条件项来自无法安全执行或无法稳定自动化的生产验收，不是已发现的 RC 运行故障。

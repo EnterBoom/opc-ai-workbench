@@ -1,0 +1,158 @@
+import { expect, test } from "@playwright/test";
+
+const workspaceId = "11111111-1111-4111-8111-111111111111";
+const baseHost = "127.0.0.1";
+
+async function openAs(page, token, path) {
+  await page.context().clearCookies();
+  if (token) {
+    await page.context().addCookies([{
+      name: "opc_access_token",
+      value: token,
+      domain: baseHost,
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+    }]);
+  }
+  const response = await page.goto(path);
+  expect(response?.status(), `GET ${path}`).toBeLessThan(400);
+  await expect(page.locator("main")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addStyleTag({
+    content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}",
+  });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const replacements = [
+      [/20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}/g, "2026-08-24"],
+      [/20\d{2}年\d{1,2}月\d{1,2}日/g, "2026年8月24日"],
+      [/\d{1,2}月\d{1,2}日/g, "8月24日"],
+      [/周[一二三四五六日天]/g, "周一"],
+    ];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const [pattern, value] of replacements) node.nodeValue = node.nodeValue.replace(pattern, value);
+    }
+    for (const input of document.querySelectorAll("input")) {
+      if (input.type === "date" && input.value) input.value = "2026-08-24";
+    }
+  });
+}
+
+function desktopOrMobile(testInfo) {
+  return testInfo.project.name !== "tablet-1024";
+}
+
+async function visualSnapshot(page, name, options = {}) {
+  await expect(page).toHaveScreenshot(name, {
+    animations: "disabled",
+    caret: "hide",
+    fullPage: options.fullPage ?? true,
+    scale: "css",
+  });
+}
+
+test("Login visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Login risk matrix covers 390 and 1440");
+  await openAs(page, "", "/login");
+  await visualSnapshot(page, "login.png");
+});
+
+test("Team Today visual baseline", async ({ page }) => {
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
+  await visualSnapshot(page, "today.png");
+});
+
+test("Task Drawer and Result Dialog visual baselines", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Overlay risk matrix covers 390 and 1440");
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
+  await page.locator("a.today-task-row").filter({ hasText: "确认本周交付方案" }).first().click();
+  await expect(page.locator(".task-edit-drawer")).toBeVisible();
+  await visualSnapshot(page, "today-task-drawer.png", { fullPage: false });
+
+  await page.getByRole("button", { name: "提交工作结果" }).click();
+  await expect(page.getByRole("dialog", { name: "提交结果：确认本周交付方案" })).toBeVisible();
+  await visualSnapshot(page, "today-result-dialog.png", { fullPage: false });
+});
+
+for (const [name, view, heading] of [
+  ["projects", "projects", "团队项目推进"],
+  ["review", "review", "复盘与成长轨迹"],
+  ["tools", "tools", "需要时再调用"],
+]) {
+  test(`${name} visual baseline`, async ({ page }, testInfo) => {
+    test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
+    await openAs(page, "token-owner", `/?team=${workspaceId}&view=${view}`);
+    await expect(page.getByRole("heading", { name: heading, exact: true }).first()).toBeVisible();
+    await visualSnapshot(page, `${name}.png`);
+  });
+}
+
+for (const [name, path, heading] of [
+  ["members", `/settings/members?team=${workspaceId}`, "团队成员"],
+  ["workflow-settings", `/settings/workflows?team=${workspaceId}`, "工作协同规则"],
+  ["integrations", `/settings/integrations?team=${workspaceId}`, "账号与集成"],
+]) {
+  test(`${name} visual baseline`, async ({ page }, testInfo) => {
+    test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
+    await openAs(page, "token-owner", path);
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await visualSnapshot(page, `${name}.png`);
+  });
+}
+
+async function computedStyle(locator, properties) {
+  return locator.evaluate((element, names) => {
+    const style = getComputedStyle(element);
+    return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+  }, properties);
+}
+
+test("critical computed-style contract", async ({ page }) => {
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
+  const contract = {
+    workspaceShell: await computedStyle(page.locator(".workspace-shell"), [
+      "display", "width", "max-width", "padding", "overflow-x",
+    ]),
+    workspaceNav: await computedStyle(page.locator(".workspace-nav"), [
+      "display", "position", "z-index", "width",
+    ]),
+    navLinks: await computedStyle(page.locator(".workspace-nav .nav-links"), [
+      "display", "position", "grid-template-columns", "overflow-x",
+    ]),
+    primaryButton: await computedStyle(page.locator(".button").filter({ hasText: "加入今天" }), [
+      "display", "padding", "border-radius", "background-color", "font-size",
+    ]),
+    ghostButton: await computedStyle(page.locator(".button.ghost").first(), [
+      "display", "padding", "border-radius", "background-color", "font-size",
+    ]),
+    todayTaskRow: await computedStyle(page.locator(".today-task-row").first(), [
+      "display", "padding", "border-radius", "background-color", "overflow",
+    ]),
+  };
+
+  await page.locator("a.today-task-row").filter({ hasText: "确认本周交付方案" }).first().click();
+  contract.taskDrawer = await computedStyle(page.locator(".task-edit-drawer"), [
+    "display", "position", "inset", "z-index", "overflow",
+  ]);
+  contract.taskDrawerPanel = await computedStyle(page.locator(".task-edit-drawer-panel"), [
+    "display", "position", "width", "max-width", "overflow-y",
+  ]);
+
+  await page.getByRole("button", { name: "提交工作结果" }).click();
+  contract.dialog = await computedStyle(page.locator(".form-dialog[open]"), [
+    "display", "position", "width", "max-width", "padding", "border-radius",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
+  const projectContainer = page.locator(".team-project-card").first();
+  contract.card = await computedStyle(projectContainer, [
+    "display", "padding", "border-radius", "background-color",
+  ]);
+  contract.projectContainer = await computedStyle(projectContainer, [
+    "display", "padding", "border-radius", "background-color", "overflow",
+  ]);
+
+  expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("computed-styles.json");
+});

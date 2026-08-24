@@ -1,0 +1,77 @@
+{
+  "workspaceShell": {
+    "display": "block",
+    "width": "390px",
+    "max-width": "1280px",
+    "padding": "16px 14px 30px",
+    "overflow-x": "visible"
+  },
+  "workspaceNav": {
+    "display": "block",
+    "position": "fixed",
+    "z-index": "60",
+    "width": "390px"
+  },
+  "navLinks": {
+    "display": "grid",
+    "position": "static",
+    "grid-template-columns": "72.7969px 72.7969px 72.7969px 72.7969px 72.8125px 0px",
+    "overflow-x": "visible"
+  },
+  "primaryButton": {
+    "display": "flex",
+    "padding": "9px 12px",
+    "border-radius": "8px",
+    "background-color": "rgb(45, 106, 82)",
+    "font-size": "14px"
+  },
+  "ghostButton": {
+    "display": "flex",
+    "padding": "6px 8px",
+    "border-radius": "8px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "12px"
+  },
+  "todayTaskRow": {
+    "display": "grid",
+    "padding": "10px 12px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "overflow": "visible"
+  },
+  "taskDrawer": {
+    "display": "block",
+    "position": "fixed",
+    "inset": "0px",
+    "z-index": "70",
+    "overflow": "visible"
+  },
+  "taskDrawerPanel": {
+    "display": "block",
+    "position": "absolute",
+    "width": "390px",
+    "max-width": "none",
+    "overflow-y": "auto"
+  },
+  "dialog": {
+    "display": "block",
+    "position": "fixed",
+    "width": "356px",
+    "max-width": "calc(100% - 34px)",
+    "padding": "0px",
+    "border-radius": "14px"
+  },
+  "card": {
+    "display": "block",
+    "padding": "22px",
+    "border-radius": "12px",
+    "background-color": "rgb(252, 253, 249)"
+  },
+  "projectContainer": {
+    "display": "block",
+    "padding": "22px",
+    "border-radius": "12px",
+    "background-color": "rgb(252, 253, 249)",
+    "overflow": "visible"
+  }
+}
