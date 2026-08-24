@@ -1,6 +1,6 @@
 # Infrastructure Migration Plan — Supabase Canada → Alibaba Cloud
 
-Status: `DESIGN ONLY — DO NOT EXECUTE`
+Status: `A1.0 SPEC COMPLETE / PROVISIONING BLOCKED — DO NOT EXECUTE`
 
 Decision: `DEDICATED ECS`
 
@@ -35,7 +35,7 @@ recovery. That is the smaller production risk.
 | Maintenance | DB patch/restart risks public app/Worker | DB maintenance has its own window |
 | Cost | one host; lowest direct bill | one additional ECS, ESSD, snapshots/OSS |
 | Complexity | fewer hosts but tightly coupled operations | VPC/SG/monitoring required; cleaner ownership |
-| App latency | loopback | low same-VPC latency; verify in A1 |
+| App latency | loopback | low same-region peering latency; verify after interconnection |
 | Operational risk | high due to shared blast radius | lower; recommended |
 
 Final recommendation: `DEDICATED ECS`.
@@ -51,7 +51,8 @@ Existing Alibaba host
   Work OS App :127.0.0.1:3002
   Feishu Worker
        |
-       | private VPC, SG-authorized source only
+       | SWAS Service Interconnection / VPC peering
+       | private CIDR, SG-authorized source only
        v
 Dedicated Alibaba ECS — no public database ports
   Envoy API Gateway :8000 (private)
@@ -69,6 +70,14 @@ Dedicated Alibaba ECS — no public database ports
 PostgreSQL `5432`, pooler ports, Studio, postgres-meta, Envoy admin `9901`, and
 Docker management are never publicly exposed.
 
+The current browser bundle does not call Supabase directly. The target API
+therefore stays private at
+`https://supabase-api.internal.chengfengjiaoyu.cn`: PrivateZone resolves it to
+the ECS private IP, Nginx terminates TLS on the ECS, and local Envoy remains on
+port `8000`. Public DNS has no A/AAAA record for this name. DNS, certificate,
+Nginx, and application environment changes are later approved actions, not
+A1.0 work.
+
 ## 4. Initial target sizing
 
 Supabase's current self-hosting guide lists 2 cores/4 GB RAM/40 GB SSD as the
@@ -79,7 +88,10 @@ This production plan starts above the minimum:
 - encrypted ESSD PL1 data disk: `100 GB` initial;
 - separate system disk;
 - swap: small emergency buffer only, not database capacity;
-- region/VPC: same Alibaba Cloud region and VPC as the Work OS host;
+- region: Alibaba Cloud `cn-beijing`;
+- network: a user-managed ECS VPC/vSwitch whose CIDR does not overlap the
+  Alibaba-managed SWAS VPC; same-region Service Interconnection/VPC peering is
+  required before application traffic can use the private path;
 - no public IPv4 required if Alibaba Workbench/bastion, package egress, backups,
   and monitoring are available through private/NAT paths.
 
@@ -89,14 +101,23 @@ does not justify a larger instance. Resize only after A1 load/IO measurements.
 
 Use the current official Docker snapshot and pin:
 
-- the self-hosted release snapshot (`.supabase-version`);
-- Compose files;
-- image tags/digests;
+- release tag and `.supabase-version`: `self-hosted/v0.8.0`;
+- release commit: `241bb11c0627f2981746d37033f57dbfa81d29b0`;
+- the Compose files and their image tags;
+- per-architecture image digests resolved and recorded during A1.1 before
+  startup;
 - PostgreSQL `17` (current source is `17.6`);
 - Envoy as the default gateway.
 
 Do not track `master` unpinned. Do not start a new PostgreSQL 17 container on a
 PostgreSQL 15 data directory.
+
+The pinned `v0.8.0` images are Studio `2026.08.03-sha-022b374`, Envoy
+`v1.39.0`, GoTrue `v2.189.0`, PostgREST `v14.12`, Realtime `v2.102.3`, Storage
+`v1.60.4`, imgproxy `v3.30.1`, postgres-meta `v0.96.6`, Edge Runtime `v1.74.0`,
+PostgreSQL `17.6.1.136`, and Supavisor `2.9.5`. Edge Runtime is listed only to
+make the upstream snapshot auditable; it is omitted from this target because
+repository and Platform Edge Function counts are both zero.
 
 ## 5. Supabase component plan
 
@@ -111,7 +132,7 @@ PostgreSQL 15 data directory.
 | postgres-meta | retain with Studio; private; current config uses `postgres`, not legacy `supabase_admin` |
 | Realtime | keep pinned default for first rehearsal; current publication has zero tables; remove later only if measured value justifies customization |
 | Storage/imgproxy | keep pinned default for first rehearsal; current buckets/objects are zero |
-| Edge Runtime | no Work OS dependency; confirm Platform count, then omit/disable or remove the default example function |
+| Edge Runtime | omit; repository and operator-reverified Platform counts are both zero |
 | Analytics/Vector | do not enable; now optional and not required by Auth/REST/Storage/Realtime |
 | GraphQL | do not enable; source has no `pg_graphql` extension and fresh PG17 defaults it off |
 
@@ -186,8 +207,11 @@ artifact with a before/after diff.
 
 ### A1 — Prepare self-hosted staging
 
-- close A0 host-inventory and Edge Function blockers;
+- close the A1.0 host-inventory and SWAS-network-topology blockers;
+- obtain explicit cost approval for `Create Dedicated ECS`;
 - provision dedicated ECS, ESSD, private SG and monitoring;
+- separately approve and schedule SWAS Service Interconnection because first
+  enablement can briefly interrupt regional SWAS instances;
 - pin the current self-hosted release;
 - generate target-only secrets;
 - start the stack without production DNS/config changes;
@@ -471,12 +495,13 @@ would multiply operational failure modes.
 | Old sessions fail | expected; announce forced re-login |
 | Wrong key type | legacy JWT keys for zero-code first cutover; opaque-key migration later |
 | Cross-workspace/RLS regression | real authenticated authorization matrix; count parity is insufficient |
-| Public database/admin exposure | private VPC + SG source rules; external port scan |
+| Public database/admin exposure | private peered VPC + SG source-CIDR rules; external port scan |
 | Same-host outage | dedicated ECS decision |
 | Backup exists but cannot restore | monthly isolated restore drill |
 | Rollback loses target writes | keep writes frozen through rollback gate; explicit delta decision after unfreeze |
-| Edge Function assumption wrong | Management API/Dashboard verification before A1 closure |
 | SMTP/OTP gap | configure and live-test staging SMTP before production |
+| SWAS/ECS CIDRs overlap | record current SWAS CIDR and choose a non-overlapping ECS VPC/vSwitch before creation |
+| First Service Interconnection enablement interrupts SWAS | separate approval and maintenance window; do not bundle with provisioning |
 
 ## 15. A1 entry gate
 
@@ -485,17 +510,22 @@ A1 may start only when all are true:
 - temporary read-only host access is available;
 - CPU/RAM/swap/disk/filesystem/load/IO and service/listener inventories are
   recorded without secret values;
-- Platform Edge Function count is verified;
+- Platform Edge Function count is verified as `0`;
 - dedicated ECS budget/region/VPC/SG/backup owner is approved;
 - target hostname/private routing and SMTP approach are decided;
+- SWAS AZ/CIDR/interconnection state is recorded and target CIDR non-overlap is
+  proven;
 - no production configuration or data action is bundled into the preflight.
 
-## 16. INFRA A0 VERDICT
+## 16. INFRA A1.0 VERDICT
 
-`DESIGN COMPLETE / A1 NOT STARTED`
+`BLOCKED — HOST INTERNAL INVENTORY AND NETWORK TOPOLOGY NOT VERIFIED`
 
 Recommended target: `DEDICATED ECS`
 
-Infra A1 next step: close the two read-only inventory blockers, then provision
-and verify an isolated pinned staging stack. Do not dump, restore, deploy,
-restart, or change production configuration as part of A0.
+The exact requested baseline is recorded in
+[ALIYUN_SUPABASE_TARGET_SPEC.md](./ALIYUN_SUPABASE_TARGET_SPEC.md). The next
+cost-bearing action is `Create Dedicated ECS`, but it must not start until the
+remaining read-only blocker is closed and the user approves the complete spec.
+Do not dump, restore, deploy, restart, or change production configuration as
+part of A1.0.

@@ -4,7 +4,7 @@ Date: `2026-08-24`
 
 Scope: infrastructure audit and migration design only
 
-Audit status: `PARTIAL — SOURCE / APP / PUBLIC HOST PASS; HOST INTERNALS BLOCKED`
+Audit status: `A1.0 PARTIAL — SOURCE / APP / PUBLIC HOST PASS; HOST INTERNALS AND TOPOLOGY BLOCKED`
 
 ## 1. Safety record
 
@@ -27,6 +27,8 @@ Evidence labels used below:
 - `LIVE_API`: current source Auth settings endpoint or production HTTPS check;
 - `REPO`: current branch source inspection;
 - `CONSOLE`: current logged-in Alibaba Cloud tab title/list state only;
+- `USER_CONFIRMED_EXTERNAL_API`: a current independent API result supplied by
+  the operator; not re-executed by Codex;
 - `BLOCKED`: not currently verifiable without a new temporary read-only host or
   Supabase Management API access path.
 
@@ -205,11 +207,11 @@ will be invalid and all users must sign in again after cutover.
 | `supabase_realtime` publication | present | `LIVE_DB` |
 | Tables in Realtime publication | 0 | `LIVE_DB` |
 | Edge Functions in repository | 0 | `REPO`; no `supabase/functions` directory |
-| Platform-deployed Edge Functions | `BLOCKED` | no Supabase Management API token/CLI session; database access cannot list deployments |
+| Platform-deployed Edge Functions | 0 | `USER_CONFIRMED_EXTERNAL_API`, 2026-08-24 |
 
-The previous known value for platform Edge Functions is `0`, but it was not
-independently re-verified. A1 must close this single platform-inventory gap
-before source retirement.
+The operator independently re-verified the Platform Edge Functions API result
+as `0` on 2026-08-24. This A0 blocker is closed. No Management API credential or
+response body was added to Git.
 
 ### 3.6 Grants and security metadata
 
@@ -268,6 +270,13 @@ No value was read or recorded. The local source locations inspected were
 
 No `@supabase/supabase-js` client is used. Requests are hand-built HTTP calls to
 the project base URL.
+
+A1.0 also scanned the production browser bundle. Across 33 generated JavaScript
+chunks, the current Supabase endpoint, `/auth/v1`, and `/rest/v1` had zero
+matches. Browser components call Work OS same-origin routes; the Next.js server
+and Feishu Worker call Supabase. Therefore the current browser does not require
+direct access to a target Supabase endpoint. This conclusion must be revisited
+if a future client component imports or constructs Supabase requests.
 
 ### 4.3 Auth endpoints in use
 
@@ -330,6 +339,14 @@ Recommended first cutover:
 The external probe proves Internet reachability only. It does not prove that a
 port has no private listener behind the security group.
 
+The existing host is a Simple Application Server (SWAS), not an ECS instance in
+a user-selected VPC. Alibaba assigns the SWAS network. A dedicated ECS cannot be
+specified as being in the "same VPC" or vSwitch. The supported private path is
+SWAS Service Interconnection, implemented with VPC peering to a non-overlapping
+user-managed VPC in the same region. Enabling it for the first time is a future
+network change and can briefly stop regional SWAS instances; it was not enabled
+or changed in A1.0.
+
 ### 5.2 Internal inventory blocker
 
 The following required items are `BLOCKED` for current-state re-verification:
@@ -344,6 +361,9 @@ The following required items are `BLOCKED` for current-state re-verification:
 - internal service and container inventory;
 - exact `opc.service`, `opc-feishu-worker.service`, and Nginx state;
 - exact internal listeners/process owners.
+- current SWAS availability zone, private CIDR/IP, and interconnection state;
+- target VPC/vSwitch/security-group IDs and proof that their CIDRs do not
+  overlap the SWAS network.
 
 Reason:
 
@@ -374,15 +394,16 @@ current A0 host pass.
 - Only the application Nginx public surface retains `80/443` exposure.
 - Secrets live outside Git with root-only/service-readable permissions; audit
   output records only variable names and presence.
-- Alibaba security groups use source-security-group/private-IP rules, not
-  `0.0.0.0/0`, for database and administration paths.
+- Alibaba security groups use private source CIDR/IP rules, not `0.0.0.0/0`,
+  for database and administration paths. A source-security-group reference is
+  not assumed to cross the SWAS/ECS peering boundary.
 
 ## 7. A0 risks and blockers
 
 | Risk/blocker | Severity | Required closure |
 |---|---|---|
 | Current host CPU/RAM/disk/IO/service inventory unavailable | P0 before A1 provisioning decision is executed | grant a time-limited read-only Workbench/SSH session and run the documented host probe |
-| Platform Edge Function count not independently verified | P1 before source retirement | verify in Dashboard or scoped Management API |
+| SWAS CIDR/AZ/interconnection state unavailable | P0 before ECS creation | open an authorized Workbench/console path; prove a non-overlapping target VPC/vSwitch design |
 | Custom SMTP current state not re-verified | P1 before email OTP acceptance | verify Platform Auth mail settings and design self-hosted SMTP |
 | Legacy JWT vs opaque API-key behavior | P0 before staging cutover | keep legacy keys for first cutover or ship a separately tested key-handling change |
 | Source PG/Auth service schema may be newer than pinned self-host stack | P0 | pin current snapshot, run official restore rehearsal, resolve version mismatches |
@@ -401,6 +422,9 @@ current A0 host pass.
 - [Alibaba Cloud ECS security groups](https://www.alibabacloud.com/help/en/ecs/user-guide/start-using-security-groups)
 - [Alibaba Cloud ECS snapshots](https://www.alibabacloud.com/help/en/ecs/user-guide/snapshot-overview/)
 - [Alibaba Cloud ESSD](https://www.alibabacloud.com/help/en/ecs/user-guide/essds)
+- [Alibaba Cloud SWAS Service Interconnection](https://www.alibabacloud.com/help/en/simple-application-server/user-guide/manage-service-interconnection)
+- [Docker Engine on Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+- [Ubuntu release lifecycle](https://ubuntu.com/about/release-cycle)
 
 ## 9. INFRA A0 VERDICT
 
@@ -408,8 +432,28 @@ current A0 host pass.
 
 Recommended target: `DEDICATED ECS`
 
-Infra A1 next step: obtain a temporary read-only host session, record the
-missing numeric host inventory, verify the Platform Edge Function count, then
-prepare a pinned PostgreSQL 17 + Envoy self-hosted staging stack on a dedicated
-Alibaba Cloud ECS. Do not restore production data or change production
-configuration until those preflight blockers are closed.
+The Platform Edge Function blocker is now closed. The host/internal-topology
+blocker remains. Do not restore production data or change production
+configuration until it is closed.
+
+## 10. INFRA A1.0 VERDICT
+
+`BLOCKED — HOST INTERNAL INVENTORY AND NON-OVERLAPPING NETWORK TOPOLOGY NOT VERIFIED`
+
+Completed read-only findings:
+
+- target remains `DEDICATED ECS` in `cn-beijing`;
+- the browser does not directly access Supabase, so no public target API is
+  required;
+- the existing SWAS and target ECS require approved same-region Service
+  Interconnection/VPC peering, not an assumed shared VPC;
+- Platform Edge Functions are confirmed as `0` by the operator's independent
+  API check;
+- the exact provisioning baseline is recorded in
+  [ALIYUN_SUPABASE_TARGET_SPEC.md](./ALIYUN_SUPABASE_TARGET_SPEC.md).
+
+Minimal unblock action: open a fresh Alibaba Workbench terminal for
+`Ubuntu-iyfx` that is not controlled by another Codex/browser session and
+explicitly hand that tab to this task. Alternative: explicitly authorize one
+time-limited public key, then remove it immediately after the read-only probe.
+Do not provide a private key, root password, or permanent credential.
