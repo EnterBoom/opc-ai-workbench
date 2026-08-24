@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 2.4 — Secondary Views Extraction（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`; base commit: `87836caaff33a92919ef3737ecb199c7731fba75`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 dead-code cleanup 或 Phase 3。
+- `components/TeamWorkspace.js` 从 `482` 行降到 `405` 行，减少 `77` 行；新增 `ContentView.js`（`20` 行）、`KnowledgeView.js`（`30` 行）、`RunsView.js`（`37` 行）。
+- `SecondaryView` 已完全移除。content、knowledge、runs 分别由 `<ContentView />`、`<KnowledgeView />`、`<RunsView />` 独立渲染；未知 view 仍落到最终 RunsView，保持原默认 runs 语义。
+- Content 的个人工作台链接、Knowledge 的 team/private visibility 与 item 顺序、Runs 的 status/task-title lookup/summary/empty-state/id wiring 均为机械搬迁。
+- 静态迁移核对：Content 为 `5` 个 className、`3` 组可见文本、`1` 个 href、`0` 个 id/aria；Knowledge 为 `7` 个 className、`5` 组可见文本、`0` 个 href/id/aria；Runs 为 `8` 个 className、`5` 组可见文本、`0` 个 href、`1` 个 id、`0` 个 aria。数量与顺序全部一致。
+- 共享 `href`、`memberName`、labels、`CommentThread`、`MemberCheckboxPicker` 及旧 `dateFromKey` / `dateKey` / `buildTimeline` 继续保留在 `TeamWorkspace.js`；没有新增 shared abstraction，也没有清理 dead code。
+- 行为修改：`NONE`。原有源码 contract 测试无需改路径或弱化；浏览器测试未修改。TodayView、ProjectsView、ReviewView、ToolsView、CSS、actions、lib 和数据库均未修改。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；`390×844`、`1024×768`、`1440×900` 全部通过，TopNav 所有主要 View 与 Owner/Member role surface 保持通过。
+- Browser guards: pageerror `0`；console error `0`；ReferenceError `0`；新增横向 overflow `0`。
+- Files changed: `components/TeamWorkspace.js`, `components/team-workspace/ContentView.js`, `components/team-workspace/KnowledgeView.js`, `components/team-workspace/RunsView.js`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: 本 Phase 2.4 范围内无阻塞；真实生产角色与 Feishu round trip 仍属于既有 P1 验收项。
+
 ## Frontend Stabilization Phase 2.3 — Review / Tools Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`; base commit: `318e87467bfce59612ceffa8fc13a5a477ab4bd0`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 Phase 2.4。

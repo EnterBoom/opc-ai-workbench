@@ -5,8 +5,11 @@ import {
 } from "@/app/actions";
 import { FormDialog } from "@/components/FormDialog";
 import { TopNav } from "@/components/TopNav";
+import { ContentView } from "@/components/team-workspace/ContentView";
+import { KnowledgeView } from "@/components/team-workspace/KnowledgeView";
 import { ProjectsView } from "@/components/team-workspace/ProjectsView";
 import { ReviewView } from "@/components/team-workspace/ReviewView";
+import { RunsView } from "@/components/team-workspace/RunsView";
 import { TodayView } from "@/components/team-workspace/TodayView";
 import { ToolsView } from "@/components/team-workspace/ToolsView";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
@@ -267,90 +270,6 @@ function MemberCheckboxPicker({
   );
 }
 
-function SecondaryView({ state, view }) {
-  if (view === "content")
-    return (
-      <section className="workspace-section">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">03 · Content Loop</div>
-            <h2>内容运营仍属于个人流程</h2>
-            <p className="section-note">
-              团队 Workspace 不会自动读取或共享个人内容素材。
-            </p>
-          </div>
-          <Link className="button ghost" href="/?view=content">
-            回到本地个人工作台
-          </Link>
-        </div>
-      </section>
-    );
-  if (view === "knowledge")
-    return (
-      <section className="workspace-section">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">04 · Knowledge & AI</div>
-            <h2>当前可见知识</h2>
-            <p className="section-note">
-              团队知识对成员可见；私人知识只返回给知识本人。
-            </p>
-          </div>
-        </div>
-        <div className="knowledge-grid">
-          {state.knowledge.length ? (
-            state.knowledge.map((item) => (
-              <article className="knowledge-card" key={item.id}>
-                <span>{item.visibility === "team" ? "团队" : "私人"}</span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.status}</p>
-                </div>
-              </article>
-            ))
-          ) : (
-            <p className="empty-state">当前范围没有可见知识。</p>
-          )}
-        </div>
-      </section>
-    );
-  return (
-    <section className="workspace-section">
-      <div className="section-heading">
-        <div>
-          <div className="eyebrow">05 · Runs & Review</div>
-          <h2>团队执行记录</h2>
-          <p className="section-note">
-            这里只读取任务 01 返回的团队候选记录，不在本任务建设 Runner。
-          </p>
-        </div>
-      </div>
-      <div className="run-list">
-        {state.runs.length ? (
-          state.runs.map((run) => (
-            <article
-              className="card run-card"
-              id={`team-run-${run.id}`}
-              key={run.id}
-            >
-              <span className={`status-pill status-${run.status}`}>
-                {run.status}
-              </span>
-              <h3>
-                {state.tasks.find((task) => task.id === run.taskId)?.title ||
-                  "团队任务"}
-              </h3>
-              <p>{run.summary || "暂无摘要"}</p>
-            </article>
-          ))
-        ) : (
-          <p className="empty-state">还没有团队执行记录。</p>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export function TeamWorkspace({
   state,
   currentView,
@@ -441,8 +360,12 @@ export function TeamWorkspace({
           <ReviewView state={state} memberName={memberName} />
         ) : currentView === "tools" ? (
           <ToolsView state={state} href={href} />
+        ) : currentView === "content" ? (
+          <ContentView />
+        ) : currentView === "knowledge" ? (
+          <KnowledgeView state={state} />
         ) : (
-          <SecondaryView state={state} view={currentView} />
+          <RunsView state={state} />
         )}
       </div>
     </main>
