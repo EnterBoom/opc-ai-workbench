@@ -1,8 +1,10 @@
 # CSS Ownership Map — Phase 3.0 Baseline
 
-日期：2026-08-24  
-分支：`codex/opc-role-work-loop-ui`  
-生产 UI 基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`  
+日期：2026-08-24
+
+分支：`codex/opc-role-work-loop-ui`
+
+生产 UI 基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`
 分析文件：`app/globals.css`，SHA-256 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`
 
 本文件只记录当前 cascade 的事实和迁移风险。Phase 3.0 没有修改、移动、合并或删除任何 CSS。

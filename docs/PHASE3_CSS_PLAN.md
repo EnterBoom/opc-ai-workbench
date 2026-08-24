@@ -1,7 +1,9 @@
 # Frontend Stabilization Phase 3 — CSS Migration Plan
 
-日期：2026-08-24  
-稳定产品基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`  
+日期：2026-08-24
+
+稳定产品基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`
+
 前置保护：`npm run test:browser` + `npm run test:visual` + `docs/CSS_OWNERSHIP_MAP.md`
 
 本计划不是 redesign，也不是一次性重写。每阶段只做一个可回滚的机械移动；CSS 值、DOM、className 和产品行为不在同一阶段修改。
