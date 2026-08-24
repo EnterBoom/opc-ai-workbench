@@ -20,10 +20,17 @@ import {
 } from "@/app/actions";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { FormDialog } from "@/components/FormDialog";
+import { CommentThread } from "@/components/team-workspace/CommentThread";
+import { MemberCheckboxPicker } from "@/components/team-workspace/MemberCheckboxPicker";
+import {
+  memberName,
+  ROLE_LABELS,
+  TASK_STATUS_LABELS,
+} from "@/components/team-workspace/shared";
 import { buildMonthCalendar } from "@/lib/monthCalendar.mjs";
 import { collaboratorIdsForTask } from "@/lib/team-collaboration.mjs";
 
-function MemberPanel({ state, roleLabels }) {
+function MemberPanel({ state }) {
   return (
     <section className="card team-member-panel">
       <div className="dashboard-panel-heading">
@@ -38,7 +45,7 @@ function MemberPanel({ state, roleLabels }) {
       <div className="team-member-summary-list">
         {state.members.slice(0, 8).map((member) => (
           <span className="role-chip" key={member.id}>
-            {member.name} · {member.positionTitle || roleLabels[member.role]}
+            {member.name} · {member.positionTitle || ROLE_LABELS[member.role]}
           </span>
         ))}
       </div>
@@ -60,10 +67,6 @@ function TaskRow({
   state,
   task,
   returnView = "projects",
-  memberName,
-  MemberCheckboxPicker,
-  CommentThread,
-  taskStatusLabels,
 }) {
   const latestResult = state.workResults?.find(
     (result) => result.workItemId === task.id,
@@ -81,7 +84,7 @@ function TaskRow({
     <article className="team-task-row" id={`team-task-${task.id}`}>
       <div className="team-task-main">
         <span className={`status-pill status-${task.status}`}>
-          {taskStatusLabels[task.status] || task.status}
+          {TASK_STATUS_LABELS[task.status] || task.status}
         </span>
         <div>
           <strong>{task.title}</strong>
@@ -156,7 +159,7 @@ function TaskRow({
           <label>
             状态
             <select name="status" defaultValue={task.status}>
-              {Object.entries(taskStatusLabels).map(([value, label]) => (
+              {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -222,7 +225,7 @@ function TaskRow({
   );
 }
 
-function DeliveryModule({ state, project, memberName }) {
+function DeliveryModule({ state, project }) {
   const cohorts = (state.delivery?.cohorts || []).filter(
     (item) => item.project_id === project.id,
   );
@@ -551,14 +554,7 @@ function DeliveryModule({ state, project, memberName }) {
   );
 }
 
-function ProjectWorkspaceView({
-  state,
-  memberName,
-  roleLabels,
-  MemberCheckboxPicker,
-  CommentThread,
-  taskStatusLabels,
-}) {
+function ProjectWorkspaceView({ state }) {
   const active = state.projects.filter((project) =>
     ["active", "waiting"].includes(project.status),
   );
@@ -849,10 +845,6 @@ function ProjectWorkspaceView({
                 <TaskRow
                   state={state}
                   task={task}
-                  memberName={memberName}
-                  MemberCheckboxPicker={MemberCheckboxPicker}
-                  CommentThread={CommentThread}
-                  taskStatusLabels={taskStatusLabels}
                   key={task.id}
                 />
               ))
@@ -1174,19 +1166,12 @@ function ProjectWorkspaceView({
           <div className="team-project-list">{done.map(projectCard)}</div>
         </details>
       ) : null}
-      <MemberPanel state={state} roleLabels={roleLabels} />
+      <MemberPanel state={state} />
     </section>
   );
 }
 
-export function ProjectsView({
-  state,
-  memberName,
-  roleLabels,
-  MemberCheckboxPicker,
-  CommentThread,
-  taskStatusLabels,
-}) {
+export function ProjectsView({ state }) {
   const enabled = new Set(
     (state.projectModules || [])
       .filter((item) => item.moduleKey === "delivery")
@@ -1197,14 +1182,7 @@ export function ProjectsView({
   );
   return (
     <>
-      <ProjectWorkspaceView
-        state={state}
-        memberName={memberName}
-        roleLabels={roleLabels}
-        MemberCheckboxPicker={MemberCheckboxPicker}
-        CommentThread={CommentThread}
-        taskStatusLabels={taskStatusLabels}
-      />
+      <ProjectWorkspaceView state={state} />
       <section className="workspace-section project-modules-section">
         <div className="section-heading">
           <div>
@@ -1220,7 +1198,6 @@ export function ProjectsView({
             <DeliveryModule
               state={state}
               project={project}
-              memberName={memberName}
               key={project.id}
             />
           ) : ["owner", "admin"].includes(state.role) ? (

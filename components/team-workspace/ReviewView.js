@@ -1,6 +1,7 @@
+import { memberName } from "@/components/team-workspace/shared";
 import { buildDailyReview, buildWeeklyReview } from "@/lib/review.mjs";
 
-export function ReviewView({ state, memberName }) {
+export function ReviewView({ state }) {
   const growthRuns = (state.runs || []).filter(
     (run) => run.runType === "growth",
   );

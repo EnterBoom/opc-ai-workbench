@@ -1,9 +1,5 @@
 import Link from "next/link";
-import {
-  addTeamCommentAction,
-  markTeamNotificationsReadAction,
-} from "@/app/actions";
-import { FormDialog } from "@/components/FormDialog";
+import { markTeamNotificationsReadAction } from "@/app/actions";
 import { TopNav } from "@/components/TopNav";
 import { ContentView } from "@/components/team-workspace/ContentView";
 import { KnowledgeView } from "@/components/team-workspace/KnowledgeView";
@@ -12,17 +8,13 @@ import { ReviewView } from "@/components/team-workspace/ReviewView";
 import { RunsView } from "@/components/team-workspace/RunsView";
 import { TodayView } from "@/components/team-workspace/TodayView";
 import { ToolsView } from "@/components/team-workspace/ToolsView";
+import {
+  href,
+  memberName,
+  ROLE_LABELS,
+} from "@/components/team-workspace/shared";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
 
-const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
-const TASK_STATUS_LABELS = {
-  inbox: "收件箱",
-  planned: "已计划",
-  in_progress: "进行中",
-  waiting: "等待中",
-  review: "待验收",
-  done: "已完成",
-};
 const NOTICES = {
   "team-project-created": "团队项目已创建。",
   "team-task-created": "团队任务已创建。",
@@ -43,119 +35,6 @@ const NOTICES = {
   "delivery-enabled": "项目交付模块已启用。",
   "delivery-updated": "交付数据已更新。",
 };
-
-function href(workspaceId, view, extra = {}) {
-  return `/?${new URLSearchParams({ team: workspaceId, view, ...extra }).toString()}`;
-}
-
-function memberName(members, id) {
-  return members.find((member) => member.id === id)?.name || "暂未指派";
-}
-
-function dateFromKey(key) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
-  if (!match) return null;
-  const date = new Date(
-    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12),
-  );
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function dateKey(date) {
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
-}
-
-function buildTimeline(projects, tasks, length = 30) {
-  const todayDate = new Date();
-  todayDate.setHours(12, 0, 0, 0);
-  const startDate = new Date(todayDate);
-  startDate.setDate(startDate.getDate() - 3);
-  const days = Array.from({ length }, (_, index) => {
-    const date = new Date(startDate);
-    date.setDate(date.getDate() + index);
-    return {
-      key: dateKey(date),
-      label: `${date.getMonth() + 1}/${date.getDate()}`,
-      isToday: dateKey(date) === dateKey(todayDate),
-    };
-  });
-  const offset = (key) =>
-    Math.round((dateFromKey(key).getTime() - startDate.getTime()) / 86400000);
-  const clamp = (value) => Math.max(0, Math.min(days.length - 1, value));
-  return {
-    days,
-    todayIndex: 3,
-    rows: projects.map((project) => {
-      const projectTasks = tasks.filter(
-        (task) => task.projectId === project.id,
-      );
-      const done = projectTasks.filter((task) => task.status === "done").length;
-      const start = project.startDate ? clamp(offset(project.startDate)) : 0;
-      const end = project.deadline
-        ? clamp(offset(project.deadline))
-        : days.length - 1;
-      return {
-        project,
-        tasks: projectTasks,
-        progress: projectTasks.length
-          ? Math.round((done / projectTasks.length) * 100)
-          : 0,
-        start,
-        end: Math.max(start, end),
-        overdue: Boolean(
-          project.deadline &&
-            project.deadline < dateKey(todayDate) &&
-            project.status !== "done",
-        ),
-        taskBars: projectTasks.flatMap((task) => {
-          const taskStart = task.startDate || task.endDate;
-          const taskEnd = task.endDate || task.startDate;
-          if (!taskStart || !taskEnd) return [];
-          const doneItems = (task.checklist || []).filter(
-            (item) => item.done,
-          ).length;
-          return [
-            {
-              task,
-              start: clamp(offset(taskStart)),
-              end: clamp(offset(taskEnd)),
-              progress: (task.checklist || []).length
-                ? Math.round((doneItems / task.checklist.length) * 100)
-                : task.status === "done"
-                  ? 100
-                  : 0,
-              conflicts: [],
-            },
-          ];
-        }),
-        nodes: days
-          .flatMap((day, column) => {
-            const exact = projectTasks.filter(
-              (task) => task.endDate === day.key || task.dueAt === day.key,
-            );
-            const nodeTasks = day.isToday
-              ? projectTasks.filter((task) =>
-                  task.endDate || task.dueAt
-                    ? (task.dueAt || task.endDate) <= day.key
-                    : false,
-                )
-              : exact;
-            if (!day.isToday && !exact.length) return [];
-            return [
-              {
-                key: day.key,
-                label: day.label,
-                isToday: day.isToday,
-                tasks: nodeTasks.slice(0, 3),
-                column,
-              },
-            ];
-          })
-          .filter(Boolean),
-      };
-    }),
-  };
-}
 
 function ScopeBanner({ state }) {
   const isTeam = state.workspace.kind === "team";
@@ -193,80 +72,6 @@ function ScopeBanner({ state }) {
         ) : null}
       </div>
     </section>
-  );
-}
-
-function CommentThread({ state, targetType, targetId, title }) {
-  const comments = state.comments.filter(
-    (item) => item.targetType === targetType && item.targetId === targetId,
-  );
-  return (
-    <FormDialog
-      label={`评论 ${comments.length || ""}`}
-      title={`评论：${title}`}
-      secondary
-    >
-      <div className="comment-list">
-        {comments.length ? (
-          comments.map((comment) => (
-            <article key={comment.id}>
-              <strong>{memberName(state.members, comment.authorId)}</strong>
-              <p>{comment.body}</p>
-              <time>{comment.createdAt?.slice(0, 16).replace("T", " ")}</time>
-            </article>
-          ))
-        ) : (
-          <p>还没有评论。</p>
-        )}
-      </div>
-      <form action={addTeamCommentAction} className="stack-form">
-        <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
-        <input type="hidden" name="targetType" value={targetType} />
-        <input type="hidden" name="targetId" value={targetId} />
-        <textarea
-          name="body"
-          rows={3}
-          placeholder={`写评论；输入 ${
-            state.members
-              .filter((member) => member.id !== state.userId)
-              .slice(0, 3)
-              .map((member) => `@${member.name}`)
-              .join("、") || "@成员名"
-          } 可提醒成员`}
-          required
-        />
-        <button className="button" type="submit">
-          发布评论
-        </button>
-      </form>
-    </FormDialog>
-  );
-}
-
-function MemberCheckboxPicker({
-  members,
-  name = "collaboratorIds",
-  selectedIds = [],
-  label = "协作人",
-}) {
-  const selected = new Set(selectedIds);
-  return (
-    <details className="member-picker">
-      <summary>{label} {selected.size ? selected.size : "0"}</summary>
-      <div className="member-picker-options">
-        {members.map((member) => (
-          <label key={member.id}>
-            <input
-              type="checkbox"
-              name={name}
-              value={member.id}
-              defaultChecked={selected.has(member.id)}
-            />
-            <span>{member.name}</span>
-          </label>
-        ))}
-      </div>
-    </details>
   );
 }
 
@@ -339,27 +144,13 @@ export function TeamWorkspace({
           />
         </div>
         {currentView === "today" ? (
-          <TodayView
-            state={state}
-            focusTaskId={focusTaskId}
-            href={href}
-            MemberCheckboxPicker={MemberCheckboxPicker}
-            CommentThread={CommentThread}
-            taskStatusLabels={TASK_STATUS_LABELS}
-          />
+          <TodayView state={state} focusTaskId={focusTaskId} />
         ) : currentView === "projects" ? (
-          <ProjectsView
-            state={state}
-            memberName={memberName}
-            roleLabels={ROLE_LABELS}
-            MemberCheckboxPicker={MemberCheckboxPicker}
-            CommentThread={CommentThread}
-            taskStatusLabels={TASK_STATUS_LABELS}
-          />
+          <ProjectsView state={state} />
         ) : currentView === "review" ? (
-          <ReviewView state={state} memberName={memberName} />
+          <ReviewView state={state} />
         ) : currentView === "tools" ? (
-          <ToolsView state={state} href={href} />
+          <ToolsView state={state} />
         ) : currentView === "content" ? (
           <ContentView />
         ) : currentView === "knowledge" ? (

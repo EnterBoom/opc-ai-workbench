@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 2.5 — Team Workspace Architecture Cleanup（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`; base commit: `7e24ea80f202e87bfb22d902e2cd1bf74cbd6bd8`。本轮未部署阿里云、未修改数据库或 Migration、未合并 `main`、未开始 Phase 3。
+- `components/TeamWorkspace.js` 从 `405` 行降到 `196` 行，减少 `209` 行；现在保留 shell、TopNav、notice、WorkspaceTools、ScopeBanner、currentView dispatch、search/notification orchestration 和 TeamWorkspaceUnavailable。
+- Dead code 引用核查：`buildTimeline` 在 TeamWorkspace 中只有定义、没有调用或 import；`dateFromKey` 只被该未调用函数使用 `1` 次；`dateKey` 只被该未调用函数使用 `4` 次。`components/team-workspace/` 没有引用；`app/page.js` 与 `lib/monthCalendar.mjs` 的同名函数是独立本地实现，不从 TeamWorkspace import。本轮仅删除 TeamWorkspace 内这三个封闭的无运行入口函数。
+- 新增稳定 shared boundary：`shared.js`（`18` 行）、`MemberCheckboxPicker.js`（`26` 行）、`CommentThread.js`（`50` 行）。没有 Context、barrel、registry、万能 helper、依赖注入层或新 dependency。
+- `href` 消费者：TeamWorkspace、TodayView、ToolsView；`memberName`：TeamWorkspace、ProjectsView、ReviewView、CommentThread；`ROLE_LABELS`：TeamWorkspace、ProjectsView；`TASK_STATUS_LABELS`：TodayView、ProjectsView；MemberCheckboxPicker 与 CommentThread：TodayView、ProjectsView。
+- 移除 TeamWorkspace shell 向 Today 的 `href` / `MemberCheckboxPicker` / `CommentThread` / `taskStatusLabels`，向 Projects 的 `memberName` / `roleLabels` / `MemberCheckboxPicker` / `CommentThread` / `taskStatusLabels`，向 Review 的 `memberName`，向 Tools 的 `href`；各 View 改为直接 import，内部仅删除对应透传 props。
+- 行为修改：`NONE`。CommentThread 与 MemberCheckboxPicker 函数体逐字搬迁一致；Today / Projects / Review / Tools 的 className、href、form field name、action/formAction、hidden input、aria 和 id 序列与基线一致。CSS、DOM、文案、URL/query、权限、actions、lib、数据模型和 Server Action contract 均未修改；源码 contract 测试与浏览器测试无需修改或弱化。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；`390×844`、`1024×768`、`1440×900` 全部通过，Today Task Drawer 真实 pointer click、Projects、Review/Tools、TopNav 和 Owner/Member role surface 保持通过。
+- Browser guards: pageerror `0`；console error `0`；ReferenceError `0`；新增横向 overflow `0`。
+- Files changed: `components/TeamWorkspace.js`, `components/team-workspace/shared.js`, `components/team-workspace/MemberCheckboxPicker.js`, `components/team-workspace/CommentThread.js`, `components/team-workspace/TodayView.js`, `components/team-workspace/ProjectsView.js`, `components/team-workspace/ReviewView.js`, `components/team-workspace/ToolsView.js`, `docs/CODEX_RESULT.md`。
+- Migration status: `NONE`。Remaining blockers: 本 Phase 2.5 范围内无阻塞；真实生产角色与 Feishu round trip 仍属于既有 P1 验收项，本轮未部署或复验生产环境。
+
 ## Frontend Stabilization Phase 2.4 — Secondary Views Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`; base commit: `87836caaff33a92919ef3737ecb199c7731fba75`。本轮未部署、未修改数据库或 Migration、未合并 `main`、未开始 dead-code cleanup 或 Phase 3。

@@ -10,6 +10,12 @@ import {
   updateTeamTaskAction,
 } from "@/app/actions";
 import { FormDialog } from "@/components/FormDialog";
+import { CommentThread } from "@/components/team-workspace/CommentThread";
+import { MemberCheckboxPicker } from "@/components/team-workspace/MemberCheckboxPicker";
+import {
+  href,
+  TASK_STATUS_LABELS,
+} from "@/components/team-workspace/shared";
 import { buildEmployeeInsights } from "@/lib/insights.mjs";
 import {
   collaboratorIdsForTask,
@@ -37,8 +43,6 @@ function TodayTaskRow({
   state,
   task,
   compact = false,
-  href,
-  taskStatusLabels,
 }) {
   const project = state.projects.find((item) => item.id === task.projectId);
   const label =
@@ -58,7 +62,7 @@ function TodayTaskRow({
       </div>
       <span className="today-task-kind">{label}</span>
       <span className={`today-task-status status-${task.status}`}>
-        {taskStatusLabels[task.status] || task.status}
+        {TASK_STATUS_LABELS[task.status] || task.status}
       </span>
       {!compact ? <time>{task.endDate ? `${task.endDate.slice(5)} 截止` : ""}</time> : null}
       <span className="today-task-more" aria-hidden="true">•••</span>
@@ -77,14 +81,7 @@ function TodayTaskRow({
   );
 }
 
-function TaskEditDrawer({
-  state,
-  task,
-  href,
-  MemberCheckboxPicker,
-  CommentThread,
-  taskStatusLabels,
-}) {
+function TaskEditDrawer({ state, task }) {
   if (!task) return null;
   const editable = canEditTask(state, task);
   const collaborators = collaboratorIdsForTask(state, task.id);
@@ -172,7 +169,7 @@ function TaskEditDrawer({
               <label className="field-label">
                 状态
                 <select name="status" defaultValue={task.status}>
-                  {Object.entries(taskStatusLabels).map(([value, label]) => (
+                  {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
                     <option value={value} key={value}>{label}</option>
                   ))}
                 </select>
@@ -342,10 +339,6 @@ function DailyPlanPanel({ state, report, policy, phaseLabel }) {
 export function TodayView({
   state,
   focusTaskId = "",
-  href,
-  MemberCheckboxPicker,
-  CommentThread,
-  taskStatusLabels,
 }) {
   const mine = tasksForMember(state);
   const waitingOnMe = tasksWaitingOnMember(state);
@@ -459,8 +452,6 @@ export function TodayView({
             state={state}
             task={task}
             compact
-            href={href}
-            taskStatusLabels={taskStatusLabels}
             key={task.id}
           />
         ))}
@@ -506,8 +497,6 @@ export function TodayView({
               <TodayTaskRow
                 state={state}
                 task={task}
-                href={href}
-                taskStatusLabels={taskStatusLabels}
                 key={task.id}
               />
             )) : <p className="empty-state">今天还没有待推进任务。</p>}
@@ -592,14 +581,7 @@ export function TodayView({
           <p key={result.id}><strong>{state.tasks.find((task) => task.id === result.workItemId)?.title || "日常事项"}</strong>{result.summary}</p>
         )) : <p className="empty-state">完成工作后，从任务抽屉提交一条可验证结果。</p>}
       </section>
-      <TaskEditDrawer
-        state={state}
-        task={selectedTask}
-        href={href}
-        MemberCheckboxPicker={MemberCheckboxPicker}
-        CommentThread={CommentThread}
-        taskStatusLabels={taskStatusLabels}
-      />
+      <TaskEditDrawer state={state} task={selectedTask} />
     </section>
   );
 }

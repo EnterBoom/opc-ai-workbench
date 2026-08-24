@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { href } from "@/components/team-workspace/shared";
 
-export function ToolsView({ state, href }) {
+export function ToolsView({ state }) {
   const configured = Boolean(
     process.env.SALES_ASSISTANT_URL &&
       process.env.SALES_ASSISTANT_SIGNING_SECRET,
