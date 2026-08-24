@@ -1,5 +1,6 @@
 import "./styles/foundation.css";
 import "./globals.css";
+import "./styles/company-pilot.css";
 import "./styles/work-os-ia-overrides.css";
 
 export const metadata = {
