@@ -194,6 +194,14 @@ for (const [name, view, selector] of [
     test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
     await openAs(page, "", `${personalBaseURL}/?view=${view}`);
     await expect(page.locator(selector)).toBeVisible();
+    if (view === "content") {
+      await expect(page.getByRole("heading", { name: "内容运营闭环", exact: true })).toBeVisible();
+      await expect(page.locator(".content-flow")).toBeVisible();
+    }
+    if (view === "runs") {
+      await expect(page.getByRole("heading", { name: "执行记录与验收", exact: true })).toBeVisible();
+      await expect(page.locator(".run-list")).toBeVisible();
+    }
     await visualSnapshot(page, `${name}.png`);
   });
 }
