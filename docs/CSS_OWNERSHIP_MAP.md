@@ -5,19 +5,19 @@
 分支：`codex/opc-role-work-loop-ui`
 
 生产 UI 基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`
-分析文件：`app/globals.css`，SHA-256 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`
+分析文件：`app/styles/foundation.css`，SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；`app/globals.css`，SHA-256 `b23bab251c540245d340a7532413a2bb0d89c8da988242818ae20bb3540a1812`
 
-本文件只记录当前 cascade 的事实和迁移风险。Phase 3.0 没有修改、移动、合并或删除任何 CSS。
+Phase 3.1 已将原 `globals.css:1–43` 机械迁移到 `app/styles/foundation.css`。两个文件按 foundation → globals 加载；拼接后的 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。没有修改、合并或删除任何 CSS declaration。
 
 ## 1. Inventory 口径
 
-PostCSS 对当前文件的统计为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面的 line range 是当前近似范围，不是建议的移动边界。
+PostCSS 对两个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。单文件现状为 `foundation.css` 43 行 / 943 bytes，`globals.css` 7,199 行 / 128,212 bytes。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面除 Foundation A 外的 detailed line references 保留 Phase 3.0 原始坐标，当前 `globals.css` 物理行号为原坐标减 43。
 
 ## 2. Ownership groups
 
 | 组 | Selector / family 与当前大致行范围 | 主要 consumer | 跨页面 | 重复 / override dependency | Media dependency | 迁移风险 |
 |---|---|---|---|---|---|---|
-| A. Foundation | `:root` 1–22、6015–6030；`*` / `html` / `body` 24–43、6032–6039；typography/form normalization 6041–6069 | `app/layout.js` 与全部页面 | 是 | 两套 token；第二套 root 必须继续晚于第一套 | `body` 在 6572 仍有 mobile override | High：不能把第二套 root 提前与第一套合并 |
+| A. Foundation — **Phase 3.1 migrated** | Owner: `app/styles/foundation.css:1–43`（第一套 root、box-sizing、html/body base）；late root/body/typography/form 仍在 `app/globals.css:5972–6026` | `app/layout.js` 与全部页面 | 是 | 两套 token；第二套 root 继续晚于第一套 | late `body` 与 mobile override 仍留 globals | High：完成文件边界，不代表可以合并两套 root |
 | B. Primitives | `.card` 638、731、6154；form controls 750–808、6050–6054、6491–6498；`.button` 813–853、6056–6064、6501；notice/status/dialog 1650–1791、4999–5208 | 全部 app/components | 是 | Card/Button/form 都是多段合成，不存在单一 canonical block | reduced-motion 与页面断点会改变交互态 | High |
 | C. Shell / Navigation | `.page-shell` / `.shell` 219–240；workspace nav/shell 447–630、5619–5684、6071–6122、6527–6628、7205–7242 | `TopNav.js`、`TeamWorkspace.js`、个人/设置/管理 shell | 是 | `.workspace-shell` 7 次；`.workspace-nav` 与 nav-links 各 5 次 | 961、960、1100、720 多段交叠 | Critical-to-move |
 | D. Team Today | 旧 team Today 2577–2832；`today-*`、task map、drawer、semantic confirmation 3008–3616；light/IA patches 6194–6318、6533、6639、6941、7001–7040、7209 | `TodayView.js`、`TeamWorkspace.js` | 主要单页，drawer/dialog primitive 跨层 | 新旧 Today family 共存；`.today-command-surface` 5 次且无当前 literal consumer | 1180、820、560、1100、720 | Critical-to-move |
@@ -62,18 +62,25 @@ PostCSS 对当前文件的统计为：7,242 行、1,219 个 rule node、1,542 �
 
 ## 4. Source order / cascade map
 
-`app/layout.js` 当前只加载一次 `./globals.css`。因此所有页面共享同一个 cascade，文件顺序就是 winner 顺序。
+`app/layout.js` 当前按 `./styles/foundation.css` → `./globals.css` 加载。Next production build 输出两个 CSS chunk，manifest 与实际 HTML link 顺序均为 foundation 在前、globals 在后。
 
 | 当前顺序 | 内容 | 风险 |
 |---|---|---|
-| 1–43 | 第一套 token、box-sizing、html/body base | 低风险连续 prefix，但 token 不是最终 winner |
-| 45–3007 | desktop/personal shell、auth/nav、primitive、dashboard、timeline、team 基础、settings | 多 ownership 混装，且被后续 light theme 改写 |
-| 3008–3616 | Today semantic work surface 与 1180/820/560 overrides | Today/Drawer 高风险区 |
-| 3617–5618 | Management、Project timeline/detail、Knowledge、Dialog、Runner/legacy | 跨个人与团队；browser matrix 不完整 |
-| 5619–6013 | 960/1100/620 responsive append | 早于后写 light base，部分同 specificity rule 被 6014 后规则反向覆盖 |
-| 6014–6698 | 第二套 root、base typography/form、light shell/nav/cards、Today/Project、1100/960/720、reduced-motion | 当前视觉系统主要 winner 层 |
-| 6699–6939 | Company pilot reports/delivery/tools + 900/620 media | Settings/Review/Projects/Tools 共享 |
-| 6940–7242 | Work OS IA EOF patches + 1100/720 media | 最后 winner 层；禁止继续无归属 append |
+| `foundation.css:1–43` | 第一套 token、box-sizing、html/body base | Phase 3.1 owner；内容与顺序逐字等价，token 不是最终 winner |
+| `globals.css:1–2964` | 原 44–3007：desktop/personal shell、auth/nav、primitive、dashboard、timeline、team 基础、settings | 多 ownership 混装，且被后续 light theme 改写 |
+| `globals.css:2965–3573` | Today semantic work surface 与 1180/820/560 overrides | Today/Drawer 高风险区 |
+| `globals.css:3574–5575` | Management、Project timeline/detail、Knowledge、Dialog、Runner/legacy | 跨个人与团队；browser matrix 不完整 |
+| `globals.css:5576–5970` | 960/1100/620 responsive append | 早于后写 light base，部分同 specificity rule 被后续规则反向覆盖 |
+| `globals.css:5971–6655` | 第二套 root、base typography/form、light shell/nav/cards、Today/Project、1100/960/720、reduced-motion | 当前视觉系统主要 winner 层 |
+| `globals.css:6656–6896` | Company pilot reports/delivery/tools + 900/620 media | Settings/Review/Projects/Tools 共享 |
+| `globals.css:6897–7199` | Work OS IA EOF patches + 1100/720 media | 最后 winner 层；禁止继续无归属 append |
+
+### Phase 3.1 emitted order proof
+
+- `app-build-manifest.json`：`static/css/ac1509c488f80e5d.css`（foundation）先于 `static/css/bbb13c3cceedaef0.css`（globals）。
+- Foundation emitted markers：第一套 root offset `0` → box-sizing `511` → html base `540` → body base `564`。
+- Globals emitted markers：原后续首条 `.compliance-footer` offset `0`；workspace-nav `5528`；第二套 root `89260`。
+- Production HTML 的 stylesheet link index 为 foundation `207`、globals `300`。因此第一套 root/base 继续先于 globals 全部规则，第二套 root 继续晚于第一套。
 
 ### 必须保持 source order 的高风险 rule groups
 

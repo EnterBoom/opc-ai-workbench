@@ -1,3 +1,4 @@
+import "./styles/foundation.css";
 import "./globals.css";
 
 export const metadata = {

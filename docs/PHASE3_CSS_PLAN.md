@@ -10,6 +10,12 @@
 
 ## Phase 3.1 — Foundation prefix extraction
 
+**Status: COMPLETED / PASS（2026-08-24）**
+
+实际结果：原 `globals.css:1–43` 已逐字移动到 `app/styles/foundation.css`；Root Layout 以 `foundation.css` → `globals.css` 顺序导入。迁移前片段与迁移后文件均为 43 行、943 bytes、SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；拼接两文件后与迁移前完整 globals 逐字节同 hash。聚合 rule/selector/declaration/media/important 指标不变。
+
+构建证据：production manifest 和实际 HTML 都把 foundation CSS chunk 放在 globals chunk 前；emitted marker 顺序为 first root → box-sizing → html/body base → globals remaining rules → second root。现有 21 张 PNG diff `0`，3 份 computed-style contract 全部匹配。
+
 移动：只移动当前连续 prefix `globals.css:1–43`（第一套 `:root`、`*`、`html`、`body` base）到单一 foundation 文件，并确保它仍在剩余 globals 之前加载。
 
 不移动：第二套 `:root` 6015、6032–6069 的 late typography/form/tap rules、Card/Button/form controls、任何 Today/Projects/Nav/media rule。第一阶段不合并 token、不改值。
@@ -21,6 +27,8 @@
 Rollback criteria：任何 screenshot diff、computed-style diff、runtime/console error、overflow、390 Drawer pointer click 失败，或 emitted order 无法证明与基线一致。
 
 ## Phase 3.2 — Freeze and extract the terminal IA patch stratum
+
+**Next recommendation only — NOT_STARTED。** Phase 3.2 继续保持独立审批；不要因为 Phase 3.1 通过就自动迁移尾部规则。
 
 移动：仅把连续尾部 `6940–7242` 作为 `Work OS IA overrides` 独立文件，仍加载在所有其他 CSS 之后。
 
