@@ -1,5 +1,25 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.5A — Legacy CSS Ownership & Winner Audit（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `0a82e8933c0613a03df55ddbf2558661d7d77338`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。本轮未部署阿里云、未合并`main`、未执行Phase 3.5B。
+- 新增`docs/LEGACY_CSS_WINNER_AUDIT.md`。PHASE 3.5A VERDICT: `FREEZE CSS / MOVE TO PERSONAL ARCHITECTURE`。
+- Current legacy inventory: `app/globals.css`保持`5,970`行 / `105,839` bytes、SHA-256 `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；980 rule、1,206 selector entry、1,002 unique selector、166 internal duplicate selector、3,057 declaration、9 media block。CSS内容没有修改。
+- Winner evidence: 390/1024/1440 exact-selector/property matrix中，3,453个legacy key有3,354个仍在至少一档保留legacy winner；99个三档均被后续层遮蔽。识别21个全部声明被遮蔽的legacy selector-rule occurrence，但它们分散于Auth/Shell/Team/Management/responsive，不形成值得执行的bounded migration block。
+- Duplicate reclassification保持总数256：responsive intentional 162、legacy→Light 43、legacy internal 34、likely accidental 5、Light→Company 4、Company→IA 0、unknown/other 8。没有删除、合并或重排。
+- Dead/dormant census: legacy含471个unique class token；confirmed live 402、dynamically live 24、desktop compatibility 11、likely dead 8、unknown 26。`GapCard` / `LevelBadge` / `ModuleCard`及对应8个class family为高可信likely-dead，但本轮没有清理。
+- `app/page.js`: `1,638`行 / `95,251` bytes；11个top-level function、4个React component；`HomePage`为`442–1638`共1,197行，继续同时承担routing/data orchestration和Today/Projects/Content/Knowledge/Runs render，仍是God Server Component。
+- Personal Review: `OPC_VIEWS`与TopNav接受`view=review`，但Personal render tree没有`review` visible section。状态维持`BLOCKED / KNOWN STRUCTURAL GAP`，本轮未修复、未建空白snapshot。建议作为Phase 4.0第一项显式产品修复。
+- Next knife recommendation: `Personal Review structural fix`，随后按Content/Runs → Today → Projects → Knowledge顺序机械提取Personal Server Components。Phase 3.5B CSS migration不推荐。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer真实pointer click、pageerror/console error/ReferenceError/horizontal overflow guards全部通过。
+- `npm run test:visual`: `39 passed / 12 skipped`；35 PNG diff `0`，6 computed-style contracts PASS，snapshot update `NONE`。
+- Changed files: `docs/LEGACY_CSS_WINNER_AUDIT.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。
+- Product source modification: `NONE`。CSS modification: `NONE`。Visual modification: `NONE`。Behavior modification: `NONE`。Migration: `NONE`。
+- Execution isolation: 验证完成后共享主worktree被另一任务切到`codex/infra-supabase-aliyun-migration`，但两个branch当时均指向相同SHA `0a82e89`且工作区干净。本审计后续在独立worktree提交到指定branch，未切回或修改另一任务的branch。
+- Remaining blockers: Personal Review实体页面与baseline尚未建立；26个unknown CSS class token仍需runtime confirmation；`/desktop` compatibility route无visual baseline；跨OS/CI字体baseline仍未建立。这些不阻塞Phase 3.5A closure。
+
 ## Frontend Stabilization Phase 3.4 — Light Operating System CSS Stratum Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `ce115215c8327b7890949478242c1293d01eb27a`；implementation commit: `afead7ffe0b974b9ff9897b8973ed43a7590d44b`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.5。

@@ -98,15 +98,21 @@ Rollback criteria：任何 baseline diff，或 721–960 / 961–1100 overlap �
 
 ## Phase 3.5 — Legacy ownership migration（feature-touch only）
 
-**Status: HOLD / NOT_STARTED。** Phase 3.4 后 `app/globals.css:1–5970` 仍是跨 Personal、Team、Management、Settings 与 responsive 的 multi-owner legacy layer。当前不应为了缩短 globals 自动继续 bulk migration；下一步必须先做只读 candidate ownership / consumer / source-order winner audit，并只在真实 feature touch 时批准一个封闭 family。
+**Status: FROZEN after Phase 3.5A audit。Phase 3.5B NOT RECOMMENDED / NOT_STARTED。**
 
-移动：仅在有真实 feature touch 时，从 legacy `44–6013` 选择一个明确 owner 的连续/封闭 family；优先 Auth/Login 或低耦合 primitive，个人 Workspace 必须先补 route baseline。
+Phase 3.5A 已完成只读 ownership / winner audit，详见 `docs/LEGACY_CSS_WINNER_AUDIT.md`。当前 `app/globals.css:1–5970` 仍是跨 Personal、Team、Management、Settings、Dialog、Timeline、Knowledge 与 responsive 的 multi-owner implementation layer，不是已被新strata整体覆盖的dead theme。
+
+三档 exact-selector/property winner matrix中，`3,453` 个legacy key有`3,354`个仍在至少一档贡献最终值，仅`99`个被后续层三档全部遮蔽。可完全遮蔽的rule fragments分散在多个owner和media block中，不形成高收益bounded migration family。
+
+**Phase 3.5A verdict: FREEZE CSS / MOVE TO PERSONAL ARCHITECTURE。** 下一阶段建议进入 Phase 4 Personal Workspace Architecture Stabilization；第一项单独修复Personal `view=review`无visible section的结构缺口，然后沿现有Server Component边界拆分`app/page.js`。不得把该产品修复混入CSS cleanup。
+
+未来如有真实feature touch，只允许从当前legacy选择明确owner的连续/封闭family；必须先补对应route baseline。`/desktop` family `17–170` 是相对bounded但收益低且无visual baseline，当前不批准迁移。
 
 不移动：Today、Projects、workspace-nav、Task Drawer、复杂 timeline、全部 mobile media 不作为本阶段第一刀；dead CSS cleanup 另开任务。
 
 保持顺序：先记录 selector occurrence 和 winner，再移动完整 dependency group。需要跨历史段组合的 family 暂缓，不为了“文件漂亮”改变 cascade。
 
-验收：对应页面截图 + 全量 browser/visual；涉及 personal Workspace 时先新增 deterministic route coverage，再执行移动。
+验收：对应页面截图 + 全量 browser/visual；涉及 Personal Workspace 时先确认实体route和deterministic coverage。Phase 3.5A本身已通过116 unit、build、15 browser与39/12 visual门禁，snapshot diff为0。
 
 Rollback criteria：无法列清 consumer、source-order dependency 或 runtime path；任何 unexplained screenshot diff。
 
