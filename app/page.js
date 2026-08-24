@@ -33,6 +33,7 @@ import { cookies } from "next/headers";
 import { FormDialog } from "@/components/FormDialog";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
+import { PersonalReviewView } from "@/components/personal-workspace/PersonalReviewView";
 import { ProjectTimeline } from "@/components/ProjectTimeline";
 import { TaskEditorForm } from "@/components/TaskEditorForm";
 import { TeamWorkspace, TeamWorkspaceUnavailable } from "@/components/TeamWorkspace";
@@ -1632,6 +1633,7 @@ export default async function HomePage({ searchParams }) {
             )}
           </div>
         </section>
+        {currentView === "review" ? <PersonalReviewView state={state} /> : null}
       </div>
     </main>
   );

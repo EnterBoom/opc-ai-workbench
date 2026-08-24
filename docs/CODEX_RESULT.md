@@ -1,5 +1,24 @@
 # Codex Execution Result
 
+## Phase 4.0 — Personal Review Structural Fix（2026-08-24）
+
+- PHASE 4.0 VERDICT: `PASS`。Branch: `codex/opc-role-work-loop-ui`；base SHA: `6c9b5fda9171e604615af462efd15352043d0c4c`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 4.1。
+- Personal Review: `RESOLVED`。合法但空白的 Personal `view=review` 现在渲染独立 Server Component `components/personal-workspace/PersonalReviewView.js`，实际内容为“工作证据”说明、今日复盘与本周复盘；今日展示 date/summary/blockers/nextActions/evidence 及无证据 empty state，本周展示 range/summary/completed/recurringBlockers/evidenceCount。
+- Review semantics: 直接复用 `lib/review.mjs` 的 `buildDailyReview(state)` 与 `buildWeeklyReview(state)`；没有新增算法、Client Component、Context、API、Server Action、提交/编辑/保存、AI 建议、成长评分、知识蒸馏或 Team report history。
+- `app/page.js`: `1,638` 行 → `1,640` 行，仅新增 `PersonalReviewView` import 和 `currentView === "review"` 的渲染接线；Today、Projects、Content、Knowledge、Runs、Team dispatch 与 data orchestration 均未改动。新组件为 `53` 行。
+- Personal pure-function protection: 新增 fixture 专属单测，固定 reference 下验证 daily/weekly 确定输出且输入 state 不被修改。
+- Visual baseline: 新增 Personal Review `3` 张 PNG，覆盖 `390×844`、`1024×768`、`1440×900`；定向生成后立即只读复跑 `3/3 PASS`、diff `0`。PNG 总数 `35` → `38`；旧 `35` 张没有 Git 修改或 snapshot update，最终全量 diff `0`。
+- Baseline noise: isolated worktree 首次全量运行因未读取 canonical checkout 的本机 `.env.local`，以及 Personal Content 页面显示了不同 worktree 的 fixture 绝对路径，出现 `4` 个旧 snapshot diff。没有接受或更新这些差异；在加载同一既有本机环境并使用 SHA-256 完全一致的 canonical deterministic fixture 后只读全量复跑通过。测试配置最终未修改。
+- CSS modification: `NONE`。五个产品 CSS SHA-256 依次保持：globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；IA overrides `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- `npm test`: `117/117 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440 与 390px Task Drawer →“提交工作结果”真实 pointer click 保持通过。
+- `npm run test:visual`: `42 passed / 12 matrix skipped`；38 PNG 与 6 computed-style contracts 全部匹配。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Behavior modification: `YES — bounded structural bug fix only`，仅把 Personal `view=review` 从合法空白路由变为真实个人工作复盘页面。Visual modification: `YES — only new previously-missing Review page`。Existing surface visual modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。
+- Changed files: `app/page.js`, `components/personal-workspace/PersonalReviewView.js`, `tests/personal-review.test.mjs`, `tests/visual/visual-baseline.visual.spec.mjs`, `tests/visual/__snapshots__/personal-review-{mobile-390,tablet-1024,desktop-1440}.png`, `docs/PHASE4_PERSONAL_ARCHITECTURE_PLAN.md`, `docs/CODEX_RESULT.md`。
+- Remaining blockers: Phase 4.0 范围内 `NONE`；跨 OS/CI 字体 raster baseline 与绝对 fixture path 的跨 checkout 可移植性仍是既有测试环境限制，不影响 canonical 本机基线。Phase 4.1–4.5 仅记录计划，未执行。
+
 ## Frontend Stabilization Phase 3.5A — Legacy CSS Ownership & Winner Audit（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `0a82e8933c0613a03df55ddbf2558661d7d77338`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。本轮未部署阿里云、未合并`main`、未执行Phase 3.5B。

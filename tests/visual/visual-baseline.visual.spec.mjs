@@ -198,6 +198,15 @@ for (const [name, view, selector] of [
   });
 }
 
+test("Personal Review visual baseline", async ({ page }) => {
+  await openAs(page, "", `${personalBaseURL}/?view=review`);
+  await expect(page.locator("#review")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "复盘与成长轨迹", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /今日复盘/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /本周复盘/ })).toBeVisible();
+  await visualSnapshot(page, "personal-review.png");
+});
+
 test("Management Dashboard visual baseline", async ({ page }) => {
   await openAs(page, "token-owner", `/management/${workspaceId}`);
   await expect(page.getByRole("heading", { name: "浏览器回归团队 管理驾驶舱" })).toBeVisible();
