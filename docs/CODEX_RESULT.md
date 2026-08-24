@@ -1,5 +1,63 @@
 # Codex Execution Result
 
+## Infrastructure Migration A1.0 — Alibaba Cloud Provisioning Readiness & Host Inventory Closure（2026-08-24）
+
+- Branch: `codex/infra-supabase-aliyun-migration`; A1.0 specification commit:
+  `ba9ca5ecfd29258ef1951331f957ff638deae984`; base:
+  `6d1a492c2d51faa52278da60e38e52c2d4ce5897`.
+- Files changed: `docs/infra/SUPABASE_ALIYUN_MIGRATION_AUDIT.md`,
+  `docs/infra/SUPABASE_ALIYUN_MIGRATION_PLAN.md`, and new
+  `docs/infra/ALIYUN_SUPABASE_TARGET_SPEC.md`; this result record is the only
+  follow-up file.
+- Platform Edge Functions: `0`, independently re-verified by the operator via
+  API on 2026-08-24. The A0 Edge Function blocker is closed; Codex did not read,
+  print, or commit a Management API credential or response body.
+- Current host/internal inventory: `BLOCKED`. BatchMode SSH returned
+  `Permission denied (publickey)`; existing Workbench/console tabs were owned by
+  another browser-control session and a fresh console navigation timed out. No
+  access bypass, key creation, password request, or SSH weakening was attempted.
+- Network finding: the app host is Alibaba Cloud SWAS, whose VPC is assigned by
+  Alibaba. A dedicated ECS cannot be placed in an assumed shared VPC/vSwitch.
+  The supported design is a non-overlapping user-managed ECS VPC in
+  `cn-beijing`, joined later through separately approved SWAS Service
+  Interconnection/VPC peering. First-time enablement may briefly stop regional
+  SWAS instances, so it was not executed.
+- Browser-direct-access acceptance: `PASS`. Source tracing and the rebuilt
+  production bundle show that the browser calls Work OS same-origin routes;
+  33 JavaScript chunks had `0` matches for `supabase.co`, `/auth/v1`, or
+  `/rest/v1`. The Next.js server and Feishu Worker are the Supabase consumers.
+  The target API therefore remains private with no public IPv4/public API DNS.
+- Exact target baseline: `ecs.g8i.xlarge`, 4 vCPU/16 GiB, Ubuntu Server 24.04
+  LTS x86_64 public image, 40 GiB encrypted ESSD PL1 system disk, 100 GiB
+  encrypted ESSD PL1 data disk, no public IPv4, private TLS/Nginx to Envoy,
+  private admin path, and narrow SWAS private-source SG rules. Exact zone,
+  VPC/vSwitch IDs/CIDRs, and image ID remain blocked until live inventory and
+  purchase-page availability are visible.
+- Supabase pin: `self-hosted/v0.8.0`, commit
+  `241bb11c0627f2981746d37033f57dbfa81d29b0`, PostgreSQL image
+  `17.6.1.136`, Envoy gateway; Edge Runtime omitted, Analytics/Vector disabled.
+  A1.1 must resolve per-architecture image digests before startup.
+- Migration status: `NONE / NOT_APPLIED`; ECS creation, VPC/SG/routes, Service
+  Interconnection, DNS, TLS, Nginx, services, containers, environment, database,
+  Supabase source, and production runtime changes: `NOT_PERFORMED`.
+- Verification: `npm test` → `116/116 PASS`; `npm run build` → `PASS`;
+  `git diff --check` → `PASS`; documentation secret-pattern scan → `PASS`;
+  public health refresh → HTTPS `/api/health` `200`, HTTP → HTTPS `301`.
+- Acceptance cases: safety boundary `PASS`; Edge inventory `PASS`;
+  browser/private-API decision `PASS`; exact target spec `PASS`; host numeric
+  inventory `BLOCKED`; SWAS CIDR/AZ/interconnection inventory `BLOCKED`;
+  non-overlapping target topology proof `BLOCKED`; ECS provisioning readiness
+  verdict `BLOCKED`.
+- Minimal unblock: open a fresh Alibaba Workbench terminal for `Ubuntu-iyfx`
+  and explicitly hand the uncontrolled tab to this task, or explicitly approve
+  one time-limited public key that is removed immediately after the read-only
+  probe. Never provide a private key, root password, or permanent key.
+- `INFRA A1.0 VERDICT: BLOCKED — HOST INTERNAL INVENTORY AND NON-OVERLAPPING NETWORK TOPOLOGY NOT VERIFIED`.
+- `NEXT COST-BEARING ACTION: Create Dedicated ECS`.
+- `NEXT ACTION REQUIRES USER COST APPROVAL: YES`. Do not begin A1.1 before the
+  blockers are closed and the complete specification/price is explicitly
+  approved.
+
 ## Infrastructure Migration A0 — Supabase Canada → Alibaba Cloud Read-only Audit（2026-08-24）
 
 - Branch: `codex/infra-supabase-aliyun-migration`；scope: `docs only`；production data migration/deployment/config/DNS/Nginx/env/service restart/key rotation/user change: `NONE`。
