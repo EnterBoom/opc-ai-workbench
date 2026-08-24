@@ -1,5 +1,24 @@
 # Codex Execution Result
 
+## Phase 2 Aliyun RC Deployment（2026-08-24）
+
+- Final status: `CONDITIONAL PASS`。`Phase 2 Architecture Closure RC` 已部署到阿里云并稳定运行；未发生 rollback。条件项来自无法安全执行或无法稳定自动化的生产验收，不是已发现的 RC 运行故障。
+- Branch: `codex/opc-role-work-loop-ui`；deployed release SHA / audit SHA: `d35b568fb96606ada6fcf296ce63f2777796cfec`；code baseline: `01f7bd2f5901739e75fc5751c4664d51311535ba`；previous production SHA: `7be3eaa`；production cutover: `2026-08-24T03:31:35Z`。
+- Preflight: GitHub 远端存在目标 SHA；目标与旧生产版本间没有 Migration 变更。旧 release 的 `177` 个 tracked file 与对应 Git blob 一致，missing/modified/untracked 均为 `0`，未发现需要保留的服务器手工源码修改。
+- Exact release: 通过 `git archive d35b568...` 生成并校验 SHA-256 为 `1f207183b7981f08d5617d64589ee773b5b1b3bd7ea4d69fe6bc6a7e6c2af5f3` 的归档；安装后 `/opt/opc-releases/d35b568` 的 `192` 个 tracked file 再次与目标 Git blob 核对，missing/modified 均为 `0`。未部署本地未提交文件。
+- Install / verification: 生产机 Node `v22.23.2`、npm `10.9.8` 保持不变；`npm ci --omit=dev --no-audit --no-fund` 成功；生产机 `npm test` 为 `116/116 PASS`；production build `PASS`。无依赖版本升级、环境变量修改、Nginx/TLS/域名修改、数据库或 Migration 变更。
+- Runtime: `opc.service`、`opc-feishu-worker.service`、Nginx 均为 `active`；app 与 worker 的 `WorkingDirectory` 均为 `/opt/opc-releases/d35b568`；本机和公网 `/api/health` 均 `PASS`；HTTP→HTTPS 为 `301`，HTTPS Login 为 `200`，TLS 证书有效。现有 health endpoint 不返回 commit，本轮以 exact archive、Git blob 复核及 systemd release path 作为 release identity，没有为版本信息修改产品代码。
+- Logs: cutover 后 application warning/error `0`、worker warning/error `0`、ReferenceError `0`、fatal/unhandled `0`、Nginx error `0`；检查窗口内 HTTP 5xx `0`。Feishu Worker 已恢复长连接并出现 `ws client ready`。
+- Public browser smoke: 真实生产 Login 在 `390×844`、`1024×768`、`1440×900` 均可见，页面主体存在，horizontal overflow `0`，console error `0`，ReferenceError `0`。
+- Authenticated smoke: 用户已在系统 Chrome 打开真实生产 Team Today 页面，页面标题为“珠峰 AI Work OS”；但登录态页面的 DOM snapshot / evaluate 连续超时并重置自动化桥。为避免伪造证据，Team Today / Top 3 / Task Drawer / Result Dialog / Projects / Review / Tools / Member / Settings / Integrations / Workflow Settings 及 Owner/Member surface 本轮标记为 `AUTOMATED: BLOCKED`，没有声称通过。目标提交的确定性 Playwright 基线仍为 `15/15 PASS`，但它不替代生产登录态验收。
+- Production viewport acceptance: Public Login 三档 `PASS`；authenticated `390×844`、`1024×768`、`1440×900` 为 `AUTOMATED: BLOCKED`。因此生产 `390px` “提交工作结果”真实 pointer/touch click、Drawer 层级与固定导航遮挡复验为 `NOT VERIFIED`，未使用 keyboard Enter 代替。
+- Role / data acceptance: production active business Boss 数为 `0`，所以 `REAL BOSS ACCEPTANCE: BLOCKED — no active production Boss`；Owner/Member 登录态 surface 因同一 Chrome 自动化故障未完成。没有已批准的专用生产测试账号/Workspace，故 `REAL WRITE ROUND TRIP: NOT EXECUTED`，没有使用 service-role 制造或清理虚假业务数据，也没有修改任何生产角色。
+- Feishu acceptance: Worker runtime `PASS`；没有专用安全测试机器人/测试群，因此 `FEISHU ROUND TRIP: NOT EXECUTED`，未向真实员工群发送测试消息。
+- Rollback: 旧 release `/opt/opc-releases/7be3eaa` 保留；部署前 unit 与状态记录位于 `/etc/opc/backups/20260824-112750-phase2-rc-d35b568`。如后续需回退：恢复该目录中的 `opc.service` 与 `opc-feishu-worker.service` 到 `/etc/systemd/system/`，执行 `systemctl daemon-reload`，重启 app、轮询 health 后再重启 worker。自动 rollback trap 在本次切换中未触发。
+- Deployment cleanup: 临时 SSH key `codex-opc-phase2-rc-20260824` 已从服务器 `authorized_keys` 精确移除，fresh BatchMode SSH 返回 `Permission denied`；服务器上传归档和候选 unit 临时文件、local private/public key 与本地发布归档均已删除。旧 release 与 rollback backup 未删除。
+- Product/source changes: `NONE`。未修改产品源码、CSS、业务逻辑、数据模型、Supabase、生产环境配置；未开始 Phase 3，未合并 `main`。本次唯一仓库修改为追加此部署记录。
+- Remaining blockers: 真实登录态全页面 smoke、authenticated 三档 viewport 与 `390px` pointer click、Owner/Member surface、真实 Supabase write round trip、Feishu round trip、真实 Boss role acceptance。当前未发现需要 rollback 的 P0 生产故障。
+
 ## Frontend Stabilization — Phase 2 Closure Audit（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`; audit base commit: `01f7bd2f5901739e75fc5751c4664d51311535ba`。本轮只做架构复审；未修改产品源码、CSS、测试、业务逻辑、数据库或 Migration，未部署阿里云、未合并 `main`、未开始 Phase 3。
