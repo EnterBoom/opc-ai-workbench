@@ -30,9 +30,13 @@
 
 ## 4.2B — Personal Today extraction
 
-**Status: READY / NOT STARTED**
+**Status: COMPLETED / PASS（2026-08-24）**
 
-推荐边界与 props/href/DOM contract 已固定。本轮未执行 4.2B；后续仍需独立批准，并以 38 张 PNG diff 0、三档 Personal Today runtime assertions 和现有全量门禁作为验收。
+按 4.2A 固定边界，将 Personal Hero 与 `#today` 作为两个 sibling root 机械移动到单一 Server Component `PersonalTodayView`；HomePage 继续保留 data loading、routing、derived state、calendar/timeline 和全部 `opcHref` construction。同时将 Today/Projects 共用的 `PersonalTaskCard`、`NewTaskDialog`、`EmptyState` 移入明确 leaf 文件，没有建立 shared hub、Context、barrel 或 generic component。
+
+`app/page.js` 从 `1,514` 行降至 `1,164` 行。Hero + Today 的 87 个原生元素、46 个 className 属性、14 个 Link、8 个 aria 与两个独立 hidden root 的顺序保持一致；TaskCard、NewTaskDialog、EmptyState 的函数体在仅归一化组件名与两处显式 href 注入后逐字等价。Personal Today 390/1024/1440 与 Personal Projects 390/1440 的 38 张 PNG 保持 diff 0，6 份 computed-style contract、dialog 真实开关、compact/full TaskCard runtime assertions 和全量门禁均通过。
+
+Phase 4.3 重新评估：Projects 仍是下一项合理候选，但它包含 Project lifecycle、timeline、dependency、closeout 与完整 TaskCard consumer，必须先做独立 contract audit 并另行批准。4.2B 没有产生阻塞，也不授权直接开始 4.3。
 
 ## 后续建议顺序
 
@@ -40,8 +44,8 @@
 |---|---|---|
 | 4.1 | Content / Runs extraction | COMPLETED / PASS |
 | 4.2A | Today extraction contract audit | COMPLETED / READY FOR EXTRACTION |
-| 4.2B | Today extraction | READY / NOT STARTED |
-| 4.3 | Projects extraction | NOT STARTED |
+| 4.2B | Today extraction | COMPLETED / PASS |
+| 4.3 | Projects extraction | NEXT CANDIDATE / NOT STARTED |
 | 4.4 | Knowledge extraction | NOT STARTED |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |
 

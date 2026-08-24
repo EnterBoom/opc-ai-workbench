@@ -1,5 +1,25 @@
 # Codex Execution Result
 
+## Phase 4.2B — Personal Today + Shared Leaf Mechanical Extraction（2026-08-24）
+
+- PHASE 4.2B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `f279d8c6e4172a22b9ed3cc55fba3ee9872b943f`；implementation SHA: `7ee39aaa6de8dff7bb5a3d55f09497317d30e48a`。Final branch HEAD 为本记录之后的 documentation closure commit，精确 SHA 记录在最终完成输出。未部署阿里云、未合并 `main`、未开始 Phase 4.3；共享 infra branch/worktree 未切换或修改。
+- `app/page.js`: `1,514` 行 → `1,164` 行，减少 `350` 行。HomePage 继续负责 backend/workspace loading、routing/searchParams、project scope、knowledge/content/runs orchestration、全部业务 derived state、calendar/timeline、search/notification assembly 与所有 `opcHref` construction。
+- 新增 leaf：`PersonalTodayView.js` `180` 行、`PersonalTaskCard.js` `219` 行、`NewTaskDialog.js` `37` 行、`EmptyState.js` `3` 行。`PersonalTaskCard` 消费者为 Today compact 与 Projects full；`NewTaskDialog` 消费者为 Today Hero 与 Projects；`EmptyState` 由 NewTaskDialog、Today、Projects、Knowledge 直接复用。
+- Today props contract: `hidden`, `hero`, `today`, `focus`, `projects`, `tasks`, `members`, `runs`, `planning`, `todayHrefs`, `workspaceId`, `workspaceToolsProps`。分组 shape 保持 4.2A 的 bounded contract；没有传入 `state/everything/viewModel`，也没有在 View 重算 HomePage 业务派生。
+- Href strategy: `opcHref` 仍只存在于 `app/page.js`。HomePage 预计算 `projects/activeProjects/closingProjects/newTask/knowledgeReview/runs` 六个 scalar 与 `taskById/projectById/runById` 三个有限 map；PersonalTaskCard 仅接收 `projectTaskHref` / `latestRunHref` 两个显式 display href。没有复制 route helper、传 builder function 或创建 router registry，最终 visual/browser href 行为保持一致。
+- Mechanical DOM contract: Hero + Today 仍为两个 sibling section，顺序为 Hero → `#today`，两处独立 `hidden` 保持；原生元素 `87`、className attrs `46`、direct Link `14`、direct aria `8`、hidden roots `2`、direct form/action `0/0` 的数量与顺序一致。TaskCard、NewTaskDialog、EmptyState 在仅归一化组件名和两处 href prop 后与基线函数体逐字等价；action/formAction、hidden input、name、aria、className、可见文案和 component occurrence 序列未变。
+- Runtime assertions: Personal Today `390/1024/1440` 均验证 greeting、今日重点、compact TaskCard、DashboardPlanningBoard、项目进展、近期 Codex 执行；真实 click `＋ 新建任务` 后 dialog 与 TaskEditorForm 可见，再真实 click `关闭新建任务` 恢复关闭。Personal Projects `390/1440` 验证 full PersonalTaskCard 可见；没有提交任务或产生写操作。
+- Architecture audit: `app/components/lib` 静态 import graph circular imports `0`；四个新组件均为 Server Component，无新增 `use client` boundary；leaf 反向 import `app/page.js` `0`；new dependency hub / generic abstraction / Context / barrel `NONE`。`TASK_STATUS_LABELS` 保持唯一实现并由 `PersonalTaskCard.js` 导出给 Today 与 page planning/Projects 使用；`RUN_STATUS_LABELS` 与 `projectFor` 作为 Today-only local dependency 移入 PersonalTodayView。
+- CSS modification: `NONE`。五个产品 CSS SHA-256 保持：globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；IA overrides `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- Frozen View verification: `PersonalReviewView.js` SHA-256 `23ec18df8b083d759c7111aa9d4dc077d44dd45e4e015b6b74a55617ba4249b2`；`PersonalContentView.js` `c60e64685ef6ed1518bd1c849512e30a9a50d80d700fd296632e7190b896611d`；`PersonalRunsView.js` `1b18984ce8fb0b4b284beeb2e9ec809fc81da148a7f54321805fa015374ff44e`，三者 diff `NONE`。
+- `npm test`: final required run `117/117 PASS`。隔离 worktree 首次未接入依赖时只发现 104 个测试并因缺少 `@larksuiteoapi/node-sdk` 失败；接入同一主 checkout 的既有 node_modules 后完整门禁通过，该环境链接未提交。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390px Task Drawer →“提交工作结果”真实 pointer click 保持通过。
+- `npm run test:visual`: `42 passed / 12 matrix skipped`；38 PNG diff `0`，6 computed-style contracts PASS，snapshot update `NONE`。Canonical/isolated Personal fixture SHA-256 均为 `927d20544666e21ea1caa11f80db559ea793e5c593dd577e4ba830d3b084816e`；仅测试运行期间使用 canonical absolute fixture path，配置已恢复且 diff `NONE`。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Behavior modification: `NONE`。Visual modification: `NONE`。CSS modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。Component architecture modification: `YES`。
+- Phase 4.3 re-evaluation: Projects 是下一项合理候选，但包含 Project lifecycle、timeline、dependency、closeout 与 full TaskCard consumer，必须另做 contract audit 与独立批准；本轮未执行。Remaining blockers: Phase 4.2B 范围内 `NONE`；既有 absolute fixture path/cross-OS font raster 可移植性限制仍在。
+
 ## Phase 4.2A — Personal Today Extraction Contract Audit（2026-08-24）
 
 - PHASE 4.2A VERDICT: `READY FOR EXTRACTION`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `168b97c6ed1188560698293283afc7a75740311a`。本轮只读审计；未修改产品源码、测试、CSS、actions、lib、database、migration 或 snapshots，未执行 Phase 4.2B。
