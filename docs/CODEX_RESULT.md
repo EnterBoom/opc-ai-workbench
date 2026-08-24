@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.1 — Foundation CSS Mechanical Extraction（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `fcaf97b97ebba30b5e00ea45e89e8704f5d86559`；implementation commit: `166266bddc325c1959f490f093d51096499510d7`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.2。
+- Exact migrated range: 原 `app/globals.css:1–43`，即第一套 `:root`、`* { box-sizing }`、html margin/padding、body margin/padding/font/background/color/font smoothing，逐字移动到 `app/styles/foundation.css:1–43`。第二套 root、late body/typography/form、Button/Card、Workspace shell/nav、Today、Projects、Task Drawer 和 media 均未触碰。
+- Loading strategy: `app/layout.js` 按 `./styles/foundation.css` → `./globals.css` 明确导入。选择 Root Layout 双 import，避免引入 `@layer`、PostCSS 改造或新的 CSS entry framework，并允许直接核对 Next production manifest/HTML 的实际 chunk 顺序。
+- Mechanical equivalence: 迁移前 `globals.css:1–43` 与迁移后 `foundation.css` 都是 `43` 行、`943` bytes、SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`。`foundation.css + globals.css` 的 SHA-256 为 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`，与迁移前完整 globals 逐字节一致；selector/declaration/property/value/order 无变化。
+- Emitted CSS order proof: production build 输出 foundation `static/css/ac1509c488f80e5d.css` 后接 globals `static/css/bbb13c3cceedaef0.css`；该顺序同时出现在 `app-build-manifest.json` 与实际生成 HTML stylesheet links。Foundation marker offset 为 first root `0` → box-sizing `511` → html base `540` → body base `564`；globals 从 `.compliance-footer` offset `0` 开始，第二套 root 在 `89260`，因此仍晚于第一套 root 与原 globals 前置规则。
+- CSS metrics: `globals.css` 从 `7,242` 行 / `129,155` bytes 降为 `7,199` 行 / `128,212` bytes；`foundation.css` 为 `43` 行 / `943` bytes；总计仍为 `7,242` 行 / `129,155` bytes。聚合 rule node `1,219`、selector entry `1,542`、unique selector `1,151`、duplicate exact selector `256`、declaration `3,626`、media block `18`、`!important` `13`，全部不变。
+- Visual acceptance: 原有 `21` 张 PNG 全部匹配，screenshot diff `0`；`3` 份 computed-style contract 全部 PASS，未执行 update-snapshots。390px Bottom Nav `z-index:60`、Task Drawer `70`；desktop Nav `30`、Drawer `40` 保持不变。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`，并完成 emitted CSS order 验证。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer →“提交工作结果”真实 pointer click、pageerror `0`、console error `0`、ReferenceError `0`、新增 horizontal overflow `0`。
+- `npm run test:visual`: `22 passed / 8 matrix skip`；baseline diff `0`，computed-style 全部匹配。
+- Changed files: `app/styles/foundation.css`, `app/globals.css`, `app/layout.js`, `docs/CSS_OWNERSHIP_MAP.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。Migration/dependency/data change: `NONE`。
+- 行为修改：`NONE`。视觉修改：`NONE`。
+- Remaining blockers: Phase 3.2 未开始且需要独立批准；个人 Workspace/legacy screenshot coverage、Unknown/shared CSS runtime confirmation 与跨 OS/CI baseline 仍是既有后续项，不影响 Phase 3.1 closure。
+
 ## Frontend Stabilization Phase 3.0 — Visual Baseline & CSS Ownership Map（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；production UI baseline: `d35b568fb96606ada6fcf296ce63f2777796cfec`。本轮只建立视觉/样式 contract、ownership map 与 migration plan；未修改 `app/globals.css`、产品 JSX、DOM、className、视觉、业务逻辑、action、lib、数据库或 Migration，未部署阿里云、未合并 `main`、未执行实际 CSS migration。
