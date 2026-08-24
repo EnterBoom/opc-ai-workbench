@@ -1,5 +1,24 @@
 # Codex Execution Result
 
+## Infrastructure Migration A0 — Supabase Canada → Alibaba Cloud Read-only Audit（2026-08-24）
+
+- Branch: `codex/infra-supabase-aliyun-migration`；scope: `docs only`；production data migration/deployment/config/DNS/Nginx/env/service restart/key rotation/user change: `NONE`。
+- Source audit used PostgreSQL `default_transaction_read_only=on` plus explicit `BEGIN READ ONLY`; only counts/catalog metadata were queried. Secret values, row content, password hashes, tokens and cookies were not printed or committed.
+- Live source: Canada / `ca-central-1`, PostgreSQL `17.6`, Auth users `55`, identities `57`, sessions `101`, refresh tokens `104` (`101` not revoked), profiles `55`, workspaces `60`, workspace_members `109`, departments `21`, projects `9`, tasks `41`。
+- Database metadata: public tables `45`, indexes `83`, foreign keys `106`, RLS `45/45`, policies `89`, public functions `50`, `opc_private` functions `2`, non-internal public triggers `22`, storage buckets/objects `0/0`, Realtime publication tables `0`, migrations `001–018`。
+- Earlier approximate trigger inventory `41` was not confirmed; current catalog baseline is `22` non-internal public triggers (`422` internal constraint triggers excluded).
+- Auth config: email provider/password and Work OS email OTP path enabled; public signup, phone provider, all Supabase social OAuth, SAML, passkeys and anonymous Auth disabled; MFA factors `0`. Feishu SSO is application-owned, then provisions a Supabase session.
+- Application cutover variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; `OPC_DATA_BACKEND` remains `supabase`. Current code's Bearer-key behavior requires legacy anon/service-role JWT compatibility for the first zero-code cutover; opaque key migration is a separate tested change.
+- Public Alibaba checks: HTTPS health `200`, HTTP→HTTPS `301`, ports `22/80/443` reachable; `3000/3002/3310/5432/6543/8000/8443` closed or filtered externally. No port was opened.
+- Host internal inventory: `BLOCKED`. The previously authorized one-time key remains revoked; current SSH returned `Permission denied (publickey)`. Existing Alibaba Workbench tabs could not be claimed and a fresh read-only console tab timed out. Current CPU/RAM/swap/disk/IO/OS/Docker/services/internal-listener facts were not inferred from old records.
+- Platform Edge Function count and custom SMTP state: `BLOCKED` for independent re-verification; repository Edge Functions `0`, storage `0`, Realtime use `0`.
+- Final recommendation: `DEDICATED ECS`, initial `4 vCPU / 16 GB / 100 GB encrypted ESSD PL1`, pinned PostgreSQL 17 + Envoy stack, no public PostgreSQL/Studio/admin ports, Analytics/Vector not enabled.
+- Required migration path: official `roles.sql` + `schema.sql` + `data.sql` through `supabase db dump`; short write freeze; no long-term dual write; old sessions not preserved; source retained unchanged for a 7-day rollback window.
+- `npm test`: `116/116 PASS`；`npm run build`: `PASS`。
+- Migration status: `NONE / NOT_APPLIED`；production deployment and A1 staging: `NOT_PERFORMED`。
+- INFRA A0 VERDICT: `DESIGN COMPLETE / SOURCE AUDIT PASS / HOST INTERNAL AUDIT BLOCKED`; A1 must first close current host numeric inventory and Platform Edge Function verification, then prepare isolated staging only.
+- Deliverables: `docs/infra/SUPABASE_ALIYUN_MIGRATION_AUDIT.md`, `docs/infra/SUPABASE_ALIYUN_MIGRATION_PLAN.md`, `docs/CODEX_RESULT.md`。
+
 ## Frontend Stabilization Phase 3.4 — Light Operating System CSS Stratum Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `ce115215c8327b7890949478242c1293d01eb27a`；implementation commit: `afead7ffe0b974b9ff9897b8973ed43a7590d44b`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.5。
