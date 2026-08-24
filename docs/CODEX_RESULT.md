@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Frontend Stabilization Phase 3.2 — Terminal IA Override Stratum Extraction（2026-08-24）
+
+- Branch: `codex/opc-role-work-loop-ui`；base SHA: `73e6a5682657b458279bb8f3ea85cb4c23da67e8`；implementation commit: `a3b2332efaf3c4aacaa950a9ea3b5b1b5ac3bede`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.3。
+- Exact migrated range: Phase 3.1 后 `app/globals.css:6897–7199` 的完整连续 EOF block，从 Work OS IA 注释到文件末尾，共同移动 Today command/daily plan、Review history/growth、Workflow settings/status/policy/bindings、AI provider、1100/720 media 与 mobile nav final columns 到 `app/styles/work-os-ia-overrides.css:1–303`。没有选择性移动、删除、合并、改名或重排。
+- Loading strategy: `app/layout.js` 按 `./styles/foundation.css` → `./globals.css` → `./styles/work-os-ia-overrides.css` 显式导入；IA overrides 继续是整个应用 cascade 的最后 stratum。除新增必要 import 外 layout 无其他修改。
+- Mechanical equivalence: 迁移前尾层与迁移后 IA 文件均为 `303` 行、`5,703` bytes、SHA-256 `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。`foundation + globals + IA` 的 SHA-256 为 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`，与 Phase 3.0 聚合 CSS 逐字节一致；selector/rule/declaration/media/value/order 无变化。
+- Emitted CSS order proof: production build manifest 与实际 HTML stylesheet links 均为 foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/40575fa137dbc95c.css` → IA `static/css/bd901cbb018e9329.css`。Globals 中 second root offset `89260`、Company pilot `.report-action-card` `94196`；IA 从 `.today-command-surface` offset `0` 开始，workflow marker `2091`、720px mobile nav final winner `4114`，因此第二套 root/Company pilot 仍在 IA 前，IA 确为最后 winner layer。
+- CSS metrics: `globals.css` 从 `6,896` 行 / `122,509` bytes 降为 `6,593` 行 / `116,806` bytes；`work-os-ia-overrides.css` 为 `303` 行 / `5,703` bytes；`foundation.css` 保持 `43` 行 / `943` bytes；总计仍为 `7,242` 行 / `129,155` bytes。聚合 rule node `1,219`、selector entry `1,542`、unique selector `1,151`、duplicate exact selector `256`、declaration `3,626`、media block `18`、`!important` `13`，全部不变。
+- Visual acceptance: 原有 `21` 张 PNG 全部匹配，screenshot diff `0`，未执行 update-snapshots；`3` 份 computed-style contract 全部 PASS。390px Bottom Nav、workspace nav columns、Today、Drawer layering、Result Dialog、Workflow Settings 均无 diff。
+- `npm test`: `116/116 PASS`。
+- `npm run build`: `PASS`，并完成 emitted CSS 三层顺序验证。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer →“提交工作结果”真实 pointer click、pageerror `0`、console error `0`、ReferenceError `0`、新增 horizontal overflow `0`。
+- `npm run test:visual`: `22 passed / 8 matrix skip`；baseline diff `0`，computed-style 全部匹配。
+- Changed files: `app/styles/work-os-ia-overrides.css`, `app/globals.css`, `app/layout.js`, `docs/CSS_OWNERSHIP_MAP.md`, `docs/PHASE3_CSS_PLAN.md`, `docs/CODEX_RESULT.md`。Foundation content、snapshot、dependency、Server Action、数据库、Migration、Supabase change: `NONE`。
+- 行为修改：`NONE`。视觉修改：`NONE`。
+- Remaining blockers: Phase 3.3 未开始且需要独立批准；个人 Workspace/legacy screenshot coverage、Unknown/shared CSS runtime confirmation 与跨 OS/CI baseline 仍是既有后续项，不影响 Phase 3.2 closure。
+
 ## Frontend Stabilization Phase 3.1 — Foundation CSS Mechanical Extraction（2026-08-24）
 
 - Branch: `codex/opc-role-work-loop-ui`；base SHA: `fcaf97b97ebba30b5e00ea45e89e8704f5d86559`；implementation commit: `166266bddc325c1959f490f093d51096499510d7`；production stable baseline remains `d35b568fb96606ada6fcf296ce63f2777796cfec`。未部署阿里云、未合并 `main`、未开始 Phase 3.2。
