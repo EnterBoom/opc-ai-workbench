@@ -6,9 +6,10 @@ import {
 import { FormDialog } from "@/components/FormDialog";
 import { TopNav } from "@/components/TopNav";
 import { ProjectsView } from "@/components/team-workspace/ProjectsView";
+import { ReviewView } from "@/components/team-workspace/ReviewView";
 import { TodayView } from "@/components/team-workspace/TodayView";
+import { ToolsView } from "@/components/team-workspace/ToolsView";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
-import { buildDailyReview, buildWeeklyReview } from "@/lib/review.mjs";
 
 const ROLE_LABELS = { owner: "负责人", admin: "管理员", member: "成员" };
 const TASK_STATUS_LABELS = {
@@ -266,240 +267,7 @@ function MemberCheckboxPicker({
   );
 }
 
-function ToolsView({ state }) {
-  const configured = Boolean(
-    process.env.SALES_ASSISTANT_URL &&
-      process.env.SALES_ASSISTANT_SIGNING_SECRET,
-  );
-  const canManageWorkflows =
-    ["owner", "admin"].includes(state.role) ||
-    state.managementScope?.businessRole === "boss";
-  const canViewManagement =
-    ["owner", "admin"].includes(state.role) ||
-    state.managementScope?.businessRole === "boss" ||
-    (state.managementScope?.directReportIds || []).length > 0;
-  return (
-    <section className="workspace-section">
-      <div className="section-heading workspace-page-heading">
-        <div>
-          <div className="eyebrow">工具库</div>
-          <h1>需要时再调用</h1>
-          <p className="section-note">
-            工具不会自动读取全部工作数据。只有你主动打开时，系统才传递当前项目的最小上下文。
-          </p>
-        </div>
-      </div>
-      <div className="tool-shortcuts">
-        {canViewManagement ? (
-          <Link
-            className="tool-shortcut"
-            href={`/management/${state.workspaceId}`}
-          >
-            <span>管理态势</span>
-            <strong>查看日报完成度、主线风险与成长轨迹 →</strong>
-          </Link>
-        ) : null}
-        <Link
-          className="tool-shortcut"
-          href={`/settings/members?team=${state.workspaceId}`}
-        >
-          <span>团队成员</span>
-          <strong>岗位、部门、直属上级与业务身份 →</strong>
-        </Link>
-        <Link
-          className="tool-shortcut"
-          href={`/settings/integrations?team=${state.workspaceId}`}
-        >
-          <span>账号与绑定</span>
-          <strong>飞书、登录和外部服务状态 →</strong>
-        </Link>
-        {canManageWorkflows ? (
-          <Link
-            className="tool-shortcut"
-            href={`/settings/workflows?team=${state.workspaceId}`}
-          >
-            <span>工作协同规则</span>
-            <strong>飞书问询、提醒、截止与汇总范围 →</strong>
-          </Link>
-        ) : null}
-        <Link className="tool-shortcut" href={href(state.workspaceId, "knowledge")}>
-          <span>知识库</span>
-          <strong>查看团队知识与任务上下文 →</strong>
-        </Link>
-        <Link className="tool-shortcut" href={href(state.workspaceId, "runs")}>
-          <span>执行记录</span>
-          <strong>查看 Runner 与工作证据 →</strong>
-        </Link>
-      </div>
-      <article className="card tool-library-card">
-        <div>
-          <span className="tool-kicker">转化工具</span>
-          <h2>销售 AI 实时助手</h2>
-          <p>
-            实时语音识别、销售提示、通话复盘与案例候选。客户和通话数据仍保存在销售助手自己的服务中。
-          </p>
-        </div>
-        <div className="tool-project-links">
-          {configured ? (
-            state.projects
-              .filter((project) =>
-                ["active", "waiting"].includes(project.status),
-              )
-              .map((project) => (
-                <Link
-                  className="button"
-                  href={`/api/tools/sales-assistant?team=${state.workspaceId}&project=${project.id}`}
-                  key={project.id}
-                >
-                  在「{project.name}」中打开
-                </Link>
-              ))
-          ) : (
-            <span className="notice notice-warning">
-              服务器尚未配置销售助手地址和签名密钥。
-            </span>
-          )}
-        </div>
-      </article>
-    </section>
-  );
-}
-
 function SecondaryView({ state, view }) {
-  const growthRuns = (state.runs || []).filter(
-    (run) => run.runType === "growth",
-  );
-  if (view === "review") {
-    const daily = buildDailyReview(state);
-    const weekly = buildWeeklyReview(state);
-    const typeLabel = {
-      daily_plan: "今日计划",
-      weekly: "周报",
-      biweekly: "双周报",
-    };
-    const reports = [...(state.workReports || [])].sort((a, b) =>
-      String(b.periodEnd).localeCompare(String(a.periodEnd)),
-    );
-    return (
-      <section className="workspace-section">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">工作证据</div>
-            <h2>复盘与成长轨迹</h2>
-            <p className="section-note">
-              由工作事件与结果自动生成草稿；不修改任务与项目状态
-            </p>
-          </div>
-        </div>
-        <div className="team-today-grid">
-          <section className="card dashboard-focus-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">日</span>
-                <h2>今日复盘 · {daily.date}</h2>
-              </div>
-              <span>{daily.evidence.length} 条依据</span>
-            </div>
-            <div className="review-body">
-              <p>{daily.summary}</p>
-              {daily.blockers.length ? (
-                <p>
-                  <strong>阻塞：</strong>
-                  {daily.blockers.join("；")}
-                </p>
-              ) : null}
-              {daily.nextActions.length ? (
-                <p>
-                  <strong>下一步：</strong>
-                  {daily.nextActions.join("；")}
-                </p>
-              ) : null}
-              {daily.evidence.length ? (
-                <ul>
-                  {daily.evidence.slice(0, 12).map((item) => (
-                    <li key={item.ref}>{item.text}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="empty-state">今天还没有可复盘的工作记录。</p>
-              )}
-            </div>
-          </section>
-          <section className="card dashboard-focus-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">周</span>
-                <h2>本周复盘 · {weekly.range}</h2>
-              </div>
-              <span>{weekly.evidenceCount} 条事件</span>
-            </div>
-            <div className="review-body">
-              <p>{weekly.summary}</p>
-              {weekly.completed.length ? (
-                <p>
-                  <strong>完成：</strong>
-                  {weekly.completed.join("、")}
-                </p>
-              ) : null}
-              {weekly.recurringBlockers.length ? (
-                <p>
-                  <strong>反复阻塞：</strong>
-                  {weekly.recurringBlockers.join("、")}
-                </p>
-              ) : null}
-            </div>
-          </section>
-          <section className="card dashboard-focus-panel review-history-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">档</span>
-                <h2>正式提交记录</h2>
-              </div>
-              <span>{reports.length} 份</span>
-            </div>
-            <div className="report-history-list">
-              {reports.length ? reports.map((report) => (
-                <article key={report.id}>
-                  <div>
-                    <span className={`status-pill status-${report.status}`}>
-                      {report.status === "draft" ? "草稿" : report.status === "late" ? "迟交" : "已提交"}
-                    </span>
-                    <strong>{typeLabel[report.reportType]} · {memberName(state.members, report.userId)}</strong>
-                  </div>
-                  <time>{report.periodStart} 至 {report.periodEnd}</time>
-                  <pre>{report.content}</pre>
-                  {report.workflowState?.revisions?.length ? (
-                    <small>已保留 {report.workflowState.revisions.length} 次修订记录</small>
-                  ) : null}
-                </article>
-              )) : <p className="empty-state">还没有正式日报或周报。</p>}
-            </div>
-          </section>
-          <section className="card dashboard-focus-panel review-growth-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="panel-index">AI</span>
-                <h2>证据式成长建议</h2>
-              </div>
-              <span>{growthRuns.length} 次</span>
-            </div>
-            <div className="growth-track-list">
-              {growthRuns.length ? growthRuns.map((run) => (
-                <article className="growth-track-item" key={run.id}>
-                  <div>
-                    <span>{run.completedAt?.slice(0, 10) || "本期"}</span>
-                    <h3>{memberName(state.members, run.subjectUserId)}</h3>
-                  </div>
-                  <p>{run.summary || "暂无建议"}</p>
-                  {run.artifact?.evidenceRefs?.length ? <small>{run.artifact.evidenceRefs.length} 条可追溯证据</small> : null}
-                </article>
-              )) : <p className="empty-state">正式提交日报后，这里会出现成长建议。</p>}
-            </div>
-          </section>
-        </div>
-      </section>
-    );
-  }
   if (view === "content")
     return (
       <section className="workspace-section">
@@ -669,8 +437,10 @@ export function TeamWorkspace({
             CommentThread={CommentThread}
             taskStatusLabels={TASK_STATUS_LABELS}
           />
+        ) : currentView === "review" ? (
+          <ReviewView state={state} memberName={memberName} />
         ) : currentView === "tools" ? (
-          <ToolsView state={state} />
+          <ToolsView state={state} href={href} />
         ) : (
           <SecondaryView state={state} view={currentView} />
         )}
