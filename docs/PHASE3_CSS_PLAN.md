@@ -28,7 +28,11 @@ Rollback criteria：任何 screenshot diff、computed-style diff、runtime/conso
 
 ## Phase 3.2 — Freeze and extract the terminal IA patch stratum
 
-**Next recommendation only — NOT_STARTED。** Phase 3.2 继续保持独立审批；不要因为 Phase 3.1 通过就自动迁移尾部规则。
+**Status: COMPLETED / PASS（2026-08-24）**
+
+实际结果：Phase 3.1 后的连续尾层 `globals.css:6897–7199` 已逐字移动到 `app/styles/work-os-ia-overrides.css:1–303`；Root Layout 以 foundation → globals → IA overrides 顺序导入。迁移前后尾层均为 303 行、5,703 bytes、SHA-256 `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`；三文件拼接后与 Phase 3.0 完整聚合 CSS 逐字节同 hash，聚合指标不变。
+
+构建证据：production manifest 和实际 HTML 都按 foundation chunk → globals chunk → IA chunk 输出；第二套 root 与 Company pilot 继续位于 globals，IA chunk 最后加载。21 张 PNG diff `0`，3 份 computed-style contract 全部匹配。
 
 移动：仅把连续尾部 `6940–7242` 作为 `Work OS IA overrides` 独立文件，仍加载在所有其他 CSS 之后。
 
@@ -41,6 +45,8 @@ Rollback criteria：任何 screenshot diff、computed-style diff、runtime/conso
 Rollback criteria：nav columns、mobile z-index、Today/Review/Settings 任一 diff，或最终 winner 与 ownership map 不同。
 
 ## Phase 3.3 — Company pilot stratum
+
+**Next recommendation only — NOT_STARTED。** 如独立批准，当前实际候选范围是 `app/globals.css:6656–6896`（Phase 3.0 原坐标 6699–6939）；本轮没有移动或修改该 block。
 
 移动：连续 `6699–6939` 的 reports、delivery、tool library 与其 900/620 media，加载在 Phase 3.2 文件之前、legacy/light layer 之后。
 

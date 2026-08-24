@@ -5,13 +5,19 @@
 分支：`codex/opc-role-work-loop-ui`
 
 生产 UI 基线：`d35b568fb96606ada6fcf296ce63f2777796cfec`
-分析文件：`app/styles/foundation.css`，SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；`app/globals.css`，SHA-256 `b23bab251c540245d340a7532413a2bb0d89c8da988242818ae20bb3540a1812`
+分析文件：`app/styles/foundation.css`，SHA-256 `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；`app/globals.css`，SHA-256 `701575672fa8ed5623dee03bcda5f907fed7322fe9607573716d7a13a74c4cfc`；`app/styles/work-os-ia-overrides.css`，SHA-256 `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`
 
-Phase 3.1 已将原 `globals.css:1–43` 机械迁移到 `app/styles/foundation.css`。两个文件按 foundation → globals 加载；拼接后的 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。没有修改、合并或删除任何 CSS declaration。
+Phase 3.1 已将原 `globals.css:1–43` 机械迁移到 `app/styles/foundation.css`。Phase 3.2 已将当时的连续尾层 `globals.css:6897–7199` 机械迁移到 `app/styles/work-os-ia-overrides.css`。三个文件按 foundation → globals → IA overrides 加载；拼接后的 SHA-256 仍为 Phase 3.0 的 `95873f7d42e284b64f123652ada0f86e8a201fb51df63e69103c8aebf5cc05dd`。没有修改、合并或删除任何 CSS declaration。
 
 ## 1. Inventory 口径
 
-PostCSS 对两个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。单文件现状为 `foundation.css` 43 行 / 943 bytes，`globals.css` 7,199 行 / 128,212 bytes。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面除 Foundation A 外的 detailed line references 保留 Phase 3.0 原始坐标，当前 `globals.css` 物理行号为原坐标减 43。
+PostCSS 对三个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule node、1,542 个 selector entry、1,151 个 unique selector、256 个重复 exact selector、3,626 条 declaration、13 个 `!important`、18 个 media block。单文件现状为 `foundation.css` 43 行 / 943 bytes，`globals.css` 6,896 行 / 122,509 bytes，`work-os-ia-overrides.css` 303 行 / 5,703 bytes。规则可能同时属于一个业务 ownership 和一个 responsive ownership；下面 detailed line references 仍保留 Phase 3.0 原始坐标，已迁移尾层的实际 owner 见 Phase 3.2 记录。
+
+### Phase 3.2 migrated ownership
+
+| Stratum | Owner | 原 Phase 3.1 物理范围 | 内容 / dependency | 状态 |
+|---|---|---:|---|---|
+| Work OS IA EOF layer | `app/styles/work-os-ia-overrides.css:1–303` | `app/globals.css:6897–7199` | Today command/daily plan、Review history/growth、Workflow settings/policy/bindings、AI provider、1100/720 media，以及 mobile nav 最终 columns winner | **Phase 3.2 migrated**；仍是整个 cascade 最后一层 |
 
 ## 2. Ownership groups
 
@@ -62,7 +68,7 @@ PostCSS 对两个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 
 ## 4. Source order / cascade map
 
-`app/layout.js` 当前按 `./styles/foundation.css` → `./globals.css` 加载。Next production build 输出两个 CSS chunk，manifest 与实际 HTML link 顺序均为 foundation 在前、globals 在后。
+`app/layout.js` 当前按 `./styles/foundation.css` → `./globals.css` → `./styles/work-os-ia-overrides.css` 加载。Next production build 输出三个 CSS chunk，manifest 与实际 HTML link 顺序均与此一致。
 
 | 当前顺序 | 内容 | 风险 |
 |---|---|---|
@@ -73,7 +79,7 @@ PostCSS 对两个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 | `globals.css:5576–5970` | 960/1100/620 responsive append | 早于后写 light base，部分同 specificity rule 被后续规则反向覆盖 |
 | `globals.css:5971–6655` | 第二套 root、base typography/form、light shell/nav/cards、Today/Project、1100/960/720、reduced-motion | 当前视觉系统主要 winner 层 |
 | `globals.css:6656–6896` | Company pilot reports/delivery/tools + 900/620 media | Settings/Review/Projects/Tools 共享 |
-| `globals.css:6897–7199` | Work OS IA EOF patches + 1100/720 media | 最后 winner 层；禁止继续无归属 append |
+| `work-os-ia-overrides.css:1–303` | Work OS IA EOF patches + 1100/720 media | Phase 3.2 owner；继续是最后 winner 层，禁止无归属 append |
 
 ### Phase 3.1 emitted order proof
 
@@ -81,6 +87,12 @@ PostCSS 对两个 CSS 文件的聚合统计仍为：7,242 行、1,219 个 rule n
 - Foundation emitted markers：第一套 root offset `0` → box-sizing `511` → html base `540` → body base `564`。
 - Globals emitted markers：原后续首条 `.compliance-footer` offset `0`；workspace-nav `5528`；第二套 root `89260`。
 - Production HTML 的 stylesheet link index 为 foundation `207`、globals `300`。因此第一套 root/base 继续先于 globals 全部规则，第二套 root 继续晚于第一套。
+
+### Phase 3.2 emitted order proof
+
+- `app-build-manifest.json` 与 production HTML：foundation `static/css/ac1509c488f80e5d.css` → globals `static/css/40575fa137dbc95c.css` → IA `static/css/bd901cbb018e9329.css`。
+- Globals emitted markers：原后续首条规则 offset `0`；第二套 root `89260`；Company pilot `.report-action-card` `94196`；均位于 IA chunk 之前。
+- IA emitted markers：`.today-command-surface` offset `0`；workflow status `2091`；720px mobile nav auto-fit winner `4114`。IA chunk 是 manifest/HTML 的最后 stylesheet。
 
 ### 必须保持 source order 的高风险 rule groups
 

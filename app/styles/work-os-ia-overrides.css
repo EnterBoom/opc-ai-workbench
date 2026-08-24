@@ -1,0 +1,303 @@
+/* Work OS information architecture: work stays in the workspace; orchestration stays in settings. */
+.today-command-surface {
+  align-items: start;
+  padding: 24px 26px 0;
+  box-shadow: none;
+}
+
+.daily-plan-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 4px -26px 0;
+  padding: 20px 26px 24px;
+  border-top: 1px solid #d9e2dc;
+  background: #fff;
+}
+
+.daily-plan-panel > header,
+.daily-plan-meta,
+.workflow-rule > summary,
+.workflow-binding-list > div,
+.report-history-list article > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-plan-panel > header {
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.daily-plan-panel > header > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily-plan-panel h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.daily-plan-panel textarea,
+.daily-plan-content,
+.report-history-list pre {
+  width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.daily-plan-content {
+  padding: 2px 0 16px;
+}
+
+.daily-plan-meta {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.daily-plan-revision {
+  margin-top: 14px;
+}
+
+.daily-plan-revision > summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.daily-plan-revision form {
+  margin-top: 12px;
+}
+
+.team-today-grid {
+  gap: 0 22px;
+  border-top: 1px solid #dce2dc;
+}
+
+.team-today-grid > .dashboard-focus-panel,
+.team-today-grid > .quest-lane {
+  padding: 20px 0 24px;
+  border: 0;
+  border-bottom: 1px solid #e3e7e3;
+  border-radius: 0;
+  background: transparent;
+}
+
+.team-today-grid > .dashboard-focus-panel:hover,
+.team-today-grid > .quest-lane:hover {
+  border-color: #d3dbd5;
+  box-shadow: none;
+}
+
+.review-history-panel,
+.review-growth-panel {
+  grid-column: 1 / -1 !important;
+}
+
+.report-history-list,
+.workflow-rule-list,
+.workflow-binding-list {
+  display: grid;
+  gap: 0;
+}
+
+.report-history-list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-history-list article:last-child {
+  border-bottom: 0;
+}
+
+.report-history-list article > div:first-child {
+  justify-content: flex-start;
+}
+
+.report-history-list pre,
+.report-history-list article > small {
+  grid-column: 1 / -1;
+}
+
+.report-history-list time,
+.report-history-list small {
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.settings-workflow-shell {
+  max-width: 1120px;
+}
+
+.workflow-status-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 150px)) minmax(260px, 1fr);
+  align-items: center;
+  gap: 0;
+  margin-bottom: 22px;
+  border-block: 1px solid var(--line);
+}
+
+.workflow-status-strip > div {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-right: 1px solid var(--line);
+}
+
+.workflow-status-strip small,
+.workflow-status-strip p {
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.workflow-status-strip strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.workflow-status-strip p {
+  margin: 0;
+  padding: 16px 18px;
+}
+
+.workflow-rule {
+  border-bottom: 1px solid var(--line);
+}
+
+.workflow-rule > summary {
+  min-height: 68px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.workflow-rule > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workflow-rule > summary > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.workflow-rule > summary small,
+.workflow-rule > summary > span:last-child {
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.workflow-rule-new > summary {
+  color: var(--accent-strong);
+}
+
+.workflow-policy-form {
+  display: grid;
+  gap: 16px;
+  padding: 4px 0 24px;
+}
+
+.workflow-policy-main,
+.workflow-time-row,
+.workflow-audience-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.workflow-policy-main {
+  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.7fr) minmax(160px, 0.8fr);
+}
+
+.workflow-time-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.workflow-audience-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workflow-policy-form > .button {
+  justify-self: start;
+}
+
+.workflow-binding-list {
+  margin-top: 30px;
+}
+
+.workflow-binding-list .subsection-heading {
+  margin-bottom: 8px;
+}
+
+.workflow-binding-list > div:not(.subsection-heading) {
+  min-height: 52px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ai-provider-settings {
+  margin-top: 18px;
+}
+
+@media (max-width: 1100px) {
+  .workflow-status-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workflow-status-strip p {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+  .workflow-policy-main,
+  .workflow-time-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace-nav .nav-links {
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  }
+  .today-command-surface {
+    padding: 18px 16px 0;
+  }
+  .daily-plan-panel {
+    margin-inline: -16px;
+    padding: 18px 16px 20px;
+  }
+  .daily-plan-panel > header,
+  .daily-plan-panel > header > div,
+  .daily-plan-meta,
+  .workflow-rule > summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .workflow-status-strip,
+  .workflow-policy-main,
+  .workflow-time-row,
+  .workflow-audience-grid,
+  .report-history-list article {
+    grid-template-columns: 1fr;
+  }
+  .workflow-status-strip > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .report-history-list time,
+  .report-history-list pre,
+  .report-history-list article > small {
+    grid-column: 1;
+  }
+  .weekday-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

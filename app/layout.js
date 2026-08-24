@@ -1,5 +1,6 @@
 import "./styles/foundation.css";
 import "./globals.css";
+import "./styles/work-os-ia-overrides.css";
 
 export const metadata = {
   title: "珠峰 AI Work OS",
