@@ -66,6 +66,18 @@ Knowledge 有 11 个 direct action occurrence、9 个 unique actions和18个 Lin
 
 Phase 4.4B 需要独立批准；本轮未执行 extraction。
 
+## 4.4B — Personal Knowledge extraction
+
+**Status: COMPLETED / PASS（2026-08-25）**
+
+按 4.4A 固定边界，将完整 Personal Knowledge root机械移动到单一 Server Component `PersonalKnowledgeView`。HomePage继续拥有 searchParams、knowledge/review/document mode validation、workspace/data loading、active batch、locked-source/available-intake derivation和全部 direct href construction；View只消费 bounded domain groups。
+
+`app/page.js` 从 `954` 行降至 `540` 行。Knowledge的 230 个 native elements、114 个 className、18 个 Link、11/9 action contract、全部 form fields/hidden values和 local/workspace条件保持；Knowledge-only `documentReviewGroup` 与 validated-state display filtering作为 file-local pure logic原样移动。单条 intake promote 的 pre-existing workspace latent mismatch明确保留，未修复。
+
+Personal Knowledge 390/1440 增加 heading、overview、action grid、inventory、confirmed module count和四个 exact href只读断言；不提交任何 action，38 张 PNG与6个 computed contract保持 diff 0。
+
+Phase 4.5 重新评估：HomePage当前已主要承担 loading、routing、business derivation、href construction和 View dispatch。没有需要立即抽取的产品 UI大块；Phase 4.5 不应直接做 generic orchestration framework。若继续，应先做独立 closure/ownership audit，再决定是否存在一个可量化的 bounded cleanup。本轮未开始。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
@@ -76,8 +88,8 @@ Phase 4.4B 需要独立批准；本轮未执行 extraction。
 | 4.3A | Projects extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.3B | Projects extraction | COMPLETED / PASS |
 | 4.4A | Knowledge extraction contract audit | COMPLETED / READY FOR EXTRACTION |
-| 4.4B | Knowledge extraction | NOT STARTED — REQUIRES SEPARATE APPROVAL |
-| 4.5 | Personal orchestration cleanup | NOT STARTED |
+| 4.4B | Knowledge extraction | COMPLETED / PASS |
+| 4.5 | Personal orchestration cleanup | NOT STARTED — AUDIT BEFORE ACTION |
 
 后续阶段开始前必须重新核对 `app/page.js` 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；只有独立验收通过后才能进入下一阶段。
 

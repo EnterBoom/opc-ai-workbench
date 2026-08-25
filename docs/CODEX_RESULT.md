@@ -1,5 +1,28 @@
 # Codex Execution Result
 
+## Phase 4.4B — Personal Knowledge Server Component Mechanical Extraction（2026-08-25）
+
+- PHASE 4.4B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `59913e18a7ed8a878df2b2c2af1b73bfc9b9a4b6`；implementation SHA: `f214b493d15567088172839f07206ec411185fac`。Final branch HEAD为本记录之后的 documentation closure commit，精确 SHA记录在最终完成输出。未部署阿里云、未合并 `main`、未开始 Phase 4.5。
+- `app/page.js`: `954` 行 → `540` 行，减少 `414` 行。HomePage继续负责 backend/workspace loading、searchParams/routing、`knowledgeMode/reviewKind/documentGroup` validation、active batch selection、pending/locked/available intake derivation、review counts、全部 `opcHref` construction和 View dispatch。
+- 新增 `components/personal-workspace/PersonalKnowledgeView.js`：`491` 行，Server Component，无 `use client`。只复用现有 `WorkspaceTools`, `FormDialog`, `PendingSubmitButton`, `EmptyState`；new shared leaf / Context / provider / barrel / generic mode abstraction / dependency: `NONE`。
+- Props contract: `hidden`, `workspaceId`, `workspaceToolsProps`, `knowledge`, `navigation`, `counts`, `intakes`, `distillation`, `review`, `projects`, `knowledgeHrefs`。没有传 `state`, `searchParams`, route builder, everything或 giant view model。
+- Local helper ownership: `documentReviewGroup` 函数体逐字移动为 View-local non-exported helper；`documentGroupCounts` 和 `visibleReviewItems` 只基于 HomePage已验证的 navigation + review items计算，不读取 URL，不复制 helper。
+- Direct action contract: action occurrences `11` / unique actions `9`，sequence保持 apply distillation、start distillation、create intake、batch document confirm、batch intake promote、single intake promote、workspace update、document confirm、document revise、question intake、footer intake。三个 `createOpcIntakeAction` form保持独立字段/copy/return semantics。
+- Href contract: HomePage预计算 `overview`, `distill`, `organize`, `chat`, `review.{questions,documents,intakes}`, `documentGroup.{review,draft,gaps}`, `documentByPath`；View内 `opcHref` occurrence `0`。18个 Link 的 branch、className、target/rel和 visible copy序列保持，document preview继续 encoded path + `_blank/noreferrer`。
+- Mechanical contract: 搬迁前 section经仅 component props/href substitution后与新 View JSX逐字等价。DOM/form metrics保持 native `230`、className `114`、Link `18`、forms `11`、hidden inputs `18`、checkboxes `2`、textareas `6`、selects `3`、details/summary `1/1`、FormDialog `5`、PendingSubmitButton `8`、EmptyState `2`、aria `3`；action和field sequence exact。
+- High Risk static checks: organize ready/failed/other status、start/apply batch fields、distill capture、document draft/gaps batch condition、intake batch slice/remaining count、single promote、permission regex、workspace update、question hidden metadata/pending boundary、document confirm/revise、unavailable branch和 workspace/local illegal combinations全部保持。Circular imports `0`；View → app/page reverse import `0`；new client boundary `0`。
+- Pre-existing latent mismatch: `PRESERVED / NOT FIXED`。单条 intake promote UI仍未增加 `!workspaceId`，底层仍拒绝非空 workspaceId；没有隐藏按钮、改 action、改 backend或改 error handling。它只记录为 future follow-up candidate。
+- Workspace/local split: workspace private knowledge继续走 chat + `updateWorkspaceKnowledgeAction`；local Markdown继续走 distill/organize/intake/document actions；手工 workspaceId + organize/distill仍只显示 shared heading/inventory，不新增 redirect/fallback。
+- Runtime protection: Personal Knowledge 390/1440新增 `知识与 AI` heading、overview、action grid、inventory、confirmed “认识我” module count和 `知识补充/处理待确认/继续蒸馏/开始本轮整理` exact href assertions。没有填表或提交 confirm/revise/promote/create/start/apply/update action。
+- Source-of-truth safety: visual继续使用 deterministic JSON/knowledge fixture，不连接真实账号、生产 Supabase或真实个人知识库；fixture、snapshot和真实 Markdown write `NONE`。
+- CSS modification: `NONE`。SHA-256保持：globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；IA overrides `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- Frozen existing Views/leaves diff: `NONE`。PersonalToday/Projects/Content/Runs/Review、PersonalTaskCard、NewTaskDialog、EmptyState未修改。
+- `npm test`: `117/117 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`，390/1024/1440和390px Task Drawer真实 pointer click保持通过。
+- `npm run test:visual`: `42 passed / 12 skipped`；38 PNG diff `0`，6 computed contracts PASS，snapshot update `NONE`。使用未提交的 baseline-date process clock与同一只读环境/fixture；临时 clock/env link/config均已恢复或移除。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Behavior modification: `NONE`。Visual modification: `NONE`。CSS modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。Component architecture modification: `YES`。
+- Phase 4.5 re-evaluation: HomePage已主要是 loading/routing/derived-state/href/dispatch shell；没有立即需要拆的业务 UI。Phase 4.5若继续，先做独立 ownership/closure audit，不直接建立 generic orchestration abstraction。Remaining blockers: Phase 4.4B scope `NONE`；date-sensitive visual harness仍为 `KNOWN TEST PORTABILITY DEBT`。
+
 ## Phase 4.4A — Personal Knowledge Extraction Contract Audit（2026-08-25）
 
 - PHASE 4.4A VERDICT: `READY FOR EXTRACTION`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `a530a3b1129512eb4dc69e9917915e43ca24089d`。本轮为 docs-only只读审计；未修改产品源码、测试、CSS、actions、lib、fixture、snapshot、database或Migration，未执行 Phase 4.4B。
