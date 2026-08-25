@@ -317,6 +317,14 @@ Phase 5.2B目标模型已经冻结为：Page Identity → Operating Plan State �
 
 完整DOM、9个form节点、Daily Plan八状态、CSS winner/retirement、responsive、snapshot与computed contract见`docs/PHASE5_TODAY_MIGRATION_AUDIT.md`。
 
+### Phase 5.2B implemented Team Today owner
+
+`app/styles/v5/team-today.css`现为Team Today唯一V5 presentation owner：620 lines、100 rules、132 selector entries、283 declarations，132/132均以`.team-workspace-app`root开头；bare selector、`!important`、`:has()`、route/href selector与新增token均为0。
+
+实现保持`TodayView.js`SHA不变。Top 3在1440使用856px primary canvas，Quick Capture使用280px subtle utility；Plan Status、Task Map、Attention与Results改为divider-led continuous work surface。submitted closed三档full-outline/rounded均从`6/6`降至`2/2`，Plan open为`3/3`，shadow保持0，常驻pill-like semantic surface收口为1个真实status。
+
+Globals、Light OS与IA中V5已完整接管的92个current legacy rule occurrence、133个selector entry与238个declaration已同commit退役；shared Button/Form/Empty/Status/MemberPicker、Drawer/Dialog与historical dead Today selector未动。完整review见`docs/PHASE5_TODAY_IMPLEMENTATION_REVIEW.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -358,4 +366,4 @@ Snapshot update：`9 TEAM_SHELL + 2 OVERLAY_BACKDROP_ONLY` PNG，另更新3个Te
 
 Verification：`npm test 126/126 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.2A contract audit已完成，Phase 5.2B implementation `READY / NOT STARTED`。Team业务body仍保持既有视觉结构，本轮没有视觉或产品修改。
+Stop point：Phase 5.2B implementation已完成并通过；Phase 5.3 `READY / NOT STARTED`。Today产品DOM与业务逻辑未变，Drawer/Dialog与Projects仍保持原owner。

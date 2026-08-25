@@ -1,5 +1,19 @@
 # Codex Execution Result
 
+## Phase 5.2B — Team Today Command Center Implementation（2026-08-25）
+
+- PHASE 5.2B VERDICT: `PASS / TODAY COMMAND CENTER READY`。Branch/base: `codex/opc-visual-system-v5` / `0c767d5183badf516553944b83fceac215ef75e5`；implementation commit: `a1289107edd3ceb355056baf4ea84a31647b2ab9`。未merge main、未部署阿里云、未开始Phase 5.3。
+- TodayView source diff: `NONE`；迁移前后内容SHA均为`24bea0f14ed194f84ae82dc7d7ad491dca0e92b6`。actions、team-collaboration、insights、workspace-time、DOM/text/class/action/formAction/field/hidden/href/permission/Top3/Daily Plan业务逻辑均未修改。
+- 新`app/styles/v5/team-today.css`：620 lines、100 rules、132 selectors、283 declarations；root-scoped 132/132=100%，bare/`!important`/`:has`/route selector/new token均0。`app/layout.js`只在V5 Shell后增加import。
+- CSS ownership：同commit从Globals退役79 rules/113 selectors/205 declarations，Light退役3/3/7，IA退役10/17/26；总计92 rules/133 selectors/238 declarations。shared primitive、Drawer/Dialog与historical dead Today selector保持，未形成新EOF双写。
+- Visual hierarchy：Plan Status=`OPERATING BAR`；Top 3=`PRIMARY CANVAS`；Quick Capture=`UTILITY`；Task Map=`GROUPED WORK ROWS`；AI Evidence权重低于waiting operational state；Results=`EVIDENCE FOOTER`。1440为856/280px，1024 Top3→Quick单列，390保持Header→Plan→Top3→Quick→Map→Attention→Results与16px shell gutter。
+- Card Soup：390/1024/1440 submitted closed均`6/6/0 → 2/2/0`（full-outline/rounded/shadow）；Plan open `7/7 → 3/3`；pill-like desktop `3→1`、mobile `2→1`。
+- Initial no-update visual严格只有Today direct 3、Team computed 3与desktop Drawer backdrop失败；Projects/Review/Tools及全部non-Team共31张untouched PNG diff0。最终只更新3张`TODAY_COMMAND_CENTER`和1张`TODAY_BACKDROP_ONLY`；Result Dialog snapshot update 0。
+- Computed：3份Team contract新增Today九个区域与Task Row有限guards，并补Drawer/Dialog panel字段；Shell、Button、Drawer/Dialog既有值、Project card/container diff0；6/6 computed PASS。
+- Hydration #418：Trace定位到既有Personal visual helper直接改写date input与React hydration竞争。production循环可复现；style/text各80/80稳定，date input mutation第72次复现。Phase 5.0.5已有固定server clock/fixture date，因此删除重复test-only input mutation；未增加retry/sleep/错误豁免。之后full visual连续两次42/12，runtime guards 0。
+- Verification：`npm test 126/126 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`；390真实Task Row→Drawer→Result Dialog pointer flow PASS；visual run #1与#2均`42 passed / 12 skipped`；pageerror/console/ReferenceError=0，390/1024/1440 overflow=0。
+- Remaining debt：deterministic runtime只覆盖submitted Daily Plan；其他状态仍只有static action/field contract。Drawer/Dialog redesign、Projects、shared primitives与historical dead selectors未开始。
+
 ## Phase 5.2A — Team Today Command Center Visual / Interaction Migration Contract Audit（2026-08-25）
 
 - PHASE 5.2A VERDICT: `READY FOR TODAY COMMAND CENTER IMPLEMENTATION`。Branch/base: `codex/opc-visual-system-v5` / `26495436985c923328c017078f5d7d91d6886207`。Primary direction: `Precision Work OS`。本轮docs-only/read-only；未修改TodayView、CSS、JSX、tests、fixture、snapshots、actions、backend、database或Migration，未开始5.2B、未merge main、未部署阿里云。

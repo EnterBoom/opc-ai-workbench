@@ -55,8 +55,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.1A  V5 Foundations / Team Shell Contract Audit           COMPLETE / READY
 5.1B  V5 Foundations / Team Shell Implementation           COMPLETE / PASS
 5.2A  Team Today Migration Contract Audit                  COMPLETE / READY
-5.2B  Team Today Command Center Implementation             READY / NOT STARTED
-5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
+5.2B  Team Today Command Center Implementation             COMPLETE / PASS
+5.3   Team Projects + Task Drawer / Dialog patterns        READY / NOT STARTED
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
@@ -175,7 +175,21 @@ Implementation commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
 
 **PHASE 5.2A STATUS: `COMPLETED / READY FOR TODAY COMMAND CENTER IMPLEMENTATION`**。
 
-**PHASE 5.2B READY: `YES — NOT STARTED`**。
+Phase 5.2A audit gate当时结论：`PHASE 5.2B READY = YES`；随后由下节implementation closure完成。
+
+### Phase 5.2B implementation closure
+
+- 新`app/styles/v5/team-today.css`完整取得Team Today presentation ownership；620 lines、100 rules、132 selectors、283 declarations，root-scoped 100%，bare/`!important`/`:has`/new token均0。
+- `TodayView.js`SHA保持不变；Top 3成为856px primary canvas，Quick Capture成为280px utility；Plan、Map、Attention、Results由Card改为divider-led work surface。
+- 390/1024/1440 submitted Card Soup从`6/6 → 2/2`，Plan open为`3/3`，shadow 0，pill-like semantic surface收口为1。
+- 同commit从Globals/Light/IA退役92个current legacy rule occurrence、133个selector entry与238个declaration；shared primitive、Drawer/Dialog与historical dead selector不动。
+- 只更新3张Today direct与1张desktop Drawer backdrop；31张untouched PNG diff 0。3份Team computed增加Today guards，Shell/Button/Drawer/Dialog/Project frozen fields diff 0。
+- #418已定位为visual helper直接改写date input与React hydration竞争；删除重复的test-only input mutation后，完整visual连续两次`42 passed / 12 skipped`，不使用retry/错误豁免。
+- Unit 126/126、build、browser 15/15、computed 6/6与runtime/overflow guards全部PASS。
+
+**PHASE 5.2B STATUS: `COMPLETED / PASS — TODAY COMMAND CENTER READY`**。
+
+**PHASE 5.3 READY: `YES — NOT STARTED`**。
 
 ## 6. Phase 5.3 — Team Projects + Task Interaction
 
@@ -251,29 +265,29 @@ Implementation commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
 
 | Gate | Required before | Current |
 |---|---|---|
-| Visual direction approved | 5.0.5 | READY |
-| Repository visual clock | first visual implementation/snapshot update | NOT IMPLEMENTED |
-| V5 token/shell change manifest | 5.1 | NOT STARTED |
-| Team Today before/after approval | 5.2 snapshot commit | NOT STARTED |
+| Visual direction approved | 5.0.5 | COMPLETE / PASS |
+| Repository visual clock | first visual implementation/snapshot update | COMPLETE / PASS |
+| V5 token/shell change manifest | 5.1 | COMPLETE / PASS |
+| Team Today before/after approval | 5.2 snapshot commit | COMPLETE / PASS |
 | Project action/field contract inventory | 5.3 | Existing Phase 2 protection; must refresh |
 | Personal parity owner map | 5.5 | Existing component boundaries READY |
 | Production deployment decision | after visual closure/RC | NOT AUTHORIZED |
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 120/120 PASS。
+- `npm test`: 126/126 PASS。
 - `npm run build`: PASS。
 - `npm run test:browser`: 15/15 PASS。
 - `npm run test:visual`: 42 passed / 12 skipped；38 PNG diff 0；6 computed PASS。
-- Snapshot update：NONE。
+- Snapshot update：Phase 5.2B定向3张Today direct + 1张desktop Drawer backdrop；31张untouched PNG diff 0。
 - 390px Task Drawer pointer click：PASS。
 - Runtime/console/ReferenceError/horizontal overflow：0。
 
-Visual first run in the isolated worktree had exactly two Personal Content diffs caused only by the rendered absolute fixture path. The read-only rerun used the already-audited temporary fixture-root normalization, then restored config; final repository diff for tests/config/fixtures/snapshots is `NONE`。
+Phase 5.2B no-update run仅出现批准的Today/computed/backdrop差异。曾出现的Personal hydration `#418`已定位为visual helper直接改写date input与React hydration竞争；删除这段Phase 5.0.5后已重复的test-only mutation后，完整visual连续两轮全绿且没有新增snapshot变化。
 
 ## 14. Stop Point
 
-Phase 5.0到此结束。不得自动开始5.0.5或5.1。
+Phase 5.2B到此结束。Phase 5.3技术门禁READY，但本轮不自动开始。
 
 MAIN MERGE：`NOT EXECUTED`。
 
