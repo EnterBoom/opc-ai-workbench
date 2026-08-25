@@ -1,5 +1,24 @@
 # Codex Execution Result
 
+## Phase 4.4A — Personal Knowledge Extraction Contract Audit（2026-08-25）
+
+- PHASE 4.4A VERDICT: `READY FOR EXTRACTION`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `a530a3b1129512eb4dc69e9917915e43ca24089d`。本轮为 docs-only只读审计；未修改产品源码、测试、CSS、actions、lib、fixture、snapshot、database或Migration，未执行 Phase 4.4B。
+- 新增 `docs/PHASE4_KNOWLEDGE_EXTRACTION_AUDIT.md`。准确 render boundary为 `app/page.js:516–939` 的完整 `section#knowledge.workspace-section`，共 `424` 行，完整包含 overview、organize、distill、review、shared inventory和 review footer。
+- Component verdict: 单一 Server Component `PersonalKnowledgeView`；`NEW REQUIRED SHARED LEAVES: NONE`。现有 `WorkspaceTools/FormDialog/PendingSubmitButton/EmptyState` 足够；Knowledge-only `documentReviewGroup` 可与 visible/group filtering一起作为 View-local pure helper机械移动，不建立 helper prop、Context、barrel或generic mode framework。
+- State machine: `params.review` truthy优先进入 review；否则 `knowledge=organize/distill`；默认 overview。`reviewKind`只接受 questions/documents/intakes并按 question→document→intake counts fallback；`documentGroup`只接受 review/draft/gaps并 fallback review。全部 parsing/validation继续留 HomePage。
+- Workspace split: workspaceId模式使用 workspace bundle private knowledge、chat入口和 `updateWorkspaceKnowledgeAction`；local模式使用本机 Markdown、distill/organize、document/intake actions。两套语义不可合并。
+- Direct action contract: action attrs `11` / unique actions `9`。`createOpcIntakeAction` occurrence `3`，分别为 distill capture、question answer和 review-footer capture；其余为 apply/start distillation、batch confirm、batch/single promote、workspace update、document confirm和document revise。
+- DOM/form contract: native `230`、className `114`、Link `18`、forms `11`、hidden inputs `18`、checkboxes `2`、textareas `6`、selects `3`、details/summary `1/1`、FormDialog `5`、PendingSubmitButton `8`、EmptyState `2`、aria `3`。报告同时记录 shared/overview/organize/distill/review/inventory分区矩阵。
+- Href recommendation: HomePage-owned `overview/distill/organize/chat/review/documentGroup/documentByPath`有限 families；不得复制 `opcHref`、传 builder function或建 KnowledgeRouter。
+- Runtime coverage: current Personal Knowledge 390/1440真实覆盖 local available overview、1篇 confirmed document、8个 module cards、0 intake/0 batch/0 review item；organize、distill、review、workspaceId、unavailable和全部写入 branch均未覆盖，4.4B必须用静态 contract保护。
+- Source-of-truth safety: visual使用 repository deterministic JSON/knowledge fixture，不连接真实 Supabase、真实账号或 Vanya真实个人知识库；Knowledge case没有提交任何 action，fixture/snapshot最终 diff `NONE`。
+- Risk: overview LOW；distill capture MEDIUM；organize/review/batch apply/document confirm/revise/question answer/intake promote/workspace update/workspace split HIGH；blocker `0`。High表示必须机械比对，不要求先拆 mode components。
+- Proposed 4.4B files: `app/page.js`, new `components/personal-workspace/PersonalKnowledgeView.js`, read-only assertions in `tests/visual/visual-baseline.visual.spec.mjs`, `docs/PHASE4_PERSONAL_ARCHITECTURE_PLAN.md`, `docs/CODEX_RESULT.md`。不需要新 leaf、fixture或snapshot。
+- `npm test`: `117/117 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`；390/1024/1440、Task Drawer真实 pointer click及 runtime/overflow guards保持通过。
+- `npm run test:visual`: final deterministic run `42 passed / 12 skipped`；38 PNG diff `0`，6 computed contracts PASS，snapshot update `NONE`。使用未提交的 baseline-date process clock；初次 isolated run因未链接同一 `.env.local` 仅出现2张 Integrations环境状态 diff，未接受，链接同一只读环境后的完整复跑通过；临时 clock/env link/config均已恢复或移除。
+- CSS modification: `NONE`。五个 SHA-256与 Phase 4.3B一致。Behavior / visual / database / migration modification: `NONE`。
+- Remaining blockers: Phase 4.4A scope `NONE`。Calendar/date-sensitive visual harness仍为 `KNOWN TEST PORTABILITY DEBT`；4.4B需要单独批准，本轮未开始。未部署阿里云、未合并 `main`。
+
 ## Phase 4.3B — Personal Projects Server Component Mechanical Extraction（2026-08-25）
 
 - PHASE 4.3B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `1d61cd8e3ef2bae69b05a4c6245896c403494f4c`；implementation SHA: `9778b383d97bdd15407b6d0a6257020aa128c0d2`。未部署阿里云、未合并 `main`、未开始 Phase 4.4。

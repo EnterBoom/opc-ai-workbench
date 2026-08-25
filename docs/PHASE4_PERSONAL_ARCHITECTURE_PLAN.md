@@ -56,6 +56,16 @@ HomePage 必须继续拥有 project scope/selection、selected-content new-task 
 
 Phase 4.4 Knowledge extraction 仍是下一项可审计候选，但本轮没有开始，也不授权直接实施。应先重新核对 Knowledge 的 data/href/action 边界和现有 runtime coverage。
 
+## 4.4A — Knowledge extraction contract audit
+
+**Status: COMPLETED / READY FOR EXTRACTION（2026-08-25）**
+
+只读 contract audit 详见 `docs/PHASE4_KNOWLEDGE_EXTRACTION_AUDIT.md`。准确边界为 `app/page.js:516–939` 的完整 Knowledge root，覆盖 overview、organize、distill、review及 local/workspace两套知识语义。结论为单一 `PersonalKnowledgeView`，`NEW REQUIRED SHARED LEAVES: NONE`。
+
+Knowledge 有 11 个 direct action occurrence、9 个 unique actions和18个 Link occurrence；batch apply、document confirm/revise、question answer、intake promote、workspace update及 local/workspace split均为 High Risk static-contract surface。当前 visual fixture只覆盖 local overview，因此 4.4B 必须以静态 branch comparison保护其余路径，禁止提交任何知识写操作或新增 snapshot。
+
+Phase 4.4B 需要独立批准；本轮未执行 extraction。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
@@ -65,7 +75,8 @@ Phase 4.4 Knowledge extraction 仍是下一项可审计候选，但本轮没有�
 | 4.2B | Today extraction | COMPLETED / PASS |
 | 4.3A | Projects extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.3B | Projects extraction | COMPLETED / PASS |
-| 4.4 | Knowledge extraction | NOT STARTED — NEXT AUDIT CANDIDATE |
+| 4.4A | Knowledge extraction contract audit | COMPLETED / READY FOR EXTRACTION |
+| 4.4B | Knowledge extraction | NOT STARTED — REQUIRES SEPARATE APPROVAL |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |
 
 后续阶段开始前必须重新核对 `app/page.js` 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；只有独立验收通过后才能进入下一阶段。
