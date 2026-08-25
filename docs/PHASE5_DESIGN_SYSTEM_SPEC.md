@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.1B IMPLEMENTED / APP CHROME READY`
+状态：`PHASE 5.2A AUDITED / TODAY COMMAND CENTER READY`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -297,6 +297,26 @@ Phase 5.1A已将第一批实际文件收敛为`app/styles/v5/tokens.css`与`app/
 
 当前ownership是bounded compatibility bridge：跨Personal/Management/Settings的legacy shared rules继续存在，Team由唯一semantic root取得winner；8个已被V5完整接管的Team-only rule occurrence、17个declaration已从legacy owners删除。待其他surface迁移后，shared rules才有进一步retirement机会。
 
+### Phase 5.2A Team Today contract
+
+Phase 5.2B目标模型已经冻结为：Page Identity → Operating Plan State → Top 3 Primary Canvas → Quick Capture Utility → Remaining Work Map → Attention / AI Evidence → Results Evidence Footer。
+
+现有Today DOM顺序已经满足该层级，因此产品JSX预期diff `NONE`。状态与业务派生继续由当前`TodayView.js`拥有；V5只通过新`app/styles/v5/team-today.css`取得presentation ownership。
+
+关键设计contract：
+
+- Page primary是state-aware的：未提交时由默认open的Plan workflow提供primary；submitted时不制造永久CTA，Top 3成为主视觉。
+- Top 3是唯一primary work canvas；Quick Capture保留可见但降为utility。
+- Plan Status是flat operating bar，不是Card；Daily Plan只在open时保留conditional workflow surface。
+- Task Map是metadata + group heading + rows，不伪装成tabs。
+- Waiting/Collaboration是operational signal；AI Evidence是低于真实状态的annotation。
+- Results使用divider与compact list成为自然evidence footer。
+- submitted baseline的full-outline/rounded structural surfaces从`6/6`降至`2/2`；Plan open时最多`3/3`；Today body shadow继续0。
+- `today-task-status/status-pill=STATUS`、`today-task-kind=TYPE`、`scope-chip=SCOPE`、section数字=`COUNT`，不得混成pill soup。
+- 390顺序保持Plan → Top 3 → Quick Capture → Map → Attention → Results；不新增Client折叠状态，不改变Bottom Nav/Shell。
+
+完整DOM、9个form节点、Daily Plan八状态、CSS winner/retirement、responsive、snapshot与computed contract见`docs/PHASE5_TODAY_MIGRATION_AUDIT.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -338,4 +358,4 @@ Snapshot update：`9 TEAM_SHELL + 2 OVERLAY_BACKDROP_ONLY` PNG，另更新3个Te
 
 Verification：`npm test 126/126 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：`APP CHROME READY`。Phase 5.2具备技术前提但尚未开始；Team业务body仍保持既有视觉结构。
+Stop point：Phase 5.2A contract audit已完成，Phase 5.2B implementation `READY / NOT STARTED`。Team业务body仍保持既有视觉结构，本轮没有视觉或产品修改。

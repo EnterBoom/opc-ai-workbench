@@ -1,5 +1,23 @@
 # Codex Execution Result
 
+## Phase 5.2A — Team Today Command Center Visual / Interaction Migration Contract Audit（2026-08-25）
+
+- PHASE 5.2A VERDICT: `READY FOR TODAY COMMAND CENTER IMPLEMENTATION`。Branch/base: `codex/opc-visual-system-v5` / `26495436985c923328c017078f5d7d91d6886207`。Primary direction: `Precision Work OS`。本轮docs-only/read-only；未修改TodayView、CSS、JSX、tests、fixture、snapshots、actions、backend、database或Migration，未开始5.2B、未merge main、未部署阿里云。
+- 新增`docs/PHASE5_TODAY_MIGRATION_AUDIT.md`，完整冻结587行TodayView的业务derivation、DOM顺序、TodayTaskRow Link/read-only/field contract、Task Drawer URL/permission、9个form节点与1个formAction override。
+- Target model: Page Identity → Plan Operating State/Workflow → Top 3 Primary Canvas → Quick Capture Utility → Remaining Work Map → Waiting/AI Evidence → Results Evidence Footer。现有DOM顺序已满足目标，`JSX CHANGES REQUIRED: NO`；5.2B预期TodayView SHA保持`1485a290318b1e5bb2d5ae499a219566ee39b68f82f9fa047d578d58c8f8acc3`。
+- Page primary model: Plan未完成时，默认open的Plan workflow内部action成为页面最明显行动；submitted/late时不制造永久CTA，Top 3主导。Quick Capture的`加入今天`只属于utility context；Drawer/Result Dialog各自保留独立primary。
+- Daily Plan matrix已冻结NO POLICY、NO REPORT、AWAITING PLAN CONFIRMATION、DRAFT、AI UNAVAILABLE、SUBMITTED、LATE、REVISION。`open={!submitted}`、全部action/formAction、hidden/visible field、candidate repeated fields、warning/status label与redirect均不得改变；`awaiting_feedback/awaiting_progress_confirmation`继续落入当前draft form。
+- Form/action contract: Daily generate/confirm/save draft/submit/revision、Quick create、Routine save、Drawer update/result与Comment add逐项记录。Comment从Today提交后当前固定回Projects task anchor且无returnView，分类为preserved existing behavior，不在视觉Phase修复。
+- Current Card Soup baseline（submitted fixture / Today body）：390/1024/1440均为full-outline structural `6`、rounded structural `6`、shadow `0`、visible button `1`、visible controls `3`；desktop pill-like semantic surfaces `3`，mobile `2`。六个surface为Plan Status、Top 3、Quick Capture、Task Map、Attention、Results；Drawer单独计且冻结。
+- 5.2B target: submitted closed `6/6 → 2/2`，保留Top 3 primary canvas + Quick Capture utility；Plan open最多`3/3`，Today body shadow继续0。Type/Scope/Count改plain metadata，常驻pill-like surface最多1个真实status；Task row divider/form border/focus ring不为数字删除。
+- CSS audit: Globals `2943–3558`为current Today principal owner；Light `280–294`拥有Routine entry；IA `8–80/273–283`补充Daily Plan。实证`.today-plan-detail .daily-plan-panel`以更高specificity继续赢过later IA的margin/padding/background，形成split owner。5.2B必须由新`app/styles/v5/team-today.css`一次收口，100% `.team-workspace-app` scoped、bare selector/`!important`/`:has`/route selector均0，并同commit精确退役current Team Today-only entries。
+- Shared `.button/input/select/textarea/.empty-state/.status-pill/.member-picker/.stack-form/.compact-grid`、Drawer/Dialog与无current consumer的historical `.today-command-* / .today-context-grid / .today-items-panel`保持不动；不借本轮清dead code或迁global primitive。
+- Responsive target: 1440保持1160px Today canvas并让Top 3约856px、Quick utility约280px；1024保持764px单列Top3优先；390保持Header → Plan → Top3 → Quick → Map → Attention → Results、16px shell gutter、5列Bottom Nav与no overflow，不新增Client折叠器或假tabs。
+- Snapshot contract: direct Today 3张；overlay最多4张且仅backdrop；其余Team Projects/Review/Tools 6张与全部non-Team/support 25张，共31张必须diff0。Team computed只新增有限Today guards；existing Shell、generic Button、Drawer/Dialog与Project objects必须diff0。
+- `npm test`: `126/126 PASS`；`npm run build`: `PASS`；`npm run test:browser`: final full rerun `15/15 PASS`；`npm run test:visual`: final full rerun `42 passed / 12 skipped`，38 PNG diff0、6 computed PASS、snapshot update `NONE`。390 real pointer Task Row → Drawer → Result Dialog PASS；final runtime/pageerror/console/ReferenceError/overflow guards 0。
+- Baseline noise: browser首次14/15与visual首次41/42分别在不同untouched surface捕获一次React hydration `#418`；两次完整复跑均未复现，仓库仍无产品/test diff。记录为`NON-BLOCKING HARNESS FLAKE / MUST WATCH`；5.2B final gate若再次出现不得用retry隐藏。
+- PHASE 5.2B READY: `YES`。Remaining implementation blocker: `NONE`。Daily Plan非submitted状态当前没有runtime screenshot coverage；5.2B不得声称这些状态已做runtime visual acceptance，如引入state-dependent隐藏/滚动必须先增加test-only deterministic coverage并重新审批范围。
+
 ## Phase 5.1B — V5 Foundations + Team Shell Implementation（2026-08-25）
 
 - PHASE 5.1B VERDICT: `PASS / APP CHROME READY`。Primary direction: `Precision Work OS`。Branch/base: `codex/opc-visual-system-v5` / `6b2b6054b40141f84e1f12b722a22628e9d40e75`；implementation SHA: `288c3627f440be6dc9e6767a0ddf4f9e9e697634`。未merge main、未部署阿里云、未开始Phase 5.2。

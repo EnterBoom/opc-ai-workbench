@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.1B COMPLETE / APP CHROME READY`
+状态：`PHASE 5.2A COMPLETE / TODAY IMPLEMENTATION READY`
 
 Primary direction：`Precision Work OS`
 
@@ -54,7 +54,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.0.5 Deterministic Visual Clock                           COMPLETE / PASS
 5.1A  V5 Foundations / Team Shell Contract Audit           COMPLETE / READY
 5.1B  V5 Foundations / Team Shell Implementation           COMPLETE / PASS
-5.2   Team Today Command Center                            READY / NOT STARTED
+5.2A  Team Today Migration Contract Audit                  COMPLETE / READY
+5.2B  Team Today Command Center Implementation             READY / NOT STARTED
 5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
@@ -159,6 +160,22 @@ Implementation commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
 
 - Team Today三档；Team Today card/border count下降有证据。
 - Untouched Projects/Review/Tools diff 0。
+
+### Phase 5.2A contract closure
+
+`docs/PHASE5_TODAY_MIGRATION_AUDIT.md`已冻结当前587行TodayView的DOM、业务derivation、9个form节点、全部action/hidden/visible field、Daily Plan八状态、responsive与snapshot/computed contract。
+
+- JSX verdict：`NO CHANGE REQUIRED`。现有顺序已经是Plan → Top 3 → Quick Capture → Task Map → Attention → Results。
+- Page primary按report state自然变化：未提交时默认open的Plan workflow提供primary；submitted时不制造永久CTA，Top 3成为主视觉。
+- submitted baseline在390/1024/1440均有6个full-outline/rounded Today body surfaces；目标为2个，Plan open时最多3个。Task row divider、form control、Drawer/Dialog不计Card Soup。
+- 新V5 owner必须为`app/styles/v5/team-today.css`且100% `.team-workspace-app` scoped；Globals/Light/IA current Today-only rules同commit退役，shared primitive/Drawer/dead selector保持。
+- Direct snapshot只允许Today 3张；overlay最多4张backdrop-only；Projects/Review/Tools + 全部non-Team共31张必须diff 0。
+- Existing Shell、Button、Drawer/Dialog、Project computed diff 0；只增加有限Today-specific guards。
+- Audit baseline：unit 126/126、build PASS、browser final 15/15、visual final42/12且38 PNG diff0、6 computed PASS。两次不同untouched surface的一次性React hydration `#418`在完整复跑均未复现，记录为must-watch harness flake，不属于Today blocker。
+
+**PHASE 5.2A STATUS: `COMPLETED / READY FOR TODAY COMMAND CENTER IMPLEMENTATION`**。
+
+**PHASE 5.2B READY: `YES — NOT STARTED`**。
 
 ## 6. Phase 5.3 — Team Projects + Task Interaction
 
