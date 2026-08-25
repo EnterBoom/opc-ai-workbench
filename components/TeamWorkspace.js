@@ -113,7 +113,7 @@ export function TeamWorkspace({
     state.managementScope?.businessRole === "boss" ||
     (state.managementScope?.directReportIds || []).length > 0;
   return (
-    <main className="page-shell workspace-app">
+    <main className="page-shell workspace-app team-workspace-app">
       <TopNav
         currentPath="/"
         currentView={currentView}

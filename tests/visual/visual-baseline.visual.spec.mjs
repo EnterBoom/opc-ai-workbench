@@ -137,10 +137,11 @@ test("critical computed-style contract", async ({ page }) => {
       "display", "width", "max-width", "padding", "overflow-x",
     ]),
     workspaceNav: await computedStyle(page.locator(".workspace-nav"), [
-      "display", "position", "z-index", "width",
+      "display", "position", "z-index", "width", "height", "padding", "background-color",
+      "border-right-width", "border-top-width",
     ]),
     navLinks: await computedStyle(page.locator(".workspace-nav .nav-links"), [
-      "display", "position", "grid-template-columns", "overflow-x",
+      "display", "position", "grid-template-columns", "overflow-x", "gap", "height",
     ]),
     primaryButton: await computedStyle(page.locator(".button").filter({ hasText: "加入今天" }), [
       "display", "padding", "border-radius", "background-color", "font-size",

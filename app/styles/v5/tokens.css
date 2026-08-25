@@ -1,0 +1,67 @@
+:root {
+  --v5-bg-app: #f4f5f2;
+  --v5-bg-canvas: #fbfcf9;
+  --v5-bg-subtle: #eef1ed;
+  --v5-bg-elevated: #ffffff;
+  --v5-bg-selected: #e4eee8;
+
+  --v5-text-primary: #18211c;
+  --v5-text-secondary: #5f6963;
+  --v5-text-tertiary: #7b847f;
+
+  --v5-border-subtle: #dce2dd;
+  --v5-border-strong: #bcc8c0;
+
+  --v5-accent: #245f49;
+  --v5-accent-hover: #1c4d3b;
+  --v5-accent-soft: #e4eee8;
+
+  --v5-status-success: #2f6a52;
+  --v5-status-warning: #9a671f;
+  --v5-status-danger: #a84737;
+  --v5-status-info: #456b83;
+
+  --v5-space-1: 4px;
+  --v5-space-2: 8px;
+  --v5-space-3: 12px;
+  --v5-space-4: 16px;
+  --v5-space-5: 24px;
+  --v5-space-6: 32px;
+  --v5-space-7: 48px;
+
+  --v5-radius-control: 8px;
+  --v5-radius-card: 10px;
+  --v5-radius-panel: 12px;
+  --v5-radius-overlay: 14px;
+  --v5-radius-full: 999px;
+
+  --v5-type-display-size: 40px;
+  --v5-type-display-weight: 700;
+  --v5-type-display-leading: 1.08;
+  --v5-type-h1-size: 32px;
+  --v5-type-h1-weight: 700;
+  --v5-type-h1-leading: 1.15;
+  --v5-type-h2-size: 22px;
+  --v5-type-h2-weight: 680;
+  --v5-type-h2-leading: 1.28;
+  --v5-type-h3-size: 17px;
+  --v5-type-h3-weight: 650;
+  --v5-type-h3-leading: 1.4;
+  --v5-type-body-size: 14px;
+  --v5-type-body-weight: 400;
+  --v5-type-body-leading: 1.6;
+  --v5-type-small-size: 12px;
+  --v5-type-small-weight: 450;
+  --v5-type-small-leading: 1.5;
+  --v5-type-label-size: 12px;
+  --v5-type-label-weight: 650;
+  --v5-type-label-leading: 1.4;
+  --v5-type-metric-size: 28px;
+  --v5-type-metric-weight: 700;
+  --v5-type-metric-leading: 1.1;
+
+  --v5-shadow-popover: 0 12px 30px rgba(24, 33, 28, 0.1);
+  --v5-shadow-overlay: 0 24px 64px rgba(24, 33, 28, 0.18);
+  --v5-motion-fast: 140ms ease;
+  --v5-motion-base: 180ms ease;
+}

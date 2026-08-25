@@ -2490,20 +2490,6 @@ summary:focus-visible {
   color: var(--subtle);
   font-size: 12px;
 }
-.scope-banner.team {
-  border-color: #b9d0c4;
-  background: #edf5f0;
-}
-.scope-banner-actions {
-  display: flex !important;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 7px !important;
-}
-.scope-banner-actions .button {
-  padding: 6px 8px;
-  font-size: 12px;
-}
 .role-chip {
   padding: 3px 6px;
   border-radius: 5px;
@@ -2521,15 +2507,6 @@ summary:focus-visible {
 }
 .role-chip.role-member {
   background: #ecefed;
-}
-.team-heading-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 10px;
-}
-.team-heading-tools .workspace-tools {
-  margin-top: 2px;
 }
 .team-today-grid {
   display: grid;
@@ -5782,18 +5759,11 @@ summary:focus-visible {
     width: 100%;
     justify-content: center;
   }
-  .team-heading-tools {
-    grid-template-columns: 1fr;
-  }
   .scope-banner,
   .team-project-card > header,
   .team-task-controls {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .scope-banner-actions {
-    grid-auto-flow: row;
-    justify-items: start;
   }
   .management-hero {
     align-items: flex-start;
@@ -5966,5 +5936,3 @@ summary:focus-visible {
     width: 100%;
   }
 }
-
-

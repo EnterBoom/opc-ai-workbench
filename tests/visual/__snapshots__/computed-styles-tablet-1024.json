@@ -3,20 +3,27 @@
     "display": "block",
     "width": "764px",
     "max-width": "1280px",
-    "padding": "28px 0px 72px",
+    "padding": "24px 0px 64px",
     "overflow-x": "visible"
   },
   "workspaceNav": {
     "display": "block",
     "position": "fixed",
     "z-index": "30",
-    "width": "224px"
+    "width": "224px",
+    "height": "768px",
+    "padding": "20px 14px",
+    "background-color": "rgb(238, 241, 237)",
+    "border-right-width": "1px",
+    "border-top-width": "0px"
   },
   "navLinks": {
     "display": "flex",
     "position": "static",
     "grid-template-columns": "none",
-    "overflow-x": "visible"
+    "overflow-x": "visible",
+    "gap": "4px",
+    "height": "650.312px"
   },
   "primaryButton": {
     "display": "flex",
