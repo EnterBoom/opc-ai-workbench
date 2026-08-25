@@ -1,0 +1,236 @@
+# Phase 5 — Visual System Roadmap
+
+日期：2026-08-25
+
+状态：`DIRECTION READY / IMPLEMENTATION NOT STARTED`
+
+Primary direction：`Precision Work OS`
+
+## 1. Scope Lock
+
+Phase 5解决视觉系统与bounded interaction presentation，不重新定义产品。
+
+### P0 MUST CHANGE
+
+- V5 semantic tokens：color/type/spacing/radius/surface/shadow。
+- App shell：desktop sidebar、global command/search、workspace context、mobile Bottom Navigation。
+- Primitive hierarchy：Primary/Secondary/Tertiary/Danger、inputs、status、divider、canvas/card。
+- Team Today：Command Center、Top 3、Quick Capture、Attention、Results。
+- Team Projects：Project Workspace、task list/detail、project facts、actions。
+- Task Drawer / Result Dialog：shared form/action/overlay contract。
+- 390/1024/1440 responsive composition与visual regression protocol。
+
+### P1 SHOULD CHANGE
+
+- Team Review：evidence reading rhythm。
+- Team Tools与secondary team views：launcher hierarchy。
+- Personal Today/Projects visual parity。
+- Personal Knowledge workflow progression与human confirmation emphasis。
+- Personal Review/Content/Runs按同一type/surface系统收口。
+
+### P2 NICE TO HAVE
+
+- Members、Workflow Settings、Integrations统一App Chrome与form rhythm。
+- Login视觉收口。
+- Management在不变成员工监控/BI Dashboard的前提下使用受控command-system pattern。
+- hover/press/empty/error polish与icon consistency。
+
+### OUT OF SCOPE
+
+- Task/Project/Knowledge/Review业务语义。
+- route/query/权限/role surface变化。
+- Server Action、backend、database、Migration、Supabase或Feishu行为。
+- Context/state manager/UI framework。
+- dark mode、多主题、营销站、复杂动效或AI glow。
+- 一次重写全部legacy CSS。
+- 因视觉方便清理dead code或拆actions。
+
+## 2. Migration Order
+
+**TEAM FIRST**。Team Workspace是核心生产surface；Personal只能在Team patterns稳定后迁移，避免Personal先形成新系统、Team继续旧视觉。
+
+```text
+5.0   Visual Product Direction / Design System Audit       COMPLETE
+5.0.5 Deterministic Visual Clock                           REQUIRED NEXT
+5.1   V5 Foundations / Tokens / App Shell                 NOT STARTED
+5.2   Team Today Command Center                            NOT STARTED
+5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
+5.4   Review / Tools / Secondary Team Views               NOT STARTED
+5.5   Personal Workspace Visual Parity                    NOT STARTED
+5.6   Settings / Management / Login                       NOT STARTED
+5.7   Visual Closure Audit                                NOT STARTED
+```
+
+## 3. Phase 5.0.5 — Deterministic Visual Clock
+
+### Goal
+
+把当前未提交的process-level clock变成repository-owned、test-only、可在不同日期重复运行的visual server clock。
+
+### Allowed scope
+
+- visual test config / helper。
+- 明确的fixed baseline instant。
+- server process env/preload wiring。
+- clock self-check与visual read-only rerun。
+
+### Forbidden
+
+- fake clock进入product bundle。
+- 修改production date semantics。
+- snapshot update。
+- CSS/JSX/fixture内容变化。
+
+### Acceptance
+
+- 没有外部临时时钟也能得到42 passed / 12 skipped。
+- 38 PNG diff 0、6 computed PASS。
+- fixture hash不变；跨自然日复跑稳定。
+- `Date.now/new Date/Date.parse/Date.UTC`基础contract可用。
+
+**PHASE 5.0.5 REQUIRED: `YES`**。
+
+## 4. Phase 5.1 — V5 Foundations / Tokens / Shell
+
+### Target
+
+- 新V5语义token，不覆盖旧变量名。
+- Button/input/status/surface最小primitive contract。
+- Team Desktop/Tablet/Mobile App Chrome。
+- Support shell统一方案先限定Team routes，不顺带迁Personal页面。
+
+### Risk
+
+Shell与primitive跨全部页面，blast radius最高。不得同时重做Today内容。
+
+### Acceptance
+
+- 390/1024/1440 shell before/after批准。
+- Login/Personal/Management等untouched page content不发生非预期diff。
+- nav role/permission/route不变。
+- mobile Bottom Nav与Drawer layering继续通过。
+
+**PHASE 5.1 READY: `NO — blocked only by 5.0.5`**。
+
+## 5. Phase 5.2 — Team Today Command Center
+
+### Target
+
+- 一个清楚的page primary。
+- Top 3成为main canvas。
+- Quick Capture成为utility rail/sheet。
+- Plan status、Task Map、Attention、AI Evidence、Results用hierarchy/divider取代Card Soup。
+- Drawer功能与视觉暂时保持5.1 contract，完整overlay redesign留给5.3。
+
+### Must preserve
+
+- Today sorting、Top 3、collaborator/waiting_on、daily plan、results。
+- Task Drawer真实pointer click。
+- DOM/behavior change如非视觉必需则禁止。
+
+### Visual acceptance
+
+- Team Today三档；Team Today card/border count下降有证据。
+- Untouched Projects/Review/Tools diff 0。
+
+## 6. Phase 5.3 — Team Projects + Task Interaction
+
+### Target
+
+- Project Card转为Project Workspace canvas。
+- facts rail合并；task row/detail分层。
+- milestone/risk/decision形成同一project object navigation。
+- permanent forms降为bounded inspect/edit presentation。
+- Task Drawer、Result Dialog、create dialogs和forms使用统一action/footer规则。
+
+### Risk
+
+这是Phase 5最大风险：Projects同时连接Project、Task、collaboration、forms、Drawer/Dialog与mobile responsive；任何视觉迁移都可能误伤Server Action字段、hidden values和权限surface。
+
+### Acceptance
+
+- 所有action/formAction/field/hidden/URL/permission contract静态保持。
+- Projects与Drawer 390/1024/1440真实interaction PASS。
+- Pageerror/console/ReferenceError/overflow为0。
+
+## 7. Phase 5.4 — Team Secondary Views
+
+- Review使用evidence/reflection/decision reading rhythm。
+- Tools使用priority launcher，不再六张等权Card。
+- Content/Knowledge/Runs兼容路由只做视觉收口，不改Team IA。
+- Owner/Member surface保持。
+
+## 8. Phase 5.5 — Personal Workspace Parity
+
+顺序：Personal Today → Projects → Knowledge → Review → Content/Runs。
+
+- 复用已经验证的token/pattern，不复制Team DOM或业务语义。
+- Personal Projects timeline在mobile改为summary + drill-in presentation；不改timeline domain结果。
+- Knowledge保留全部mode/action/human confirmation contract。
+- Personal与Team视觉同源，但允许功能密度不同。
+
+## 9. Phase 5.6 — Support Surfaces
+
+- Members/Workflow/Integrations回归统一App Chrome。
+- Settings forms使用同一label/field/footer/danger contract。
+- Login保持可信、克制，不变成marketing hero。
+- Management采用Precision Work OS主语言，只在metric/attention pattern吸收Executive Command特征。
+
+## 10. Phase 5.7 — Visual Closure
+
+最终只读复审：
+
+- 全部target/untouched snapshot change manifest。
+- 390/1024/1440 browser/visual gates。
+- intentional diff已批准、untouched diff 0。
+- computed contracts与新spec一致。
+- CSS owner/cascade/circular/dependency audit。
+- Card Soup、type、spacing、radius、action与shell consistency复测。
+- product/IA/permission/data semantics未被visual phase偷改。
+
+## 11. Snapshot Migration Protocol
+
+每一implementation phase必须：
+
+1. 声明target PNG和computed contracts。
+2. 先生成before evidence。
+3. 只更新target baseline。
+4. 人工审阅before/after/diff。
+5. Untouched baseline diff 0。
+6. 更新snapshot与CSS/visual change同commit。
+7. 立即只读复跑，新baseline diff 0。
+8. 记录fixture hash、runtime guards与horizontal overflow。
+
+禁止全量update后以“Phase 5本来就会改视觉”为理由接受所有diff。
+
+## 12. Decision Gates
+
+| Gate | Required before | Current |
+|---|---|---|
+| Visual direction approved | 5.0.5 | READY |
+| Repository visual clock | first visual implementation/snapshot update | NOT IMPLEMENTED |
+| V5 token/shell change manifest | 5.1 | NOT STARTED |
+| Team Today before/after approval | 5.2 snapshot commit | NOT STARTED |
+| Project action/field contract inventory | 5.3 | Existing Phase 2 protection; must refresh |
+| Personal parity owner map | 5.5 | Existing component boundaries READY |
+| Production deployment decision | after visual closure/RC | NOT AUTHORIZED |
+
+## 13. Current Verification Baseline
+
+- `npm test`: 120/120 PASS。
+- `npm run build`: PASS。
+- `npm run test:browser`: 15/15 PASS。
+- `npm run test:visual`: 42 passed / 12 skipped；38 PNG diff 0；6 computed PASS。
+- Snapshot update：NONE。
+- 390px Task Drawer pointer click：PASS。
+- Runtime/console/ReferenceError/horizontal overflow：0。
+
+Visual first run in the isolated worktree had exactly two Personal Content diffs caused only by the rendered absolute fixture path. The read-only rerun used the already-audited temporary fixture-root normalization, then restored config; final repository diff for tests/config/fixtures/snapshots is `NONE`。
+
+## 14. Stop Point
+
+Phase 5.0到此结束。不得自动开始5.0.5或5.1。
+
+MAIN MERGE：`NOT EXECUTED`。
+
+ALIBABA DEPLOY：`NOT EXECUTED`。

@@ -1,0 +1,317 @@
+# Phase 5 — Zhufeng Precision Work OS Design System Target
+
+日期：2026-08-25
+
+状态：`AUDIT SPEC / NO IMPLEMENTATION`
+
+本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
+
+## 1. Product Visual Language
+
+珠峰 AI Work OS 的视觉语言是：
+
+> A quiet, precise operating surface for real work, collaboration evidence and human judgment.
+
+它不是CRM、OA、BI Dashboard，也不通过紫色渐变、玻璃、霓虹或AI sparkle表达智能。AI的存在感来自command、automation、knowledge context、evidence suggestion和human confirmation。
+
+主方向：`Precision Work OS`。
+
+核心原则：
+
+1. 一个context只有一个primary action。
+2. 主工作使用canvas/list/row；Card只表达真实边界或升层。
+3. 状态颜色只表达状态，不表达模块身份。
+4. Desktop与Mobile保持相同优先级，不强求相同布局。
+5. Drawer处理持续对象工作；Dialog处理短事务。
+6. AI建议必须可追溯、低于human confirmation、不得冒充系统结论。
+
+## 2. Target Token Architecture
+
+V5采用小型semantic token set。不要创建上百变量，不按每个组件创建token。
+
+### Color roles
+
+```css
+--color-bg-app
+--color-bg-canvas
+--color-bg-subtle
+--color-bg-elevated
+--color-bg-overlay
+
+--color-text-primary
+--color-text-secondary
+--color-text-tertiary
+--color-text-inverse
+
+--color-border-subtle
+--color-border-strong
+
+--color-accent-primary
+--color-accent-hover
+--color-accent-soft
+
+--color-status-success
+--color-status-warning
+--color-status-danger
+--color-status-info
+```
+
+规则：
+
+- App background与canvas必须形成轻微但可感知的层次；不让每张Card用白色抢层级。
+- Primary accent只用于当前active、primary action与关键确认。
+- Status默认使用低饱和text + subtle surface；critical才允许高对比。
+- Role、scope、category不使用status色。
+- 不混用冷灰和暖灰；在5.1通过实际页面对比确定最终neutral family。
+
+### Spacing roles
+
+推荐bounded scale：
+
+```text
+space-1 = 4
+space-2 = 8
+space-3 = 12
+space-4 = 16
+space-5 = 24
+space-6 = 32
+space-7 = 48
+```
+
+角色建议：control internal 8/12；row 12/16；card/panel 16/24；section gap 24/32；page rhythm 32/48。只在光学对齐有实证时允许例外，并把例外归到owner，不新增全局token。
+
+### Radius roles
+
+```css
+--radius-control
+--radius-card
+--radius-panel
+--radius-overlay
+--radius-full
+```
+
+建议区间：control 6–8；card 8–10；panel 10–12；overlay 12–16。`radius-full`只用于真正的pill/round control，不用于所有badge。
+
+### Type roles
+
+```css
+--type-display
+--type-h1
+--type-h2
+--type-h3
+--type-body
+--type-small
+--type-label
+--type-metric
+```
+
+目标区间：
+
+| Role | Size | Weight | Line height | Use |
+|---|---|---|---|---|
+| Display | 36–44 | 700 | 1.05–1.12 | Management/TODAY特殊标题，低频 |
+| H1 | 28–34 | 700 | 1.08–1.2 | Page title |
+| H2 | 20–24 | 650–700 | 1.2–1.35 | Major section |
+| H3 | 16–18 | 600–650 | 1.35–1.5 | Object/section subsection |
+| Body | 14–16 | 400 | 1.5–1.65 | Main content |
+| Small | 12–13 | 400–500 | 1.45–1.6 | Metadata/caption |
+| Label | 12–13 | 600 | 1.35–1.5 | Form/status labels |
+| Metric | 24–32 | 650–700 | 1.0–1.15 | Decision metrics |
+
+数字使用`font-variant-numeric: tabular-nums`。中文body继续系统sans；本Phase不为“高级感”引入新的远程字体依赖。
+
+### Shadow and motion
+
+```css
+--shadow-overlay
+--shadow-popover
+--motion-fast
+--motion-base
+```
+
+普通Card默认无shadow。Shadow只表达overlay/popover/dragging或明确elevation；方向与色调必须一致。Interaction motion控制在140–220ms，并遵守`prefers-reduced-motion`。
+
+## 3. Surface Model
+
+| Surface | Meaning | Border | Shadow | Example |
+|---|---|---|---|---|
+| App | application background | none | none | workspace backdrop |
+| Canvas | current primary work area | optional subtle edge | none | Today focus / Project workspace |
+| Subtle | grouped utility/read-only data | divider preferred | none | status rail / metadata |
+| Interactive | selectable/hoverable row | only when needed | none | task row / nav item |
+| Elevated | temporary object above canvas | subtle | popover only | command/search/popover |
+| Overlay | modal/sheet/drawer | strong enough for edge | overlay | Task Drawer / Dialog |
+| Selected | current object/state | accent edge or soft fill | none | selected task/project |
+
+完整border只在control、object boundary、selected/interactive boundary与overlay使用。普通section优先顺序：spacing → alignment → typography → divider → background contrast → border → shadow。
+
+## 4. Container Rules
+
+### Keep a container when
+
+- 内容可整体选择、拖动、折叠或打开。
+- 内容属于独立对象并需要清晰边界。
+- 内容临时升层，如Drawer、Dialog、Popover。
+- 背景/权限/状态与周围内容真正不同。
+
+### Flatten a container when
+
+- 只是标题 + 说明 + 一组数字。
+- 内部已经包含多个Card。
+- 只为制造视觉分组而加border/radius。
+- 相邻sections可用heading、spacing或divider表达。
+
+禁止：card inside card inside bordered section；同一页面连续三层白色圆角surface。
+
+## 5. Action Hierarchy
+
+| Role | Visual weight | Rule |
+|---|---|---|
+| Primary | filled accent | 每Page/Drawer/Dialog context最多一个 |
+| Secondary | neutral border or subtle surface | 支持primary，不抢焦点 |
+| Tertiary | text/ghost | toolbar、inline、低频动作 |
+| Danger | danger text/subtle background; confirm when destructive | 不与primary并排同色 |
+| Icon-only | compact neutral | 必须有accessible name/tooltip |
+
+Page primary用于“创建/开始/提交当前核心工作”；对象内部的保存不自动成为Page primary。Toolbar不得出现五个等权按钮。
+
+## 6. Status System
+
+Status应分四类：
+
+1. Lifecycle：planned/in progress/waiting/review/done。
+2. Severity：info/warning/danger/success。
+3. Scope/role：team/personal/owner/member；使用neutral label，不借用status色。
+4. Metadata：department/category/count；优先plain text。
+
+Badge只在需要快速扫描时使用。默认低饱和、较小surface；critical状态使用色彩 + icon/text，不只靠颜色。
+
+## 7. Shell and Navigation Contract
+
+### Desktop
+
+- 固定App Chrome包含：brand/workspace、primary work modules、command/search、notification、context/account。
+- Sidebar宽度保持约208–232px；不为追求新颖改成浮动岛。
+- Active state使用一处accent edge/soft fill；inactive items保持低噪。
+- Team/Personal可以拥有不同模块，但视觉结构相同。
+- Settings/Integrations/Members必须回归同一App Chrome；不可继续一部分top nav、一部分sidebar。
+
+### Tablet
+
+- 1024仍可保留sidebar，但复杂toolbars需折叠为context menu或两行明确分组。
+- 内容宽度约760px可接受；禁止小字缩放来容纳desktop controls。
+
+### Mobile
+
+- Bottom Navigation只保留3–5个最高频入口；overflow/secondary modules进入More。
+- App context/scope压缩成一行或可展开区域，不能占据首屏大块。
+- 页面Primary action在标题区或sticky contextual footer出现，但不能遮挡内容。
+- Timeline/table使用semantic summary + drill-in，而不是把desktop grid压成窄条。
+
+本spec不授权改变route、权限或模块IA；如入口数量需要产品决策，先记录为IA task。
+
+## 8. Form, Drawer and Dialog Contract
+
+### Form
+
+- Label使用Label role，不低于12px/600；required/help/error有固定位置。
+- field group使用16/24 vertical rhythm；相关短字段可grid，不相关字段不为填满一行强制并排。
+- Error inline显示；focus ring清晰；disabled/read-only视觉可区分。
+- Footer只包含当前context动作，primary靠右/全宽取决于viewport和surface。
+
+### Task Drawer
+
+- Desktop：右侧420–520px，保留背后list context。
+- Mobile：full-screen sheet，header与action footer可sticky，中间body独立scroll。
+- 信息顺序：identity/status → essential fields → collaboration → result/evidence → comments/history。
+- 默认primary由当前任务阶段决定；“保存任务”与“提交工作结果”不得同时看起来都是primary。
+- Drawer成为Task inspect/edit/work-result的canonical pattern；不修改Server Action和task semantics。
+
+### Dialog
+
+- 用于创建、确认、短提交；复杂持续编辑转Drawer或page detail。
+- Desktop max-width按内容分small/medium；mobile保持17px边距或full-screen sheet。
+- 一个primary；close有accessible name；danger确认不使用普通primary色。
+
+## 9. Pattern Targets
+
+| Pattern | V5 target |
+|---|---|
+| Section header | eyebrow可选；H2 + concise note + one action；不重复index/icon/badge |
+| Toolbar | filters left, object actions right, overflow menu last |
+| Task row | title/status/owner/deadline/next action可扫读；详情按需展开 |
+| Project workspace | header + facts rail + object navigation + main task surface |
+| Metric | number + meaning + delta/evidence；不做装饰性大数字 |
+| Empty state | 说明当前状态 + one next action；不套虚线Card再套Card |
+| AI suggestion | evidence → interpretation → recommended action；明确advisory |
+| Review evidence | timeline/reading flow，少border，多divider/measure |
+
+## 10. CSS Compatibility and Migration Decision
+
+### Options
+
+| Option | Verdict | Reason |
+|---|---|---|
+| A. 第六层visual override | REJECT | 继续EOF append会复制Phase 3已冻结的cascade war。 |
+| B. 直接逐View重写旧owner CSS | PARTIAL | owner正确，但没有先建立共享token/primitive会继续漂移。 |
+| C. V5 tokens/foundation + bounded View migration | **ADOPT** | 小语义层 + 明确owner，允许一View一View收回legacy selector。 |
+| D. 一次重写7,242行 | REJECT | blast radius过大，无法区分设计变化与回归。 |
+
+### Target ownership
+
+建议未来文件边界：
+
+```text
+app/styles/v5/tokens.css
+app/styles/v5/primitives.css
+app/styles/v5/shell.css
+app/styles/v5/team-today.css
+app/styles/v5/team-projects.css
+app/styles/v5/overlays.css
+app/styles/v5/team-secondary.css
+app/styles/v5/personal.css
+app/styles/v5/support.css
+```
+
+这是ownership建议，不要求一次创建全部文件。只有当对应Phase开始并确有样式时创建。
+
+### No cascade war rules
+
+1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
+2. 每个View migration commit必须列出target root、旧selector owner、V5 owner和responsive contract。
+3. 同一selector不得在legacy与V5重复长期共存；迁移时移动/删除目标旧owner declaration，或通过唯一View root完成有截止期的短期桥接。
+4. 禁止在`globals.css`或任一V5文件EOF追加无owner hotfix。
+5. 不重排未迁移的18个media blocks。
+6. Phase 3 winner contract继续保护untouched surfaces；intentional winner变化必须写入change manifest。
+7. 一次只迁移一个bounded surface，untouched screenshots必须diff 0。
+
+## 11. Visual Regression Protocol
+
+Phase 5允许intentional diff，但必须按以下protocol：
+
+1. 先完成Phase 5.0.5 deterministic clock。
+2. 在改动前记录target surfaces、viewports、expected properties与untouched surfaces。
+3. 首次实现只更新已批准target screenshots；禁止全量`--update-snapshots`后直接接受。
+4. 生成before/after/diff并做人工视觉review。
+5. Untouched PNG必须diff 0；runtime/overflow guards保持0。
+6. Computed contract只在设计意图明确改变时更新，并逐项说明old→new。
+7. Snapshot与对应CSS/visual change同commit，commit message注明intentional visual migration。
+8. 更新后立即只读复跑一次，new baseline second-run diff 0。
+9. 390/1024/1440至少覆盖shell；目标surface按风险覆盖390/1440，复杂responsive加1024。
+10. 任何日期、fixture path、font raster噪声先归一化，不能作为视觉变化接受。
+
+## 12. Accessibility Baseline
+
+Phase 5不得为了视觉降噪删除：visible focus、accessible name、semantic heading、form label、status text、contrast、touch target和reduced motion。颜色不能是状态的唯一信号；Mobile interactive target建议不小于44px。
+
+## 13. Implementation Gate
+
+Phase 5.0完成不等于可以直接改CSS。
+
+第一次visual implementation或snapshot update前必须完成：`Phase 5.0.5 — Repository-owned deterministic visual clock`。
+
+Product source modification：`NONE`。
+
+CSS modification：`NONE`。
+
+Snapshot update：`NONE`。

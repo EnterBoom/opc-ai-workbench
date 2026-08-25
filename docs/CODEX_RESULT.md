@@ -1,5 +1,29 @@
 # Codex Execution Result
 
+## Phase 5.0 — Visual Product Direction / Design System Audit（2026-08-25）
+
+- PHASE 5.0 VERDICT: `VISUAL DIRECTION READY`。Branch/base: `codex/opc-visual-system-v5` / `189ba2e557e3b249d9377e36a315ba2967d8f710`。本轮只新增`docs/PHASE5_VISUAL_DIRECTION_AUDIT.md`、`docs/PHASE5_DESIGN_SYSTEM_SPEC.md`、`docs/PHASE5_VISUAL_ROADMAP.md`并追加本记录；product JSX/JS、components、CSS、actions、backend、database、routing、tests、fixture、snapshot modification均为`NONE`。
+- Evidence: 实际查看现有全部38张PNG；使用deterministic fixture只读render Team Today/Projects，并读取6个computed contracts。1440/1024/390 shell分别为1168/764/390px；Team Today computed type为page title 34→26、section 17、body 14、secondary/label/caption 12；Project card 22px padding/12px radius；Dialog 560→356px/14px radius；Drawer desktop 460px/mobile full width。
+- Core diagnosis: 当前不像成熟Work OS的原因不是缺少装饰，而是container parity、Card Soup、action层级不足、type/spacing/radius角色不稳定、support shell分裂和mobile stacked-desktop。Team Today full rendered page operational sample为13 bordered/8 rounded/2 buttons/3 badges；Team Projects为13 bordered/9 rounded/12 buttons/2 badges。Card Soup=`CONFIRMED / already increases scan cost`。
+- P0/P1 scores（/50）: Team Today 29、Team Projects 22、Task Drawer 29、Team Review 35、Team Tools 28、Personal Today 21、Personal Projects 18、Personal Knowledge 28、Personal Review 36。最低项集中在Projects与Personal Today/Projects的container/action/density/mobile composition，不因文件或功能复杂就归因于单个CSS selector。
+- PRIMARY VISUAL DIRECTION: `Precision Work OS`。目标为professional/restrained/clear/high-density-but-not-crowded/quiet premium；AI通过workflow、command、automation、knowledge、evidence和human confirmation表达，不引入purple glow、glass、neon或AI sparkle视觉。
+- Alternatives: Editorial Knowledge Workspace只作为Review/Knowledge阅读节奏；Executive Command System只作为Management受控pattern。它们均不形成第二套Design System。
+- Design system target: 小型semantic color set；spacing scale 4/8/12/16/24/32/48；radius roles control/card/panel/overlay/full；type roles Display/H1/H2/H3/Body/Small/Label/Metric；普通Card无shadow；完整border只用于control/object/selection/overlay；one primary action per context。
+- Drawer verdict: Task Drawer应成为持续Task inspect/edit/result/evidence的Work OS核心interaction；desktop保留list context，mobile full-screen sheet并使用sticky header/footer。Dialog只处理create/confirm/short submission。此为future bounded interaction presentation，不授权修改Task语义或Server Action。
+- CSS strategy: Option C `V5 semantic tokens/foundation + bounded View migration`。明确拒绝第六个global EOF override与一次重写7,242行。每个View migration必须收回对应legacy selector ownership，untouched surfaces diff 0；不得让同一selector在legacy/V5长期双写。
+- Reference boundary: 只借鉴Linear的hierarchy/density/restraint、Attio的business data refinement、Notion的content calmness、Raycast的command/tool feeling；不复制品牌、CRM模型、document-first IA或desktop launcher形态。
+- TEAM/PERSONAL MIGRATION ORDER: Team Shell → Team Today → Team Projects + Task Drawer/Dialog → Team Review/Tools/secondary → Personal parity → Settings/Management/Login → Visual Closure。Team first保持核心生产surface优先。
+- Scope: P0为tokens/shell/primitives/Team Today/Projects/overlays/responsive；P1为Team secondary与Personal parity；P2为support surfaces；Task/Project/Knowledge semantics、routes/query、roles/permissions、actions/backend/database/Feishu、dark mode、framework change和全量CSS rewrite均OUT OF SCOPE。
+- Visual regression protocol: 先deterministic clock；只更新批准target；before/after/diff人工review；untouched PNG diff 0；computed contract逐项old→new；snapshot与intentional visual change同commit；立即只读复跑second-run diff 0。
+- PHASE 5.0.5 REQUIRED: `YES`。第一次visual implementation或snapshot update前必须提交repository-owned test-only deterministic visual clock；不得注入product bundle。本轮只使用临时process clock，没有实施5.0.5。
+- PHASE 5.1 READY: `NO — blocked only by Phase 5.0.5`。Visual/product direction本身已经READY；不建议先拆actions、清dead code或继续架构重构。
+- `npm test`: `120/120 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: final `15/15 PASS`，390/1024/1440、Task Drawer真实pointer click、role surfaces与runtime/overflow guards保持。一次pre-validation误将visual-only temporary clock用于browser server，暴露临时时钟未保留`Date.UTC`；该次不作为产品失败，移除browser clock后全量PASS，仓库无clock change。
+- `npm run test:visual`: final `42 passed / 12 skipped`；38 PNG diff 0；6 computed PASS；snapshot update `NONE`。首轮只有Personal Content 390/1440因isolated worktree绝对fixture path产生2个expected diff；使用Phase 4已验证的临时fixture-root normalization只读复跑后全绿，配置立即恢复，tests/config/fixture/snapshot final diff `NONE`。
+- Runtime guards: pageerror `0`、console error `0`、ReferenceError `0`、horizontal overflow `0`。Product source modification=`NONE`；CSS modification=`NONE`；Visual modification=`NONE`；Behavior modification=`NONE`；Snapshot update=`NONE`；Migration=`NONE`。
+- Stop point: 未开始Phase 5.0.5，未开始Phase 5.1，未merge main，未部署阿里云。
+
 ## Phase 4 Closure Audit — Personal Workspace Architecture Stabilization Final Review（2026-08-25）
 
 - PHASE 4 CLOSURE VERDICT: `CLOSED / PASS`。Branch/audit source HEAD: `codex/opc-role-work-loop-ui` / `ca7e0003e1c6e3ff080e435f1bfd3f668acac14f`。新增`docs/CODE_HEALTH_AUDIT_PHASE4.md`；本轮docs-only，未修改产品源码、CSS、tests/harness/fixture/snapshot、actions/backend/database/Migration，未部署阿里云、未合并main、未开始Phase 5。
