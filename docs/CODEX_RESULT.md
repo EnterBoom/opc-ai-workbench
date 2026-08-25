@@ -1,5 +1,26 @@
 # Codex Execution Result
 
+## Phase 4 Closure Audit — Personal Workspace Architecture Stabilization Final Review（2026-08-25）
+
+- PHASE 4 CLOSURE VERDICT: `CLOSED / PASS`。Branch/audit source HEAD: `codex/opc-role-work-loop-ui` / `ca7e0003e1c6e3ff080e435f1bfd3f668acac14f`。新增`docs/CODE_HEALTH_AUDIT_PHASE4.md`；本轮docs-only，未修改产品源码、CSS、tests/harness/fixture/snapshot、actions/backend/database/Migration，未部署阿里云、未合并main、未开始Phase 5。
+- Final Code Health Score: `70/100`；Initial `48`、Phase 2 `62`。当前分项为Product/domain 10/15、Backend/permissions 12/15、UI architecture 14/15、CSS 4/15、Duplicate/dead 7/15、Regression safety 14/15、Change isolation 9/10。提升来自Team+Personal View边界、visual safety与timeline direct seam，不虚报双轨语义、legacy CSS、dead code或production coverage已解决。
+- HomePage final: `461`行 / `23,139` bytes；仅1个page-local helper `opcHref`，HomePage为69–461共393行。职责限定route/searchParams、auth、Team/Personal dispatch、workspace/dashboard loading、routing/cross-view derived state、WorkspaceTools、href/props与shell dispatch；business forms/action UI/large domain algorithm/reverse provider为NONE。God Component=`RESOLVED`。
+- Personal map: Today 180、Projects 293、Content 64、Knowledge 491、Runs 98、Review 53、PersonalTaskCard 219、NewTaskDialog 37、EmptyState 3；全部Server boundary。Today/Content/Runs/Review评级GOOD，Projects/Knowledge ACCEPTABLE，无NEEDS FOLLOW-UP/BLOCKER级View。
+- Architecture graph: `app/components/lib`共95个JS/JSX/MJS文件、210 local edges；circular import `0`、Personal View→Page reverse import `0`、Phase 4 new client boundary `0`、Context/provider/barrel/generic framework `NONE`。Shared leaves直接服务Today/Projects并消除原Page dependency。
+- Timeline final: `lib/projectTimeline.mjs` 81行，local-time/referenceDate/default-current-time/caller-immutability contract保持；3个fixed-date tests覆盖window/progress/overdue/bar/conflict/nodes。HomePage不再拥有算法，monthCalendar未合并或修改。4.5A唯一architecture blocker=`RESOLVED`。
+- Phase 4 line evolution: 1,638(start)→1,640(4.0)→1,514(4.1)→1,164(4.2B)→954(4.3B)→540(4.4B)→461(4.5B)。成功依据是职责进入View/leaf/domain owner，不是行数本身。
+- CSS final: foundation 43→globals legacy 5,970→Light OS 685→Company Pilot 241→IA overrides 303，总7,242行；Phase 4五层CSS和layout diff NONE、hash保持。CSS stability提升但global cascade debt未消失，CSS score仅4/15。
+- Known product debt: single intake promote UI仍无`!workspaceId`而backend拒绝workspaceId；normal workspace index/fixture仍无可达冲突证据，分类`KNOWN PRODUCT DEBT / PRESERVED / NOT FIXED / NOT CLOSURE OR RELEASE BLOCKER`。
+- Confirmed dead仍存在且未删除：ScopeBanner `canManageWorkflows`、Team Projects `DashboardPlanningBoard/buildMonthCalendar` imports、Team Today `projectTasks/adhocTasks`、GapCard/LevelBadge/ModuleCard。它们不阻塞closure、Visual Redesign、merge或release。
+- Visual portability: natural date跨2026-08-24→25曾实证12个expected diff；当前仍靠未提交process clock，分类`TEST PORTABILITY DEBT`。VISUAL REDESIGN READINESS=`CONDITIONAL READY`；Phase 5.0只读audit可开始，但第一次视觉实现/snapshot更新前必须建立repository-owned test-only clock。Cross-OS font raster为CI debt，不是architecture/local redesign blocker。
+- Coverage gaps: Projects lifecycle/date conflict与Knowledge modes/write branches为KNOWN DEBT；真实Owner/Member、Supabase write、Feishu round trip与Boss为PRODUCTION ACCEPTANCE GAPS，不把mock evidence当生产验收。Architecture closure blockers=`0`；known product release blockers=`0`。
+- Production divergence: 最新可信exact deployed release是`d35b568fb96606ada6fcf296ce63f2777796cfec`（2026-08-24 Phase 2 Aliyun RC）；`docs/CURRENT_STATE.md`的`7be3eaa`字段已被后续部署记录 supersede。Current HEAD比production多30 commits/78 files，Phase 3与Phase 4均未部署。本轮ALIBABA DEPLOY=`NOT EXECUTED`。
+- Main divergence: fetch后`origin/main=0a4f6c8de754d136b8f5d81e56986b37316281da`，current branch `0 behind / 70 ahead`，merge base同main；155 files、23,807 insertions/3,203 deletions。Ancestry/conflict blocker `0`，适合建立formal PR/RC，但70 commits跨多个阶段，不建议无review直接merge。MAIN MERGE=`NOT EXECUTED`。
+- Product behavior: 唯一明确变化为Personal Review blank route→真实只读Review；其余Phase 4为mechanical architecture extraction。Phase 4 CSS modification NONE；existing visual modification NONE；Personal Review新增3张baseline，全量38 PNG最终diff 0。
+- Full gates: `npm test 120/120 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`；`npm run test:visual 42 passed / 12 skipped`，38 PNG diff 0、6 computed PASS、snapshot update NONE；390px Task Drawer pointer click PASS；pageerror/console error/ReferenceError/horizontal overflow均0。
+- Closure criteria全部PASS。ARCHITECTURE CLOSURE BLOCKERS=`0`；PRODUCT RELEASE BLOCKERS=`0 known code blockers`；Merge/deploy没有发现code blocker，但正式PR review与独立production RC smoke仍是流程门禁。
+- PRIMARY NEXT PHASE: `Phase 5.0 — Visual Product Direction / Design System Audit`。SUPPORTING PREREQUISITE: repository-owned test-only deterministic visual clock before first Phase 5 visual implementation/snapshot update。Actions split、dead cleanup、intake mismatch与cross-OS CI进入trigger-based backlog；本轮未实施。
+
 ## Phase 4.5B — Project Timeline Domain Helper Extraction（2026-08-25）
 
 - PHASE 4.5B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `19bc1b61de2604cc8c3d0bc286bd51b17502345e`；implementation SHA: `368ec1204b557fc49b46af3421b049a602dfbcf1`。Final branch HEAD为本记录所在的 documentation closure commit，精确 SHA记录在最终完成输出。未部署阿里云、未合并 `main`、未开始正式 Phase 4 Closure Audit。
