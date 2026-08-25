@@ -78,6 +78,16 @@ Personal Knowledge 390/1440 增加 heading、overview、action grid、inventory�
 
 Phase 4.5 重新评估：HomePage当前已主要承担 loading、routing、business derivation、href construction和 View dispatch。没有需要立即抽取的产品 UI大块；Phase 4.5 不应直接做 generic orchestration framework。若继续，应先做独立 closure/ownership audit，再决定是否存在一个可量化的 bounded cleanup。本轮未开始。
 
+## 4.5A — HomePage orchestration ownership & closure audit
+
+**Status: COMPLETED / `BOUNDED CLEANUP RECOMMENDED`（2026-08-25）**
+
+只读审计详见 `docs/PHASE4_ORCHESTRATION_AUDIT.md`。`app/page.js` 当前 540 行，HomePage 已是 team/personal route、data/derived state、href/props 与 View dispatch 的 composition root，不再是业务 UI God Component；Page imports全部有消费者，View→Page reverse import和 circular dependency均为 0。
+
+唯一推荐的 4.5B 是把 `dateKey/dateFromKey/buildProjectTimeline` 封闭 cluster机械移动到 `lib/projectTimeline.mjs`，增加固定 reference date 的直接纯函数单测，并删除从初始提交起就等价于常量 30 的 dead ternary。不得借此抽 view-model、Context、registry、shared framework，或改变 hidden View DOM contract。
+
+Phase 4 architecture closure 当前只有这 1 个 bounded candidate；产品 release blocker为 0。Visual harness 的日期 portability和 workspace single-intake promote mismatch明确延期为 known debt，不与 4.5B混做。本轮未修改产品源码、测试、CSS、fixture或snapshot，未执行 4.5B，也未执行正式 Closure Audit。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
@@ -89,9 +99,10 @@ Phase 4.5 重新评估：HomePage当前已主要承担 loading、routing、busin
 | 4.3B | Projects extraction | COMPLETED / PASS |
 | 4.4A | Knowledge extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.4B | Knowledge extraction | COMPLETED / PASS |
-| 4.5 | Personal orchestration cleanup | NOT STARTED — AUDIT BEFORE ACTION |
+| 4.5A | HomePage orchestration ownership audit | COMPLETED / BOUNDED CLEANUP RECOMMENDED |
+| 4.5B | Timeline derivation bounded cleanup | RECOMMENDED / NOT STARTED — REQUIRES SEPARATE APPROVAL |
 
-后续阶段开始前必须重新核对 `app/page.js` 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；只有独立验收通过后才能进入下一阶段。
+Phase 4.5B 开始前必须按 4.5A 报告重新核对 timeline cluster 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；4.5B 需要独立批准与验收，本计划不授权自动执行。
 
 ## 固定门禁
 

@@ -1,5 +1,26 @@
 # Codex Execution Result
 
+## Phase 4.5A — HomePage Orchestration Ownership & Closure Audit（2026-08-25）
+
+- PHASE 4.5A VERDICT: `BOUNDED CLEANUP RECOMMENDED`。Branch/base/current source SHA: `codex/opc-role-work-loop-ui` / `1e4058ff0a093961a468b4741b05a8d56fbe6729`。本轮为 docs-only只读审计；未执行 4.5B、未执行正式 Phase 4 Closure Audit、未部署阿里云、未合并 `main`。
+- 新增 `docs/PHASE4_ORCHESTRATION_AUDIT.md`。`app/page.js` 当前 `540` 行 / `26,364` bytes，HomePage本体 `393` 行；职责为 imports/constants、team/personal routing/auth、personal loading/derived state、WorkspaceTools/search/notification、href/props assembly和七个 View dispatch。业务 View JSX已不在 Page，God Component结论为 `RESOLVED`。
+- Ownership verdict: route/auth/data load/status buckets/selection/mode validation/WorkspaceTools/href/props/dispatch保持 `KEEP`；不推荐 Context、registry、state manager、generic view-model或 shared framework。当前 Personal View→Page reverse import `0`，`app/components`静态 import graph circular dependency `0`。
+- Pure helpers: `dateKey/dateFromKey/buildProjectTimeline`均有 active consumer，不是 dead code。Builder结果同时进入 Personal Today与Projects，但68行算法依赖真实时钟且没有直接单测；`lib/monthCalendar.mjs`是 UTC自然月/周 lane算法，`ProjectTimeline`是 client presenter，Team Projects没有 active equivalent，三者不可互换。
+- Historical expression: `currentView === "today" ? 30 : 30`由 initial commit `db815d3`引入，历史没有不同 branch，分类 `CONFIRMED REDUNDANT`；本轮未删除。
+- RECOMMENDED PHASE 4.5B: 仅机械移动 timeline helper cluster到 `lib/projectTimeline.mjs`，增加默认保持当前行为的 injectable reference date + fixed-date unit test，并把 dead ternary改为明确 `30`。其余 orchestration保持不动；4.5B需要单独批准。
+- NOTICE audit: `NOTICE_MESSAGES`共34 keys，全部在 personal action redirect路径存在 producer；stale key `0`。Page imports全部有运行消费者；HomePage stale import `0`。
+- Confirmed unused（只报告）：`TeamWorkspace.ScopeBanner.canManageWorkflows`；Team `ProjectsView`的 `DashboardPlanningBoard`与`buildMonthCalendar` imports；Team `TodayView.projectTasks/adhocTasks`；`GapCard/LevelBadge/ModuleCard`。本轮未做 cleanup。
+- Route audit: team query优先且在 snapshot后 early return；backend-enabled无team入口认证后转 cloud personal Workspace；backend-disabled走安全验证后的 local/legacy workspace。双轨是既有 domain debt，不在 Phase 4 UI closure改写。
+- Dispatch audit: Today/Projects/Content/Knowledge/Runs继续同时 render并以 `hidden`保持历史 DOM contract，Review按 active条件render。没有性能证据支持 closure前改为 registry/conditional router；结论 `KEEP / feature-touch only`。
+- Date-sensitive visual debt: Personal timeline/Today/calendar/review/dashboard notification、Team Today及Management均读取 production clock。Phase 4.3B已实证自然日变化导致12个 snapshot diff；repository-owned deterministic clock仍为 `KNOWN TEST PORTABILITY DEBT / EXPLICITLY DEFERRED`，不是产品架构 blocker。
+- Single intake promote mismatch: UI无 `!workspaceId`，backend拒绝非空 workspaceId；normal workspace index未证明会产生 local pending intake。结论 `KNOWN PRODUCT DEBT / NOT PHASE 4 CLOSURE BLOCKER`，本轮未隐藏按钮或修改 action/backend。
+- Provisional Code Health: `69/100`，Phase 2为 `62/100`。提升来自 Personal View/leaf边界、HomePage God Component消除与38 PNG/6 computed visual protection；个人/团队语义双轨、global legacy CSS、actions/backend大模块和 confirmed dead code仍存在。
+- `npm test`: `117/117 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`；390/1024/1440、390px Task Drawer真实 pointer click及 runtime/overflow guards全部PASS。
+- `npm run test:visual`: `42 passed / 12 skipped`；38 PNG diff `0`，6 computed contracts PASS，snapshot update `NONE`。使用未提交的 baseline-date process clock与同一 deterministic fixture；临时时钟/env link/fixture-path config均在提交前恢复或移除。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Product source / test / fixture / snapshot / CSS / visual / behavior / database / Migration modification: `NONE`。Documentation modification: `YES`。
+- PHASE 4 CLOSURE BLOCKERS: architecture `1`（推荐 timeline bounded cleanup，或正式显式延期）；product release `0`。Remaining known debt: date visual portability、notice string contract test、workspace single-intake mismatch、uncovered Projects/Knowledge branches与既有 dead code。
+
 ## Phase 4.4B — Personal Knowledge Server Component Mechanical Extraction（2026-08-25）
 
 - PHASE 4.4B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `59913e18a7ed8a878df2b2c2af1b73bfc9b9a4b6`；implementation SHA: `f214b493d15567088172839f07206ec411185fac`。Final branch HEAD为本记录之后的 documentation closure commit，精确 SHA记录在最终完成输出。未部署阿里云、未合并 `main`、未开始 Phase 4.5。
