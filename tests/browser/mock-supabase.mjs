@@ -10,7 +10,7 @@ const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const memberTaskId = "77777777-7777-4777-8777-777777777777";
 const policyId = "88888888-8888-4888-8888-888888888888";
 
-const today = new Intl.DateTimeFormat("en-CA", {
+const today = process.env.OPC_VISUAL_FIXTURE_DATE || new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",
   year: "numeric",
   month: "2-digit",

@@ -45,6 +45,7 @@ async function openAs(page, token, path) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     const replacements = [
+      [/.*[\\/]tests[\\/]visual[\\/]fixtures[\\/]personal[\\/]/g, "tests/visual/fixtures/personal/"],
       [/20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}/g, "2026-08-24"],
       [/20\d{2}年\d{1,2}月\d{1,2}日/g, "2026年8月24日"],
       [/\d{1,2}月\d{1,2}日/g, "8月24日"],
