@@ -1,5 +1,16 @@
 # Codex Execution Result
 
+## Phase 5.0.5 — Repository-owned Deterministic Visual Clock（2026-08-25）
+
+- PHASE 5.0.5 VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `7b81bc2dd3306c2fa0d490292291a0b73aa2c083`；implementation SHA: `e0278f2f36a90b6e5f8242f5ec83e373090c2558`；final documentation HEAD以最终完成输出为准。未merge main、未部署阿里云、未开始Phase 5.1。
+- Clock: 新增test-only `tests/visual/fixed-time.cjs`，使用native Date Proxy固定`2026-08-24T12:00:00+08:00`（UTC `2026-08-24T04:00:00.000Z`），显式`TZ=Asia/Shanghai`。仅Team visual Next 3310与Personal visual Next 3311通过绝对、quoted、保留既有值的`NODE_OPTIONS --require`加载；mock Supabase、普通browser Next与production不加载。
+- Date compatibility: `new Date()`、`Date.now()`、`Date()`、explicit string/numeric constructors、`Date.parse()`、`Date.UTC()`、prototype methods与`instanceof Date`全部PASS；未设置`OPC_VISUAL_TEST_NOW`时no-op，非法值fail-fast，带空格preload路径child-process contract PASS。
+- Visual mock fixture date: `FIXED / VISUAL ONLY`。visual config只给mock注入`OPC_VISUAL_FIXTURE_DATE=2026-08-24`，不注入Date Proxy；普通`playwright.config.mjs`不含该env，因此`npm run test:browser`的mock日期仍为natural、Next clock仍为real。
+- Absolute fixture path portability: `RESOLVED`。保留既有visible date normalization，并在visual test层把Personal fixture绝对路径归一为repo-relative文本。仅定向更新Personal Content 390/1440共2张portability-only snapshot；fixture数据、产品DOM/JSX/JS、CSS与业务行为均未修改。
+- Verification: `npm test 126/126 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`。Visual run #1与#2均为`42 passed / 12 skipped`；38 PNG diff 0、6 computed contracts PASS、390px Task Drawer真实pointer click PASS；pageerror/console error/ReferenceError/horizontal overflow均0。
+- Architecture/dependency: new production dependency `0`、runtime product dependency `0`、client boundary `0`、product source modification `NONE`、CSS modification `NONE`、business behavior modification `NONE`。Snapshot update=`2 PORTABILITY-ONLY PERSONAL CONTENT SNAPSHOTS`。
+- PHASE 5.1 READY: `YES`。
+
 ## Phase 5.0 — Visual Product Direction / Design System Audit（2026-08-25）
 
 - PHASE 5.0 VERDICT: `VISUAL DIRECTION READY`。Branch/base: `codex/opc-visual-system-v5` / `189ba2e557e3b249d9377e36a315ba2967d8f710`。本轮只新增`docs/PHASE5_VISUAL_DIRECTION_AUDIT.md`、`docs/PHASE5_DESIGN_SYSTEM_SPEC.md`、`docs/PHASE5_VISUAL_ROADMAP.md`并追加本记录；product JSX/JS、components、CSS、actions、backend、database、routing、tests、fixture、snapshot modification均为`NONE`。

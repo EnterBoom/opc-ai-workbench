@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`DIRECTION READY / IMPLEMENTATION NOT STARTED`
+状态：`DIRECTION READY / DETERMINISTIC CLOCK PASS / PHASE 5.1 READY`
 
 Primary direction：`Precision Work OS`
 
@@ -51,7 +51,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 
 ```text
 5.0   Visual Product Direction / Design System Audit       COMPLETE
-5.0.5 Deterministic Visual Clock                           REQUIRED NEXT
+5.0.5 Deterministic Visual Clock                           COMPLETE / PASS
 5.1   V5 Foundations / Tokens / App Shell                 NOT STARTED
 5.2   Team Today Command Center                            NOT STARTED
 5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
@@ -78,7 +78,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 
 - fake clock进入product bundle。
 - 修改production date semantics。
-- snapshot update。
+- 产品视觉snapshot update；仅允许test portability normalization对应的定向baseline更新。
 - CSS/JSX/fixture内容变化。
 
 ### Acceptance
@@ -88,7 +88,13 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 - fixture hash不变；跨自然日复跑稳定。
 - `Date.now/new Date/Date.parse/Date.UTC`基础contract可用。
 
-**PHASE 5.0.5 REQUIRED: `YES`**。
+**PHASE 5.0.5 STATUS: `COMPLETED / PASS（2026-08-25）`**。
+
+Repository-owned clock固定为`2026-08-24T12:00:00+08:00` / `Asia/Shanghai`。只有Team与Personal visual Next server加载`tests/visual/fixed-time.cjs`；visual mock只通过`OPC_VISUAL_FIXTURE_DATE=2026-08-24`固定fixture业务日期，不加载clock。普通browser mock/Next、`npm start`与production runtime继续使用真实时间。
+
+Date Proxy contract覆盖`new Date()`、`Date.now()`、`Date()`、explicit constructor、`Date.parse()`、`Date.UTC()`、prototype与`instanceof`；未设置env时no-op，非法时间fail-fast。Personal Content路径在visual DOM normalization层转换为repo-relative文本，定向更新2张portability-only baseline；产品UI、fixture数据与CSS未修改。
+
+标准`npm run test:visual`连续两次均为`42 passed / 12 skipped`；38 PNG diff 0、6 computed PASS、runtime/overflow guards 0。
 
 ## 4. Phase 5.1 — V5 Foundations / Tokens / Shell
 
@@ -110,7 +116,7 @@ Shell与primitive跨全部页面，blast radius最高。不得同时重做Today�
 - nav role/permission/route不变。
 - mobile Bottom Nav与Drawer layering继续通过。
 
-**PHASE 5.1 READY: `NO — blocked only by 5.0.5`**。
+**PHASE 5.1 READY: `YES`**。
 
 ## 5. Phase 5.2 — Team Today Command Center
 

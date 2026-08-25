@@ -289,7 +289,7 @@ app/styles/v5/support.css
 
 Phase 5允许intentional diff，但必须按以下protocol：
 
-1. 先完成Phase 5.0.5 deterministic clock。
+1. 使用Phase 5.0.5已完成的repository-owned deterministic clock。
 2. 在改动前记录target surfaces、viewports、expected properties与untouched surfaces。
 3. 首次实现只更新已批准target screenshots；禁止全量`--update-snapshots`后直接接受。
 4. 生成before/after/diff并做人工视觉review。
@@ -308,10 +308,10 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 Phase 5.0完成不等于可以直接改CSS。
 
-第一次visual implementation或snapshot update前必须完成：`Phase 5.0.5 — Repository-owned deterministic visual clock`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`已于2026-08-25完成并通过连续两轮visual read-only验证；Phase 5.1 gate已打开。
 
 Product source modification：`NONE`。
 
 CSS modification：`NONE`。
 
-Snapshot update：`NONE`。
+Snapshot update：`2 PORTABILITY-ONLY PERSONAL CONTENT SNAPSHOTS`；仅将isolated-worktree绝对fixture path归一为repo-relative visual text，不属于产品视觉修改。
