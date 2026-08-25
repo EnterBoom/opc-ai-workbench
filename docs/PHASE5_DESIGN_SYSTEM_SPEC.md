@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`AUDIT SPEC / NO IMPLEMENTATION`
+状态：`PHASE 5.1B IMPLEMENTED / APP CHROME READY`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -277,6 +277,26 @@ app/styles/v5/support.css
 
 Phase 5.1A已将第一批实际文件收敛为`app/styles/v5/tokens.css`与`app/styles/v5/team-shell.css`；`primitives.css`延后到出现第二个稳定V5 consumer时。Team Shell必须使用`team-workspace-app`唯一root，避免影响Personal/Management/Settings；完整selector、retirement、responsive、snapshot与computed contract见`docs/PHASE5_SHELL_MIGRATION_AUDIT.md`。
 
+### Phase 5.1B implemented first pass
+
+`app/styles/v5/tokens.css`现已成为repository-owned V5 token foundation，只定义全新`--v5-*`变量，不覆盖legacy token：
+
+| Role | Implemented values |
+|---|---|
+| Surface | app `#f4f5f2`; canvas `#fbfcf9`; subtle `#eef1ed`; elevated `#ffffff`; selected `#e4eee8` |
+| Text | primary `#18211c`; secondary `#5f6963`; tertiary `#7b847f` |
+| Border | subtle `#dce2dd`; strong `#bcc8c0` |
+| Accent | base `#245f49`; hover `#1c4d3b`; soft `#e4eee8` |
+| Status | success `#2f6a52`; warning `#9a671f`; danger `#a84737`; info `#456b83` |
+| Spacing | `4 / 8 / 12 / 16 / 24 / 32 / 48px` |
+| Radius | control `8`; card `10`; panel `12`; overlay `14`; full `999px` |
+| Type | Display `40/700/1.08`; H1 `32/700/1.15`; H2 `22/680/1.28`; H3 `17/650/1.4`; Body `14/400/1.6`; Small `12/450/1.5`; Label `12/650/1.4`; Metric `28/700/1.1` |
+| Elevation / motion | popover `0 12px 30px rgba(24,33,28,.1)`; overlay `0 24px 64px rgba(24,33,28,.18)`; `140ms / 180ms ease` |
+
+本阶段只消费Shell所需roles；未为使用已定义token而迁移Button、Form、Card、Today/Projects body或overlay。加载顺序位于既有Foundation、Globals、Light OS、Company Pilot与IA之后：`tokens.css` → `team-shell.css`。所有59个V5 Team Shell rule / 64个selector均由`.team-workspace-app`root限定，裸Shell selector与`!important`均为0。
+
+当前ownership是bounded compatibility bridge：跨Personal/Management/Settings的legacy shared rules继续存在，Team由唯一semantic root取得winner；8个已被V5完整接管的Team-only rule occurrence、17个declaration已从legacy owners删除。待其他surface迁移后，shared rules才有进一步retirement机会。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -308,12 +328,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-Phase 5.0完成不等于可以直接改CSS。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1A contract与Phase 5.1B implementation均已关闭。实现commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`已于2026-08-25完成并通过连续两轮visual read-only验证；Phase 5.1 gate已打开。
+Product source modification：`ONE SEMANTIC ROOT CLASS ONLY`。
 
-Product source modification：`NONE`。
+CSS modification：`V5 TOKENS + ROOT-SCOPED TEAM SHELL; APPROVED TEAM-ONLY LEGACY RETIREMENT`。
 
-CSS modification：`NONE`。
+Snapshot update：`9 TEAM_SHELL + 2 OVERLAY_BACKDROP_ONLY` PNG，另更新3个Team computed contracts。25个untouched PNG与全部Personal/Management computed contracts diff 0。
 
-Snapshot update：`2 PORTABILITY-ONLY PERSONAL CONTENT SNAPSHOTS`；仅将isolated-worktree绝对fixture path归一为repo-relative visual text，不属于产品视觉修改。
+Verification：`npm test 126/126 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；runtime/console/ReferenceError/horizontal overflow均为0。
+
+Stop point：`APP CHROME READY`。Phase 5.2具备技术前提但尚未开始；Team业务body仍保持既有视觉结构。

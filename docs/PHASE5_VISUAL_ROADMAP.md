@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`DIRECTION READY / DETERMINISTIC CLOCK PASS / PHASE 5.1 READY`
+状态：`PHASE 5.1B COMPLETE / APP CHROME READY`
 
 Primary direction：`Precision Work OS`
 
@@ -53,8 +53,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.0   Visual Product Direction / Design System Audit       COMPLETE
 5.0.5 Deterministic Visual Clock                           COMPLETE / PASS
 5.1A  V5 Foundations / Team Shell Contract Audit           COMPLETE / READY
-5.1B  V5 Foundations / Team Shell Implementation           NOT STARTED
-5.2   Team Today Command Center                            NOT STARTED
+5.1B  V5 Foundations / Team Shell Implementation           COMPLETE / PASS
+5.2   Team Today Command Center                            READY / NOT STARTED
 5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
@@ -108,7 +108,7 @@ Date Proxy contract覆盖`new Date()`、`Date.now()`、`Date()`、explicit const
 ### Target
 
 - 新V5语义token，不覆盖旧变量名。
-- Button/input/status/surface最小primitive contract。
+- Team Shell实际消费的surface/type/spacing/radius/motion roles；全局Button/input/status primitive继续冻结。
 - Team Desktop/Tablet/Mobile App Chrome。
 - Support shell统一方案先限定Team routes，不顺带迁Personal页面。
 
@@ -123,7 +123,21 @@ Shell与primitive跨全部页面，blast radius最高。不得同时重做Today�
 - nav role/permission/route不变。
 - mobile Bottom Nav与Drawer layering继续通过。
 
-**PHASE 5.1B READY: `YES — contract audited; implementation not started`**。
+### Phase 5.1B closure
+
+Implementation commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
+
+- 正常TeamWorkspace root已增加唯一`.team-workspace-app`，DOM、route、permission与交互未变。
+- 新增57个`--v5-*`变量；Team Shell共59 rule / 64 selector，root-scoped 100%，裸Shell selector 0，`!important` 0。
+- 退役8个Team-only legacy rule occurrence / 17 declarations；共享legacy rules继续服务Personal/Management/Settings。
+- 1440/1024保持224px persistent rail与1168/764px canvas；390保持5列fixed Bottom Navigation、16px gutter与safe-area bottom spacing。
+- ScopeBanner已降为无完整border/radius的context rail；WorkspaceTools成为Team-scoped tertiary utility。业务View body、global Button/Form/Card、Drawer/Dialog本体均未迁移。
+- 定向更新9张`TEAM_SHELL`与2张`OVERLAY_BACKDROP_ONLY` PNG；25张untouched PNG diff 0；Team computed仅`workspaceShell/workspaceNav/navLinks`变化，Personal/Management computed diff 0。
+- `npm test 126/126`、build、browser `15/15`与连续两次visual `42 passed / 12 skipped`全部通过；runtime/overflow guards 0。
+
+**PHASE 5.1B STATUS: `COMPLETED / PASS — APP CHROME READY`**。
+
+**PHASE 5.2 READY: `YES — NOT STARTED`**。
 
 ## 5. Phase 5.2 — Team Today Command Center
 

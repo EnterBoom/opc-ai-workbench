@@ -1,5 +1,21 @@
 # Codex Execution Result
 
+## Phase 5.1B — V5 Foundations + Team Shell Implementation（2026-08-25）
+
+- PHASE 5.1B VERDICT: `PASS / APP CHROME READY`。Primary direction: `Precision Work OS`。Branch/base: `codex/opc-visual-system-v5` / `6b2b6054b40141f84e1f12b722a22628e9d40e75`；implementation SHA: `288c3627f440be6dc9e6767a0ddf4f9e9e697634`。未merge main、未部署阿里云、未开始Phase 5.2。
+- 唯一产品JSX变化：正常`TeamWorkspace` root从`page-shell workspace-app`增加`team-workspace-app`；Unavailable root、DOM hierarchy/order、class、copy、href、aria、route、permission与业务行为均未改变。
+- 新增`app/styles/v5/tokens.css`：1个`:root`、57个全新`--v5-*`declaration，覆盖Surface/Text/Border/Accent/Status、spacing、radius、type、shadow与motion；没有覆盖legacy token。新增`app/styles/v5/team-shell.css`：433 lines、59 rules、64 selectors、234 declarations；root-scoped `64/64 = 100%`，bare shell selector `0`，`:has`/route selector `0`，`!important 0`。
+- Shell result：1440/1024保持224px fixed rail与1168/764px canvas；390保持fixed Bottom Navigation并收敛为exact 5 columns、16px gutter、`env(safe-area-inset-bottom)` safety。ScopeBanner full-border/radius `1/1 → 0/0`，WorkspaceTools降为Team-scoped tertiary utility；Today/Projects/Review/Tools body与global Button/Form/Card保持冻结。
+- Legacy retirement：从Globals/Light OS精确删除8个approved Team-only rule occurrence / 17 declarations，包括原`.scope-banner-actions`内2个`!important`；shared `.workspace-nav/.workspace-shell/.scope-banner/.workspace-tools`继续服务Personal/Management/Settings。当前是`.team-workspace-app`bounded compatibility bridge，不是global EOF override。
+- Initial no-update visual：`13 failed / 29 passed / 12 skipped`；失败精确落在9个批准Team direct targets、desktop overlay test首张与3个Team computed contracts。Personal、Management、Login、Members、Workflow Settings、Integrations等untouched执行项全部通过，未接受scope leak。
+- 人工视觉review：已检查Today 1440/1024/390 before/after/diff与Projects 1440/390 before/after/diff；sidebar、active nav、canvas、Scope rail、WorkspaceTools、mobile nav与density均PASS，无新增Card Soup、奇怪空白或营销页感。
+- Snapshot update：9个`TEAM_SHELL` PNG（Today 3、Projects 2、Review 2、Tools 2）+ 2个`OVERLAY_BACKDROP_ONLY` desktop PNG（Task Drawer、Result Dialog）。Drawer/Dialog本体computed diff 0；25个untouched PNG diff 0；没有全量snapshot update。
+- Computed contract：只更新3个Team JSON，且变化仅为`workspaceShell/workspaceNav/navLinks`；`primaryButton/ghostButton/todayTaskRow/taskDrawer/taskDrawerPanel/dialog/projectContainer`全部diff 0。Personal/Management computed diff 0；6/6 contracts PASS。
+- `npm test`: `126/126 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`。390px Task Drawer真实pointer click、Result Dialog open、role/route/permission surface全部保持通过。
+- `npm run test:visual`: final run #1 `42 passed / 12 skipped`；run #2 `42 passed / 12 skipped`；全部current baseline diff 0，第二次运行没有新噪声。
+- Runtime / overflow：pageerror `0`；console error `0`；ReferenceError `0`；1440/1024/390 horizontal overflow `0`。CSS modification: `INTENTIONAL V5 TEAM SHELL ONLY`。Visual modification: `INTENTIONAL TEAM APP CHROME ONLY`。Business/database/migration modification: `NONE`。
+- 新增`docs/PHASE5_SHELL_IMPLEMENTATION_REVIEW.md`并更新Design System Spec与Visual Roadmap。Remaining blocker: `NONE`；Phase 5.2 technical gate `READY / NOT STARTED`。
+
 ## Phase 5.1A — V5 Foundations / Team Shell CSS Migration Contract Audit（2026-08-25）
 
 - PHASE 5.1A VERDICT: `READY FOR V5 SHELL IMPLEMENTATION`。Branch/base: `codex/opc-visual-system-v5` / `85c3cb3aa9689035b06678914640b54ecf1b13fe`。本轮为docs-only只读审计；未开始5.1B、未merge main、未部署阿里云。
