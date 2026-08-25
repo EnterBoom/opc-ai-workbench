@@ -48,9 +48,13 @@ HomePage 必须继续拥有 project scope/selection、selected-content new-task 
 
 ## 4.3B — Projects extraction
 
-**Status: READY / NOT STARTED**
+**Status: COMPLETED / PASS（2026-08-25）**
 
-4.3A 已固定 bounded props、五类 href map、六个 direct action / 七个 action occurrence、Project lifecycle 与 DOM/form contract。必须另行批准；本轮未执行。
+沿 4.3A 固定边界，将完整 Personal Projects section 机械移动到单一 Server Component `PersonalProjectsView`。HomePage 继续拥有 project scope/selection、new-task defaults、dependency analysis、timeline/suggestions、backend loading 与五类 direct href map；View 直接复用既有 leaf 和六个 Server Action，没有新增 client boundary、shared hub 或 generic abstraction。
+
+`app/page.js` 从 `1,164` 行降至 `954` 行。Projects 的 126 个原生元素、53 个 className、7 个 direct action occurrence、12 个 hidden input、3 个 aria 与 closing/done/archived、retrospective、date-conflict branch contract 均保持。Personal Projects 390/1440 增加 active/waiting path、Create Project/NewTask dialog 真实开关和 proposed-run href 断言；38 张 PNG 未更新且 diff 0。
+
+Phase 4.4 Knowledge extraction 仍是下一项可审计候选，但本轮没有开始，也不授权直接实施。应先重新核对 Knowledge 的 data/href/action 边界和现有 runtime coverage。
 
 ## 后续建议顺序
 
@@ -60,8 +64,8 @@ HomePage 必须继续拥有 project scope/selection、selected-content new-task 
 | 4.2A | Today extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.2B | Today extraction | COMPLETED / PASS |
 | 4.3A | Projects extraction contract audit | COMPLETED / READY FOR EXTRACTION |
-| 4.3B | Projects extraction | READY / NOT STARTED |
-| 4.4 | Knowledge extraction | NOT STARTED |
+| 4.3B | Projects extraction | COMPLETED / PASS |
+| 4.4 | Knowledge extraction | NOT STARTED — NEXT AUDIT CANDIDATE |
 | 4.5 | Personal orchestration cleanup | NOT STARTED |
 
 后续阶段开始前必须重新核对 `app/page.js` 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；只有独立验收通过后才能进入下一阶段。

@@ -1,5 +1,25 @@
 # Codex Execution Result
 
+## Phase 4.3B — Personal Projects Server Component Mechanical Extraction（2026-08-25）
+
+- PHASE 4.3B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `1d61cd8e3ef2bae69b05a4c6245896c403494f4c`；implementation SHA: `9778b383d97bdd15407b6d0a6257020aa128c0d2`。未部署阿里云、未合并 `main`、未开始 Phase 4.4。
+- `app/page.js`: `1,164` 行 → `954` 行，减少 `210` 行。HomePage 保留 backend/data loading、searchParams/routing、requested project、scope/selection/visible project、default project、new-task defaults、timeline/schedule suggestions/dependency analysis、WorkspaceTools orchestration 与全部 direct `opcHref` construction。
+- 新增 `components/personal-workspace/PersonalProjectsView.js`：`293` 行，Server Component，无 `use client`。只复用既有 `FormDialog`、`PendingSubmitButton`、`WorkspaceTools`、`ProjectTimeline`、`PersonalTaskCard`、`NewTaskDialog`、`EmptyState`；没有新增 leaf、Context、shared hub、barrel、generic abstraction 或 dependency。
+- View props: `hidden`, `workspaceId`, `workspaceToolsProps`, `focusTaskId`, `createProject`, `newTask`, `projects`, `tasks`, `members`, `runs`, `comments`, `intakeDrafts`, `planning`, `projectHrefs`。HomePage 传入 bounded display groups，未传 route function、全量 state 或通用 view model。
+- Direct action contract: action attrs `7` / unique actions `6`，依次为 create project、apply dependency suggestions、update project ×2、close project、reopen project、create retrospective；action/formAction、hidden fields、name/value 和 branch 顺序静态比对一致。
+- Href contract: HomePage 预计算 `scopeByName`, `projectById`, `newTaskByProjectId`, `retrospectiveByProjectId`, `runById`；scope、selected project、new-task、Knowledge retrospective 与 latest-run URL/query/hash 语义保持，View 内没有 `opcHref`。
+- Mechanical contract: 归一化 props/href 后，搬迁前后 Projects source body逐字等价；native elements `126`、className `53`、direct Link `4`、direct forms `7`、hidden inputs `12`、aria `3`、details/summary `2/2`、FormDialog `2`、PersonalTaskCard map `1`、EmptyState `2`，数量与关键顺序一致。
+- High-risk static contract: closing/done/archived branch、close/reopen action、closeout summary/projectId、`kind === "project_retrospective"` + projectId match + pending/failed/promoted routing、retrospective action/hidden projectId/PendingSubmitButton，以及 suggestion edge/date/taskId/checkbox/apply action 全部保持。fixture 缺失的 lifecycle 状态没有通过修改产品逻辑或新增 snapshot 伪造 coverage。
+- Runtime protection: Personal Projects 390/1440 验证 heading、timeline、scope tabs、active project tab/card、full TaskCard；真实 pointer click 打开/关闭 Create Project 与 NewTask dialog；snapshot 后切换 deterministic waiting project，验证 active-scope URL、waiting status、task detail 与 proposed-run exact href。
+- Architecture checks: circular imports `0`；PersonalProjectsView → app/page reverse import `0`；new client boundary/shared hub/generic abstraction/dependency `0`。既有 Personal Today/Review/Content/Runs、PersonalTaskCard/NewTaskDialog/EmptyState、ProjectTimeline、WorkspaceTools 内容 SHA-256 均未变化。
+- CSS modification: `NONE`。五个 CSS SHA-256 保持：globals `e71d76564cf5c4b04effe64e19583ee754d96e4e7cc650d6764cdd72d6ada265`；foundation `869fea5a5faadc12f9183d88df781c8b377fddde7b13c49bf85a9b896f54c613`；Light OS `3445ac2a14fc8b1af1b282a86a8317bf5dd2d8334eb57c05fcdb0e36413ce4f2`；Company Pilot `2c5ce02bab2fea476267ae1d78c9a19890b604acc001ac9793b8f056164888ff`；IA overrides `e18c73bc4d20cdee9a81c13aee2f09a87fdbe42ba67b74aafc02ef28aebab32a`。
+- `npm test`: `117/117 PASS`。
+- `npm run build`: `PASS`。
+- `npm run test:browser`: `15/15 PASS`；390/1024/1440、390px Task Drawer “提交工作结果”真实 pointer click、pageerror/console error/ReferenceError/horizontal overflow guards 全部保持通过。
+- `npm run test:visual`: `42 passed / 12 matrix skipped`；38 PNG diff `0`，6 computed-style contracts PASS，snapshot update `NONE`。系统日期从 baseline 的 2026-08-24 进入 2026-08-25 后，首次只读运行暴露 12 个日期敏感 diff；没有接受这些差异，最终在 baseline date 的临时进程级时钟下完成只读全量复跑。临时时钟与 absolute fixture path 均未提交。
+- Behavior modification: `NONE`。Visual modification: `NONE`。CSS modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。Component architecture modification: `YES`。
+- Remaining blockers: Phase 4.3B 范围内 `NONE`。视觉套件仍有既有 calendar/date-sensitive baseline portability 限制；Phase 4.4 只重新评估为下一项 contract-audit 候选，本轮未开始。
+
 ## Phase 4.3A — Personal Projects Extraction Contract Audit（2026-08-24）
 
 - PHASE 4.3A VERDICT: `READY FOR EXTRACTION`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `a0cefc78fd78617654435243d16c81a5297a60cf`。本轮为 docs-only 只读架构审计；未修改产品源码、测试、CSS、actions、lib、database、migration 或 snapshots，未执行 Phase 4.3B。
