@@ -207,7 +207,22 @@ for (const [name, view, selector] of [
     await openAs(page, "", `${personalBaseURL}/?view=${view}`);
     await expect(page.locator(selector)).toBeVisible();
     if (view === "projects") {
+      await expect(page.getByRole("heading", { name: "项目推进", exact: true })).toBeVisible();
+      await expect(page.locator(".timeline-board")).toBeVisible();
+      await expect(page.locator(".project-scope-tabs")).toBeVisible();
+      await expect(page.locator(".project-tab.active")).toBeVisible();
+      await expect(page.locator(".project-card")).toBeVisible();
       await expect(page.locator(".project-tasks .task-card:not(.task-card-compact)").first()).toBeVisible();
+      await page.getByRole("button", { name: "+ 新建项目", exact: true }).click();
+      const createProjectDialog = page.getByRole("dialog", { name: "新建项目", exact: true });
+      await expect(createProjectDialog).toBeVisible();
+      await page.getByRole("button", { name: "关闭新建项目", exact: true }).click();
+      await expect(createProjectDialog).toBeHidden();
+      await page.getByRole("button", { name: "+ 新建任务", exact: true }).click();
+      const newTaskDialog = page.getByRole("dialog", { name: "新建任务", exact: true });
+      await expect(newTaskDialog).toBeVisible();
+      await page.getByRole("button", { name: "关闭新建任务", exact: true }).click();
+      await expect(newTaskDialog).toBeHidden();
     }
     if (view === "content") {
       await expect(page.getByRole("heading", { name: "内容运营闭环", exact: true })).toBeVisible();
@@ -218,6 +233,17 @@ for (const [name, view, selector] of [
       await expect(page.locator(".run-list")).toBeVisible();
     }
     await visualSnapshot(page, `${name}.png`);
+    if (view === "projects") {
+      await page.locator(".project-tab").filter({ hasText: "内容发布闭环" }).click();
+      await expect(page).toHaveURL(/[?&]scope=active&project=personal-project-waiting/);
+      await expect(page.locator(".project-card > .task-card-head .status-waiting")).toBeVisible();
+      const waitingTaskCard = page.locator("#task-personal-task-waiting");
+      await expect(waitingTaskCard).toBeVisible();
+      await waitingTaskCard.locator(".task-detail > summary").click();
+      const proposedRunLink = waitingTaskCard.getByRole("link", { name: "查看待验收候选产物", exact: true });
+      await expect(proposedRunLink).toBeVisible();
+      await expect(proposedRunLink).toHaveAttribute("href", "/?view=runs&run=personal-run-proposed#run-personal-run-proposed");
+    }
   });
 }
 
