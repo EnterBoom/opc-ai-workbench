@@ -39,12 +39,76 @@
     "background-color": "rgba(0, 0, 0, 0)",
     "font-size": "12px"
   },
+  "todayPageHeader": {
+    "display": "flex",
+    "gap": "12px",
+    "padding": "0px 0px 8px",
+    "border-bottom-width": "0px"
+  },
+  "todayPlanStatus": {
+    "display": "grid",
+    "grid-template-columns": "173px 173px",
+    "gap": "8px 12px",
+    "padding": "0px 0px 12px",
+    "border-width": "0px 0px 1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayPlanDetail": {
+    "display": "block",
+    "padding": "0px",
+    "border-bottom-width": "1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayPrimaryGrid": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "gap": "24px"
+  },
+  "todayFocusSurface": {
+    "padding": "0px",
+    "border-width": "1px",
+    "border-radius": "10px",
+    "background-color": "rgb(255, 255, 255)"
+  },
+  "todayQuickAdd": {
+    "display": "grid",
+    "grid-template-columns": "356px",
+    "padding": "0px 0px 12px",
+    "border-width": "1px",
+    "border-radius": "10px",
+    "background-color": "rgb(238, 241, 237)"
+  },
   "todayTaskRow": {
     "display": "grid",
+    "grid-template-columns": "6px 196px 70px 24px",
+    "gap": "12px",
     "padding": "10px 12px",
+    "border-bottom-width": "0px",
     "border-radius": "0px",
     "background-color": "rgba(0, 0, 0, 0)",
     "overflow": "visible"
+  },
+  "todayTaskMap": {
+    "padding": "0px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayAttention": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayResult": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
   },
   "taskDrawer": {
     "display": "block",
@@ -58,6 +122,9 @@
     "position": "absolute",
     "width": "390px",
     "max-width": "none",
+    "padding": "18px 16px",
+    "border-radius": "0px",
+    "background-color": "rgb(251, 252, 250)",
     "overflow-y": "auto"
   },
   "dialog": {
@@ -66,7 +133,8 @@
     "width": "356px",
     "max-width": "calc(100% - 34px)",
     "padding": "0px",
-    "border-radius": "14px"
+    "border-radius": "14px",
+    "background-color": "rgba(0, 0, 0, 0)"
   },
   "card": {
     "display": "block",

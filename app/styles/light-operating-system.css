@@ -277,19 +277,6 @@ button:active,
   color: var(--subtle);
   font-size: 12px;
 }
-.routine-duty-entry {
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-.routine-duty-entry > summary {
-  cursor: pointer;
-  color: var(--accent-strong);
-  font-weight: 650;
-}
-.routine-duty-entry form {
-  margin-top: 12px;
-}
 .quest-scope-label {
   display: inline-block;
   margin-left: 8px;

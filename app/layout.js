@@ -5,6 +5,7 @@ import "./styles/company-pilot.css";
 import "./styles/work-os-ia-overrides.css";
 import "./styles/v5/tokens.css";
 import "./styles/v5/team-shell.css";
+import "./styles/v5/team-today.css";
 
 export const metadata = {
   title: "珠峰 AI Work OS",

@@ -55,9 +55,6 @@ async function openAs(page, token, path) {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       for (const [pattern, value] of replacements) node.nodeValue = node.nodeValue.replace(pattern, value);
     }
-    for (const input of document.querySelectorAll("input")) {
-      if (input.type === "date" && input.value) input.value = "2026-08-24";
-    }
   });
 }
 
@@ -149,8 +146,38 @@ test("critical computed-style contract", async ({ page }) => {
     ghostButton: await computedStyle(page.locator(".button.ghost").first(), [
       "display", "padding", "border-radius", "background-color", "font-size",
     ]),
+    todayPageHeader: await computedStyle(page.locator(".today-page-header"), [
+      "display", "gap", "padding", "border-bottom-width",
+    ]),
+    todayPlanStatus: await computedStyle(page.locator(".today-plan-status"), [
+      "display", "grid-template-columns", "gap", "padding", "border-width",
+      "border-radius", "background-color",
+    ]),
+    todayPlanDetail: await computedStyle(page.locator(".today-plan-detail"), [
+      "display", "padding", "border-bottom-width", "border-radius", "background-color",
+    ]),
+    todayPrimaryGrid: await computedStyle(page.locator(".today-primary-grid"), [
+      "display", "grid-template-columns", "gap",
+    ]),
+    todayFocusSurface: await computedStyle(page.locator(".today-focus-surface"), [
+      "padding", "border-width", "border-radius", "background-color",
+    ]),
+    todayQuickAdd: await computedStyle(page.locator(".today-quick-add"), [
+      "display", "grid-template-columns", "padding", "border-width", "border-radius",
+      "background-color",
+    ]),
     todayTaskRow: await computedStyle(page.locator(".today-task-row").first(), [
-      "display", "padding", "border-radius", "background-color", "overflow",
+      "display", "grid-template-columns", "gap", "padding", "border-bottom-width",
+      "border-radius", "background-color", "overflow",
+    ]),
+    todayTaskMap: await computedStyle(page.locator(".today-task-map"), [
+      "padding", "border-width", "border-radius", "background-color",
+    ]),
+    todayAttention: await computedStyle(page.locator(".today-attention-strip"), [
+      "display", "grid-template-columns", "border-width", "border-radius", "background-color",
+    ]),
+    todayResult: await computedStyle(page.locator(".today-result-strip"), [
+      "display", "grid-template-columns", "border-width", "border-radius", "background-color",
     ]),
   };
 
@@ -159,12 +186,13 @@ test("critical computed-style contract", async ({ page }) => {
     "display", "position", "inset", "z-index", "overflow",
   ]);
   contract.taskDrawerPanel = await computedStyle(page.locator(".task-edit-drawer-panel"), [
-    "display", "position", "width", "max-width", "overflow-y",
+    "display", "position", "width", "max-width", "padding", "border-radius",
+    "background-color", "overflow-y",
   ]);
 
   await page.getByRole("button", { name: "提交工作结果" }).click();
   contract.dialog = await computedStyle(page.locator(".form-dialog[open]"), [
-    "display", "position", "width", "max-width", "padding", "border-radius",
+    "display", "position", "width", "max-width", "padding", "border-radius", "background-color",
   ]);
 
   await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);

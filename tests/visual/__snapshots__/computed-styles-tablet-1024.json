@@ -39,12 +39,76 @@
     "background-color": "rgba(0, 0, 0, 0)",
     "font-size": "12px"
   },
+  "todayPageHeader": {
+    "display": "flex",
+    "gap": "12px",
+    "padding": "0px 0px 8px",
+    "border-bottom-width": "0px"
+  },
+  "todayPlanStatus": {
+    "display": "grid",
+    "grid-template-columns": "387.031px 63.6406px 63.6406px 51.6406px 51.6406px 86.4062px",
+    "gap": "12px",
+    "padding": "0px 0px 12px",
+    "border-width": "0px 0px 1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayPlanDetail": {
+    "display": "block",
+    "padding": "0px",
+    "border-bottom-width": "1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayPrimaryGrid": {
+    "display": "grid",
+    "grid-template-columns": "764px",
+    "gap": "24px"
+  },
+  "todayFocusSurface": {
+    "padding": "0px",
+    "border-width": "1px",
+    "border-radius": "10px",
+    "background-color": "rgb(255, 255, 255)"
+  },
+  "todayQuickAdd": {
+    "display": "grid",
+    "grid-template-columns": "438.812px 307.172px",
+    "padding": "0px 0px 12px",
+    "border-width": "1px",
+    "border-radius": "10px",
+    "background-color": "rgb(238, 241, 237)"
+  },
   "todayTaskRow": {
     "display": "grid",
-    "padding": "10px 18px",
+    "grid-template-columns": "8px 420px 64px 72px 82px 24px",
+    "gap": "12px",
+    "padding": "10px 16px",
+    "border-bottom-width": "0px",
     "border-radius": "0px",
     "background-color": "rgba(0, 0, 0, 0)",
     "overflow": "visible"
+  },
+  "todayTaskMap": {
+    "padding": "0px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayAttention": {
+    "display": "grid",
+    "grid-template-columns": "130px 248.078px 385.922px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "todayResult": {
+    "display": "grid",
+    "grid-template-columns": "150px 204.656px 204.672px 204.672px",
+    "border-width": "1px 0px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
   },
   "taskDrawer": {
     "display": "block",
@@ -58,6 +122,9 @@
     "position": "absolute",
     "width": "460px",
     "max-width": "none",
+    "padding": "22px",
+    "border-radius": "0px",
+    "background-color": "rgb(251, 252, 250)",
     "overflow-y": "auto"
   },
   "dialog": {
@@ -66,7 +133,8 @@
     "width": "560px",
     "max-width": "calc(100% - 34px)",
     "padding": "0px",
-    "border-radius": "14px"
+    "border-radius": "14px",
+    "background-color": "rgba(0, 0, 0, 0)"
   },
   "card": {
     "display": "block",
