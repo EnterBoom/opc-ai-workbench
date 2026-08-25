@@ -88,6 +88,18 @@ Phase 4.5 重新评估：HomePage当前已主要承担 loading、routing、busin
 
 Phase 4 architecture closure 当前只有这 1 个 bounded candidate；产品 release blocker为 0。Visual harness 的日期 portability和 workspace single-intake promote mismatch明确延期为 known debt，不与 4.5B混做。本轮未修改产品源码、测试、CSS、fixture或snapshot，未执行 4.5B，也未执行正式 Closure Audit。
 
+## 4.5B — Project Timeline domain helper extraction
+
+**Status: COMPLETED / PASS（2026-08-25）**
+
+将 `dateKey`、`dateFromKey`、`buildProjectTimeline` 作为完整 cluster 从 `app/page.js` 机械移动到 `lib/projectTimeline.mjs`。Builder 保持原 inputs/outputs、30 天窗口、local-time noon、offset/clamp、progress、overdue、task bar/conflict和 node语义，仅在末尾新增可选 `referenceDate = new Date()`；内部先复制 `new Date(referenceDate)`，不修改调用方对象。HomePage继续不传 reference date，并把 initial commit起一直恒等的 `currentView === "today" ? 30 : 30` 明确为 `30`。
+
+新增 `tests/projectTimeline.test.mjs` 三个固定日期 pure-function tests，覆盖 window/today marker/custom length、reference不变性、50% project/task progress、active/done overdue、task bar范围、dependency conflict、Today累计 due task和非 Today exact due task。`npm test`从117增至120且全绿；build、15/15 browser、38 PNG/6 computed visual gate均保持PASS，snapshot update为NONE。
+
+`app/page.js`从540行降至461行；新 module 81行。静态函数体比较显示两个 date helper逐字一致，builder除 export/referenceDate API和 todayDate来源外无算法差异。`lib/projectTimeline.mjs → app/page.js` reverse import为0，完整 `app/components/lib` import graph circular dependency为0；new dependency/client boundary/generic date abstraction均为0。
+
+Phase 4.5A记录的唯一 architecture closure blocker现为 `RESOLVED`。当前状态为 `READY FOR PHASE 4 CLOSURE AUDIT`；本轮没有执行正式 Closure Audit。Visual clock portability、single-intake workspace mismatch和既有 dead code继续是明确延期的 known debt。
+
 ## 后续建议顺序
 
 | Phase | 范围 | 状态 |
@@ -100,9 +112,9 @@ Phase 4 architecture closure 当前只有这 1 个 bounded candidate；产品 re
 | 4.4A | Knowledge extraction contract audit | COMPLETED / READY FOR EXTRACTION |
 | 4.4B | Knowledge extraction | COMPLETED / PASS |
 | 4.5A | HomePage orchestration ownership audit | COMPLETED / BOUNDED CLEANUP RECOMMENDED |
-| 4.5B | Timeline derivation bounded cleanup | RECOMMENDED / NOT STARTED — REQUIRES SEPARATE APPROVAL |
+| 4.5B | Timeline derivation bounded cleanup | COMPLETED / PASS |
 
-Phase 4.5B 开始前必须按 4.5A 报告重新核对 timeline cluster 的实际依赖边界。不得为了减少文件行数提前抽 generic View、Context、state manager 或 shared framework；4.5B 需要独立批准与验收，本计划不授权自动执行。
+Phase 4.5B 已完成独立批准与验收。下一步只能是另行批准的正式 Phase 4 Closure Audit；不得自动清理其他 dead code、修改 visual clock、修 intake mismatch，或开始新的产品重构。
 
 ## 固定门禁
 

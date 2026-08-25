@@ -1,5 +1,22 @@
 # Codex Execution Result
 
+## Phase 4.5B — Project Timeline Domain Helper Extraction（2026-08-25）
+
+- PHASE 4.5B VERDICT: `PASS`。Branch/base SHA: `codex/opc-role-work-loop-ui` / `19bc1b61de2604cc8c3d0bc286bd51b17502345e`；implementation SHA: `368ec1204b557fc49b46af3421b049a602dfbcf1`。Final branch HEAD为本记录所在的 documentation closure commit，精确 SHA记录在最终完成输出。未部署阿里云、未合并 `main`、未开始正式 Phase 4 Closure Audit。
+- 新 module: `lib/projectTimeline.mjs`，81行。完整移动 `dateKey/dateFromKey/buildProjectTimeline` cluster；直接 import既有 `taskProgress` from `./opc.mjs`，没有复制 progress逻辑、没有改 `monthCalendar.mjs`、没有 generic date utils。
+- `buildProjectTimeline(projects, tasks, dependencies = [], length = 30, referenceDate = new Date())`：新增最后一个 optional referenceDate。内部 `new Date(referenceDate)`复制后再 local `setHours(12,0,0,0)`；默认生产行为仍取真实当前时间，HomePage不传 referenceDate，caller Date不被修改。
+- Mechanical equivalence: `dateKey`和`dateFromKey`与 base逐字一致；builder除 `export`、末尾 referenceDate参数、`todayDate`从 `new Date()`变为 `new Date(referenceDate)`外，startDate-3、todayIndex=3、days/rows/taskBars/nodes字段、offset/clamp、progress、deadline overdue、date fallback、conflict filter和 today/exact node selection均无差异。
+- HomePage: `540`行 → `461`行；移除 page-local helper cluster和不再需要的 `taskProgress` import，新增 `buildProjectTimeline` domain import。调用保持 active projects/state tasks/dependency analysis/length，历史 `currentView === "today" ? 30 : 30`明确为 `30`。Routing/auth/loading/derived state/href/props/dispatch diff `NONE`。
+- Unit protection: 新增 `tests/projectTimeline.test.mjs`，93行 / 3 tests。固定 local `2026-08-24T12:00:00`，覆盖10天窗口首日2026-08-21、today index/key/marker、reference不变性、2 tasks/1 done=50%、active overdue/done not overdue、task bar offset/progress、dependency conflict、Today累计 `dueAt <= today` 与非Today exact due task。
+- Architecture checks: `lib/projectTimeline.mjs → app/page.js` import `0`；完整 `app/components/lib`静态 import graph circular dependency `0`；new dependency `0`；new client boundary `0`；generic date abstraction `0`；`lib/monthCalendar.mjs` diff `NONE`。
+- Frozen scope: CSS、Views、actions/backend/database/Supabase/routing/hrefs/props/timeline presenter/monthCalendar/Team Workspace/visual harness/snapshots diff `NONE`。Phase 4.5A记录的其他 dead code与 single-intake workspace mismatch继续 `PRESERVED / NOT FIXED`。
+- `npm test`: `120/120 PASS`（原117 + projectTimeline 3）；`npm run build`: `PASS`；`npm run test:browser`: `15/15 PASS`，390/1024/1440和390px Task Drawer真实 pointer click保持通过。
+- `npm run test:visual`: `42 passed / 12 skipped`；38 PNG diff `0`，6 computed contracts PASS，snapshot update `NONE`。使用临时、未提交的 baseline-date process clock和同一 deterministic fixture；临时时钟/env link/fixture-path config均在提交前恢复或移除，visual portability debt未修。
+- Runtime guards: pageerror `0`；console error `0`；ReferenceError `0`；horizontal overflow `0`。
+- Behavior modification: `NONE`。Visual modification: `NONE`。CSS modification: `NONE`。Database modification: `NONE`。Migration: `NONE`。Domain module ownership modification: `YES`。Testability improvement: `YES`。
+- PHASE 4 ARCHITECTURE CLOSURE BLOCKER: `RESOLVED`。READY FOR PHASE 4 CLOSURE AUDIT: `YES`。本轮未自动执行 Closure Audit。
+- Remaining known debts: repository-owned deterministic visual clock、notice producer/consumer contract test、workspace single-intake mismatch、uncovered Projects/Knowledge branches及Phase 4.5A列出的既有 dead code；均不是本轮 blocker。
+
 ## Phase 4.5A — HomePage Orchestration Ownership & Closure Audit（2026-08-25）
 
 - PHASE 4.5A VERDICT: `BOUNDED CLEANUP RECOMMENDED`。Branch/base/current source SHA: `codex/opc-role-work-loop-ui` / `1e4058ff0a093961a468b4741b05a8d56fbe6729`。本轮为 docs-only只读审计；未执行 4.5B、未执行正式 Phase 4 Closure Audit、未部署阿里云、未合并 `main`。
