@@ -228,6 +228,17 @@ for (const [name, view, selector] of [
       await expect(page.getByRole("heading", { name: "内容运营闭环", exact: true })).toBeVisible();
       await expect(page.locator(".content-flow")).toBeVisible();
     }
+    if (view === "knowledge") {
+      await expect(page.getByRole("heading", { name: "知识与 AI", exact: true })).toBeVisible();
+      await expect(page.locator(".knowledge-overview")).toBeVisible();
+      await expect(page.locator(".knowledge-action-grid")).toBeVisible();
+      await expect(page.locator(".knowledge-inventory")).toBeVisible();
+      await expect(page.locator(".knowledge-card").filter({ hasText: "认识我" })).toContainText("1");
+      await expect(page.getByRole("link", { name: "＋ 知识补充", exact: true })).toHaveAttribute("href", "/?view=knowledge&knowledge=distill");
+      await expect(page.getByRole("link", { name: "处理待确认", exact: true })).toHaveAttribute("href", "/?view=knowledge&review=questions");
+      await expect(page.getByRole("link", { name: "继续蒸馏", exact: true })).toHaveAttribute("href", "/?view=knowledge&knowledge=distill");
+      await expect(page.getByRole("link", { name: "开始本轮整理", exact: true })).toHaveAttribute("href", "/?view=knowledge&knowledge=organize");
+    }
     if (view === "runs") {
       await expect(page.getByRole("heading", { name: "执行记录与验收", exact: true })).toBeVisible();
       await expect(page.locator(".run-list")).toBeVisible();
