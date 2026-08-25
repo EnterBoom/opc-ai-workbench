@@ -52,7 +52,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 ```text
 5.0   Visual Product Direction / Design System Audit       COMPLETE
 5.0.5 Deterministic Visual Clock                           COMPLETE / PASS
-5.1   V5 Foundations / Tokens / App Shell                 NOT STARTED
+5.1A  V5 Foundations / Team Shell Contract Audit           COMPLETE / READY
+5.1B  V5 Foundations / Team Shell Implementation           NOT STARTED
 5.2   Team Today Command Center                            NOT STARTED
 5.3   Team Projects + Task Drawer / Dialog patterns        NOT STARTED
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
@@ -98,6 +99,12 @@ Date Proxy contract覆盖`new Date()`、`Date.now()`、`Date()`、explicit const
 
 ## 4. Phase 5.1 — V5 Foundations / Tokens / Shell
 
+### Phase 5.1A contract status
+
+`docs/PHASE5_SHELL_MIGRATION_AUDIT.md`已完成current DOM、五层selector/property winner、responsive matrix、legacy retirement、snapshot与computed migration contract。Verdict：`READY FOR V5 SHELL IMPLEMENTATION`。
+
+5.1B只允许新增`v5/tokens.css`与`v5/team-shell.css`，并给正常TeamWorkspace root增加唯一`team-workspace-app`class。该class是隔离Team与共享同一`.workspace-nav/.workspace-shell`的Personal、Management、Workflow Settings所必需；不增加component/provider/framework。全站primitives、Today body与其他View不在5.1B。
+
 ### Target
 
 - 新V5语义token，不覆盖旧变量名。
@@ -116,7 +123,7 @@ Shell与primitive跨全部页面，blast radius最高。不得同时重做Today�
 - nav role/permission/route不变。
 - mobile Bottom Nav与Drawer layering继续通过。
 
-**PHASE 5.1 READY: `YES`**。
+**PHASE 5.1B READY: `YES — contract audited; implementation not started`**。
 
 ## 5. Phase 5.2 — Team Today Command Center
 

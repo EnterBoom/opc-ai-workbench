@@ -1,5 +1,17 @@
 # Codex Execution Result
 
+## Phase 5.1A — V5 Foundations / Team Shell CSS Migration Contract Audit（2026-08-25）
+
+- PHASE 5.1A VERDICT: `READY FOR V5 SHELL IMPLEMENTATION`。Branch/base: `codex/opc-visual-system-v5` / `85c3cb3aa9689035b06678914640b54ecf1b13fe`。本轮为docs-only只读审计；未开始5.1B、未merge main、未部署阿里云。
+- 新增`docs/PHASE5_SHELL_MIGRATION_AUDIT.md`。完整冻结Team shell DOM、五层CSS exact occurrence/line/media/specificity/property/winner、1440/1024/390 responsive matrix、V5 token roles、legacy retirement、visual/computed approval protocol。
+- JSX CHANGE REQUIRED: `YES — one semantic root class only`。`.workspace-nav/.workspace-shell`同时服务Team、Personal、Management与Workflow Settings；5.1B必须只给正常TeamWorkspace root增加`team-workspace-app`，否则无法在Personal/Management要求diff 0时迁移Team shell。DOM层级/顺序、nav/role/permission/query/behavior不变；不创建Shell component/Context/provider/framework。
+- V5 file plan: 仅`app/styles/v5/tokens.css`与`app/styles/v5/team-shell.css`。`:root` V5 tokens不覆盖旧变量；Team file只写root-scoped selector。`primitives.css`、全站`.button/.card/input/status`切换延后。
+- Legacy retirement: 5.1B删除Team-only `.team-heading-tools`、`.team-heading-tools .workspace-tools`、`.scope-banner.team`、`.scope-banner-actions`及对应responsive declarations；跨Personal/support的nav/shell/brand/switcher/tool/base scope rules保留给未迁consumer，Team通过唯一root建立有截止点的bounded owner，不新增裸selector EOF override。
+- Responsive target: 1440与1024继续224px persistent sidebar，内容约1168/764px；390继续fixed 5-column Bottom Nav，增加safe-area contract，Team canvas inline gutter 16px。ScopeBanner降为context rail，WorkspaceTools只改position/weight，Today/Projects/Review/Tools body不重做。
+- Snapshot contract: 9张direct Team shell target；Task Drawer/Result Dialog最多4张只允许backdrop条件diff；其余Personal/Login/Members/Workflow/Integrations/Management共25张必须diff 0。Computed只允许三个Team JSON的`workspaceShell/workspaceNav/navLinks`及新增shell fields变化，button/task/drawer/dialog/project fields和三个Personal/Management JSON保持0 diff。
+- Baseline gates: `npm test 126/126 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`；`npm run test:visual 42 passed / 12 skipped`，38 PNG diff 0、6 computed PASS、390px Task Drawer real pointer click PASS、runtime/overflow errors 0、snapshot update `NONE`。
+- 本轮CSS、JSX、components、product source、tests、snapshots、fixtures、actions、backend、database、Migration modification均为`NONE`。PHASE 5.1B READY: `YES`；本轮未自动执行。
+
 ## Phase 5.0.5 — Repository-owned Deterministic Visual Clock（2026-08-25）
 
 - PHASE 5.0.5 VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `7b81bc2dd3306c2fa0d490292291a0b73aa2c083`；implementation SHA: `e0278f2f36a90b6e5f8242f5ec83e373090c2558`；final documentation HEAD以最终完成输出为准。未merge main、未部署阿里云、未开始Phase 5.1。

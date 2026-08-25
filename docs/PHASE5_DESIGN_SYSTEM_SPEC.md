@@ -275,6 +275,8 @@ app/styles/v5/support.css
 
 这是ownership建议，不要求一次创建全部文件。只有当对应Phase开始并确有样式时创建。
 
+Phase 5.1A已将第一批实际文件收敛为`app/styles/v5/tokens.css`与`app/styles/v5/team-shell.css`；`primitives.css`延后到出现第二个稳定V5 consumer时。Team Shell必须使用`team-workspace-app`唯一root，避免影响Personal/Management/Settings；完整selector、retirement、responsive、snapshot与computed contract见`docs/PHASE5_SHELL_MIGRATION_AUDIT.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
