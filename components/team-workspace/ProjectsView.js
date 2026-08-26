@@ -12,17 +12,16 @@ import {
   createTeamRiskAction,
   createTeamTaskAction,
   enableTeamDeliveryAction,
-  submitTeamWorkResultAction,
   updateTeamMilestoneStatusAction,
   updateTeamProjectOwnerAction,
   updateTeamRiskStatusAction,
-  updateTeamTaskAction,
 } from "@/app/actions";
 import { DashboardPlanningBoard } from "@/components/DashboardPlanningBoard";
 import { FormDialog } from "@/components/FormDialog";
 import { CommentThread } from "@/components/team-workspace/CommentThread";
-import { MemberCheckboxPicker } from "@/components/team-workspace/MemberCheckboxPicker";
+import { TaskEditDrawer } from "@/components/team-workspace/TaskEditDrawer";
 import {
+  href,
   memberName,
   ROLE_LABELS,
   TASK_STATUS_LABELS,
@@ -63,10 +62,7 @@ function MemberPanel({ state }) {
   );
 }
 
-function TaskRow({ state, task, returnView = "projects" }) {
-  const latestResult = state.workResults?.find(
-    (result) => result.workItemId === task.id,
-  );
+function TaskRow({ state, task }) {
   const collaboratorIds = collaboratorIdsForTask(state, task.id);
   const collaboratorNames =
     collaboratorIds
@@ -105,125 +101,13 @@ function TaskRow({ state, task, returnView = "projects" }) {
         </span>
         <span>所属：{projectName}</span>
       </div>
-      <div className="team-task-controls project-task-controls">
-        <form action={updateTeamTaskAction} className="inline-form">
-          <input
-            type="hidden"
-            name="teamWorkspaceId"
-            value={state.workspaceId}
-          />
-          <input type="hidden" name="taskId" value={task.id} />
-          <input type="hidden" name="returnView" value={returnView} />
-          <input type="hidden" name="title" value={task.title} />
-          <input type="hidden" name="summary" value={task.summary || ""} />
-          <input
-            type="hidden"
-            name="workType"
-            value={task.workType || "adhoc"}
-          />
-          <input type="hidden" name="projectId" value={task.projectId || ""} />
-          <label>
-            负责人
-            <select name="assigneeId" defaultValue={task.assigneeId}>
-              <option value="">暂不指派</option>
-              {state.members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <MemberCheckboxPicker
-            members={state.members}
-            selectedIds={collaboratorIds}
-          />
-          <label>
-            等待谁
-            <select
-              name="waitingOnUserId"
-              defaultValue={task.waitingOnUserId || ""}
-            >
-              <option value="">无</option>
-              {state.members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            优先级
-            <select name="priority" defaultValue={task.priority || "normal"}>
-              <option value="high">高</option>
-              <option value="normal">普通</option>
-              <option value="low">低</option>
-            </select>
-          </label>
-          <label>
-            状态
-            <select name="status" defaultValue={task.status}>
-              {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            阻塞原因
-            <input
-              name="blocker"
-              defaultValue={task.blocker || ""}
-              placeholder="无阻塞可留空"
-            />
-          </label>
-          <button className="button ghost" type="submit">
-            保存
-          </button>
-        </form>
-        <FormDialog
-          label="提交工作结果"
-          title={`提交结果：${task.title}`}
-          secondary
-        >
-          <form action={submitTeamWorkResultAction} className="stack-form">
-            <input
-              type="hidden"
-              name="teamWorkspaceId"
-              value={state.workspaceId}
-            />
-            <input type="hidden" name="taskId" value={task.id} />
-            <input type="hidden" name="returnView" value={returnView} />
-            <label className="field-label">
-              这次做出了什么结果
-              <textarea name="summary" rows={3} required />
-            </label>
-            <label className="field-label">
-              遇到的问题
-              <textarea name="issues" rows={2} />
-            </label>
-            <label className="field-label">
-              下一步
-              <textarea name="nextAction" rows={2} />
-            </label>
-            <button className="button" type="submit">
-              提交
-            </button>
-          </form>
-        </FormDialog>
-        {latestResult ? (
-          <p className="team-task-result">
-            <strong>最新结果：</strong>
-            {latestResult.summary}
-          </p>
-        ) : null}
-        <CommentThread
-          state={state}
-          targetType="task"
-          targetId={task.id}
-          title={task.title}
-        />
-      </div>
+      <Link
+        className="project-task-inspect"
+        href={`${href(state.workspaceId, "projects", { task: task.id })}#team-task-${task.id}`}
+        scroll={false}
+      >
+        查看详情 →
+      </Link>
     </article>
   );
 }
@@ -1200,7 +1084,7 @@ function ProjectWorkspaceView({ state }) {
   );
 }
 
-export function ProjectsView({ state }) {
+export function ProjectsView({ state, focusTaskId = "" }) {
   const enabled = new Set(
     (state.projectModules || [])
       .filter((item) => item.moduleKey === "delivery")
@@ -1209,6 +1093,7 @@ export function ProjectsView({ state }) {
   const activeProjects = state.projects.filter((project) =>
     ["active", "waiting"].includes(project.status),
   );
+  const selectedTask = state.tasks.find((task) => task.id === focusTaskId);
   return (
     <>
       <ProjectWorkspaceView state={state} />
@@ -1249,6 +1134,11 @@ export function ProjectsView({ state }) {
           ) : null,
         )}
       </section>
+      <TaskEditDrawer
+        state={state}
+        task={selectedTask}
+        returnView="projects"
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import "./styles/v5/tokens.css";
 import "./styles/v5/team-shell.css";
 import "./styles/v5/team-today.css";
 import "./styles/v5/team-projects.css";
+import "./styles/v5/task-overlay.css";
 
 export const metadata = {
   title: "珠峰 AI Work OS",

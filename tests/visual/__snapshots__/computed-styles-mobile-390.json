@@ -115,25 +115,32 @@
     "position": "fixed",
     "inset": "0px",
     "z-index": "70",
-    "overflow": "visible"
+    "overflow": "hidden"
   },
   "taskDrawerPanel": {
     "display": "block",
     "position": "absolute",
     "width": "390px",
     "max-width": "none",
-    "padding": "18px 16px",
+    "padding": "0px 16px 104px",
     "border-radius": "0px",
-    "background-color": "rgb(251, 252, 250)",
+    "background-color": "rgb(255, 255, 255)",
     "overflow-y": "auto"
+  },
+  "taskDrawerHeader": {
+    "display": "flex",
+    "position": "sticky",
+    "top": "0px",
+    "padding": "16px",
+    "background-color": "color(srgb 1 1 1 / 0.96)"
   },
   "dialog": {
     "display": "block",
     "position": "fixed",
-    "width": "356px",
-    "max-width": "calc(100% - 34px)",
+    "width": "358px",
+    "max-width": "none",
     "padding": "0px",
-    "border-radius": "14px",
+    "border-radius": "10px",
     "background-color": "rgba(0, 0, 0, 0)"
   },
   "projectsWorkspace": {
@@ -180,9 +187,9 @@
     "background-color": "rgba(0, 0, 0, 0)"
   },
   "projectTaskRow": {
-    "display": "block",
+    "display": "grid",
     "width": "324px",
-    "padding": "16px 0px",
+    "padding": "8px 0px",
     "border-width": "0px",
     "border-radius": "0px",
     "background-color": "rgba(0, 0, 0, 0)",

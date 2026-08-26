@@ -146,7 +146,7 @@ export function TeamWorkspace({
         {currentView === "today" ? (
           <TodayView state={state} focusTaskId={focusTaskId} />
         ) : currentView === "projects" ? (
-          <ProjectsView state={state} />
+          <ProjectsView state={state} focusTaskId={focusTaskId} />
         ) : currentView === "review" ? (
           <ReviewView state={state} />
         ) : currentView === "tools" ? (

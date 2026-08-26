@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
+const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 
 const runtimeErrors = new WeakMap();
@@ -40,6 +41,13 @@ async function openAs(page, token, path) {
   expect(overflow, "page should not overflow the active viewport").toBeLessThanOrEqual(1);
 }
 
+async function expectNoOverflow(page, context) {
+  const overflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(overflow, context).toBeLessThanOrEqual(1);
+}
+
 test("login renders and exposes both existing authentication entries", async ({ page }) => {
   await openAs(page, "", "/login");
   await expect(page.getByRole("heading", { name: "进入工作台" })).toBeVisible();
@@ -74,6 +82,98 @@ test("Team Today renders, opens and closes the task drawer and result dialog", a
   await page.locator(".drawer-close").click();
   await expect(page.locator(".task-edit-drawer")).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`team=${workspaceId}.*view=today`));
+});
+
+test("owner inspects a Project task, opens Result, and closes back to its anchored scan row", async ({ page }) => {
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
+  await page.getByRole("link", { name: "查看详情 →" }).first().click();
+  const drawer = page.locator(".task-edit-drawer");
+  await expect(drawer).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`view=projects.*task=${ownerTaskId}#team-task-${ownerTaskId}`));
+  await expect(drawer.getByRole("heading", { name: "确认本周交付方案" })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "保存", exact: true })).toBeVisible();
+  await expect(drawer.getByText("最新结果：")).toBeVisible();
+  await expectNoOverflow(page, "Projects task drawer should not overflow the viewport");
+
+  await drawer.getByRole("button", { name: "提交工作结果" }).click();
+  const resultDialog = page.getByRole("dialog", { name: "提交结果：确认本周交付方案" });
+  await expect(resultDialog).toBeVisible();
+  await resultDialog.getByRole("button", { name: "关闭提交结果：确认本周交付方案" }).click();
+  await expect(resultDialog).toBeHidden();
+
+  await drawer.getByRole("link", { name: "关闭", exact: true }).click();
+  await expect(drawer).toHaveCount(0);
+  const closedURL = new URL(page.url());
+  expect(closedURL.searchParams.get("task")).toBeNull();
+  expect(closedURL.searchParams.get("view")).toBe("projects");
+  expect(closedURL.hash).toBe(`#team-task-${ownerTaskId}`);
+  await expect(page.locator(`#team-task-${ownerTaskId}`)).toBeVisible();
+});
+
+test("Team Project transaction dialogs open and close through native dialog controls", async ({ page }) => {
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
+  const project = page.locator(".team-project-card").first();
+
+  await page.getByRole("button", { name: "＋ 新建项目" }).click();
+  const createProject = page.getByRole("dialog", { name: "新建团队项目" });
+  await expect(createProject).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(createProject).toBeHidden();
+
+  const cases = [
+    [project.getByRole("button", { name: "＋ 新建任务" }), "新建任务：稳定性一期"],
+    [project.getByRole("button", { name: "＋ 添加项目成员" }), "添加成员：稳定性一期"],
+  ];
+  for (const [trigger, title] of cases) {
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: `关闭${title}` }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  for (const [sectionClass, triggerName, title] of [
+    [".project-milestones-section", "＋ 里程碑", "新建里程碑：稳定性一期"],
+    [".project-risks-section", "＋ 风险", "新建风险：稳定性一期"],
+    [".project-decisions-section", "＋ 决策", "记录决策：稳定性一期"],
+  ]) {
+    const section = project.locator(sectionClass);
+    await section.locator("summary").click();
+    await section.getByRole("button", { name: triggerName }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: `关闭${title}` }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  await project.getByRole("button", { name: /^评论/ }).click();
+  const commentDialog = page.getByRole("dialog", { name: "评论：稳定性一期" });
+  await expect(commentDialog).toBeVisible();
+  await commentDialog.getByRole("button", { name: "关闭评论：稳定性一期" }).click();
+  await expect(commentDialog).toBeHidden();
+  await expectNoOverflow(page, "Team Project dialogs should not introduce horizontal overflow");
+});
+
+test("read-only member can inspect a searched Project task without receiving edit controls", async ({ page }) => {
+  await openAs(
+    page,
+    "token-member",
+    `/?team=${workspaceId}&view=projects&task=${ownerTaskId}#team-task-${ownerTaskId}`,
+  );
+  const drawer = page.locator(".task-edit-drawer");
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText("你可以查看这项任务，但当前不在你的业务编辑范围内。")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "保存", exact: true })).toHaveCount(0);
+  await expect(drawer.getByRole("button", { name: "提交工作结果" })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: /^评论/ })).toBeVisible();
+  await expectNoOverflow(page, "read-only Projects drawer should not overflow the viewport");
+
+  await drawer.getByRole("link", { name: "关闭", exact: true }).click();
+  await expect(drawer).toHaveCount(0);
+  const closedURL = new URL(page.url());
+  expect(closedURL.searchParams.get("task")).toBeNull();
+  expect(closedURL.searchParams.get("view")).toBe("projects");
+  expect(closedURL.hash).toBe(`#team-task-${ownerTaskId}`);
 });
 
 test("TopNav reaches every primary team view and each view has a visible body", async ({ page }) => {

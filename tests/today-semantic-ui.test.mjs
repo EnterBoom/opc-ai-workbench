@@ -152,12 +152,23 @@ test("Today UI is compact, URL-addressable and never exposes a native expanded m
     path.join(process.cwd(), "components", "team-workspace", "TodayView.js"),
     "utf8",
   );
+  const drawer = await fs.readFile(
+    path.join(
+      process.cwd(),
+      "components",
+      "team-workspace",
+      "TaskEditDrawer.js",
+    ),
+    "utf8",
+  );
   const page = await fs.readFile(path.join(process.cwd(), "app", "page.js"), "utf8");
   assert.match(component, /className="today-primary-grid"/);
   assert.match(component, /className="today-task-map"/);
-  assert.match(component, /className="task-edit-drawer"/);
+  assert.match(component, /<TaskEditDrawer[\s\S]*?returnView="today"/);
   assert.match(component, /href\(state\.workspaceId, "today", \{ task: task\.id \}\)/);
-  assert.doesNotMatch(component, /multiple\s+size=\{2\}/);
+  assert.match(drawer, /className="task-edit-drawer"/);
+  assert.match(drawer, /修改当天计划任务时，日报会同步更新/);
+  assert.doesNotMatch(`${component}\n${drawer}`, /multiple\s+size=\{2\}/);
   assert.match(page, /focusTaskId=\{String\(params\?\.task \|\| ""\)\}/);
 });
 

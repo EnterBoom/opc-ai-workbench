@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const workspaceId = "11111111-1111-4111-8111-111111111111";
+const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 const personalBaseURL = "http://127.0.0.1:3311";
 const runtimeErrors = new WeakMap();
@@ -93,6 +94,75 @@ test("Task Drawer and Result Dialog visual baselines", async ({ page }, testInfo
   await expect(page.getByRole("dialog", { name: "提交结果：确认本周交付方案" })).toBeVisible();
   await visualSnapshot(page, "today-result-dialog.png", { fullPage: false });
 });
+
+test("Projects Shared Task Drawer visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Projects Drawer risk matrix covers 390 and 1440");
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
+  await page.getByRole("link", { name: "查看详情 →" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`task=${ownerTaskId}#team-task-${ownerTaskId}`));
+  await expect(page.locator(".task-edit-drawer")).toBeVisible();
+  await visualSnapshot(page, "projects-task-drawer.png", { fullPage: false });
+});
+
+const projectDialogCases = [
+  {
+    name: "projects-create-project-dialog",
+    trigger: "＋ 新建项目",
+    title: "新建团队项目",
+  },
+  {
+    name: "projects-create-task-dialog",
+    trigger: "＋ 新建任务",
+    title: "新建任务：稳定性一期",
+    projectScoped: true,
+  },
+  {
+    name: "projects-add-member-dialog",
+    trigger: "＋ 添加项目成员",
+    title: "添加成员：稳定性一期",
+    projectScoped: true,
+  },
+  {
+    name: "projects-create-milestone-dialog",
+    trigger: "＋ 里程碑",
+    title: "新建里程碑：稳定性一期",
+    section: ".project-milestones-section",
+  },
+  {
+    name: "projects-create-risk-dialog",
+    trigger: "＋ 风险",
+    title: "新建风险：稳定性一期",
+    section: ".project-risks-section",
+  },
+  {
+    name: "projects-create-decision-dialog",
+    trigger: "＋ 决策",
+    title: "记录决策：稳定性一期",
+    section: ".project-decisions-section",
+  },
+  {
+    name: "projects-comment-dialog",
+    trigger: /^评论/,
+    title: "评论：稳定性一期",
+    projectScoped: true,
+  },
+];
+
+for (const dialogCase of projectDialogCases) {
+  test(`${dialogCase.name} visual baseline`, async ({ page }, testInfo) => {
+    test.skip(!desktopOrMobile(testInfo), "Team Dialog risk matrix covers 390 and 1440");
+    await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
+    const project = page.locator(".team-project-card").first();
+    let triggerRoot = dialogCase.projectScoped ? project : page;
+    if (dialogCase.section) {
+      triggerRoot = project.locator(dialogCase.section);
+      await triggerRoot.locator("summary").click();
+    }
+    await triggerRoot.getByRole("button", { name: dialogCase.trigger }).click();
+    await expect(page.getByRole("dialog", { name: dialogCase.title })).toBeVisible();
+    await visualSnapshot(page, `${dialogCase.name}.png`, { fullPage: false });
+  });
+}
 
 for (const [name, view, heading] of [
   ["projects", "projects", "团队项目推进"],
@@ -188,6 +258,9 @@ test("critical computed-style contract", async ({ page }) => {
   contract.taskDrawerPanel = await computedStyle(page.locator(".task-edit-drawer-panel"), [
     "display", "position", "width", "max-width", "padding", "border-radius",
     "background-color", "overflow-y",
+  ]);
+  contract.taskDrawerHeader = await computedStyle(page.locator(".task-edit-drawer-panel > header"), [
+    "display", "position", "top", "padding", "background-color",
   ]);
 
   await page.getByRole("button", { name: "提交工作结果" }).click();

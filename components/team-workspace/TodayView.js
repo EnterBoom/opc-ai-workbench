@@ -6,11 +6,11 @@ import {
   saveRoutineDutyAction,
   saveTeamReportDraftAction,
   submitTeamReportAction,
-  submitTeamWorkResultAction,
-  updateTeamTaskAction,
 } from "@/app/actions";
-import { FormDialog } from "@/components/FormDialog";
-import { CommentThread } from "@/components/team-workspace/CommentThread";
+import {
+  canEditTask,
+  TaskEditDrawer,
+} from "@/components/team-workspace/TaskEditDrawer";
 import { MemberCheckboxPicker } from "@/components/team-workspace/MemberCheckboxPicker";
 import {
   href,
@@ -18,7 +18,6 @@ import {
 } from "@/components/team-workspace/shared";
 import { buildEmployeeInsights } from "@/lib/insights.mjs";
 import {
-  collaboratorIdsForTask,
   collaboratingTasksForMember,
   tasksForMember,
   tasksMemberIsWaitingFor,
@@ -26,18 +25,6 @@ import {
   tasksWaitingOnMember,
 } from "@/lib/team-collaboration.mjs";
 import { workspaceDateKey } from "@/lib/workspace-time.mjs";
-
-function canEditTask(state, task) {
-  const member = state.members.find((item) => item.id === task.assigneeId);
-  const project = state.projects.find((item) => item.id === task.projectId);
-  return Boolean(
-    task.assigneeId === state.userId ||
-      task.createdBy === state.userId ||
-      state.managementScope?.businessRole === "boss" ||
-      member?.managerId === state.userId ||
-      project?.ownerId === state.userId,
-  );
-}
 
 function TodayTaskRow({
   state,
@@ -78,134 +65,6 @@ function TodayTaskRow({
     </Link>
   ) : (
     <article className="today-task-row readonly">{content}</article>
-  );
-}
-
-function TaskEditDrawer({ state, task }) {
-  if (!task) return null;
-  const editable = canEditTask(state, task);
-  const collaborators = collaboratorIdsForTask(state, task.id);
-  const activeProjects = state.projects.filter((project) =>
-    ["active", "waiting"].includes(project.status),
-  );
-  return (
-    <aside className="task-edit-drawer" aria-labelledby="task-drawer-title">
-      <Link
-        className="task-drawer-backdrop"
-        href={href(state.workspaceId, "today")}
-        aria-label="关闭任务编辑"
-        scroll={false}
-      />
-      <div className="task-edit-drawer-panel">
-        <header>
-          <div>
-            <span>任务详情</span>
-            <h2 id="task-drawer-title">{task.title}</h2>
-          </div>
-          <Link className="drawer-close" href={href(state.workspaceId, "today")} scroll={false} aria-label="关闭">×</Link>
-        </header>
-        {editable ? (
-          <form action={updateTeamTaskAction} className="task-edit-form">
-            <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
-            <input type="hidden" name="taskId" value={task.id} />
-            <input type="hidden" name="returnView" value="today" />
-            <label className="field-label">
-              任务标题
-              <input name="title" defaultValue={task.title} required minLength={2} />
-            </label>
-            <label className="field-label">
-              任务说明
-              <textarea name="summary" rows={3} defaultValue={task.summary || ""} />
-            </label>
-            <div className="grid-2 compact-grid">
-              <label className="field-label">
-                工作类型
-                <select name="workType" defaultValue={task.workType || "adhoc"}>
-                  <option value="project">主线任务</option>
-                  <option value="routine">持续日常</option>
-                  <option value="adhoc">临时事项</option>
-                </select>
-              </label>
-              <label className="field-label">
-                所属项目
-                <select name="projectId" defaultValue={task.projectId || ""}>
-                  <option value="">不关联项目</option>
-                  {activeProjects.map((project) => (
-                    <option value={project.id} key={project.id}>{project.name}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="grid-2 compact-grid">
-              <label className="field-label">
-                负责人
-                <select name="assigneeId" defaultValue={task.assigneeId || ""}>
-                  <option value="">暂不指派</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>{member.name}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field-label">
-                当前等待谁
-                <select name="waitingOnUserId" defaultValue={task.waitingOnUserId || ""}>
-                  <option value="">无</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>{member.name}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <MemberCheckboxPicker members={state.members} selectedIds={collaborators} />
-            <div className="grid-2 compact-grid">
-              <label className="field-label">
-                优先级
-                <select name="priority" defaultValue={task.priority || "normal"}>
-                  <option value="high">高</option>
-                  <option value="normal">普通</option>
-                  <option value="low">低</option>
-                </select>
-              </label>
-              <label className="field-label">
-                状态
-                <select name="status" defaultValue={task.status}>
-                  {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
-                    <option value={value} key={value}>{label}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="field-label">
-              阻塞原因
-              <input name="blocker" defaultValue={task.blocker || ""} placeholder="无阻塞可留空" />
-            </label>
-            <p className="drawer-history-note">修改当天计划任务时，日报会同步更新；修改前版本仍保留在修订记录中。</p>
-            <button className="button" type="submit">保存任务</button>
-          </form>
-        ) : (
-          <p className="empty-state">你可以查看这项任务，但当前不在你的业务编辑范围内。</p>
-        )}
-        <div className="drawer-secondary-actions">
-          <FormDialog label="提交工作结果" title={`提交结果：${task.title}`} secondary>
-            <form action={submitTeamWorkResultAction} className="stack-form">
-              <input type="hidden" name="teamWorkspaceId" value={state.workspaceId} />
-              <input type="hidden" name="taskId" value={task.id} />
-              <input type="hidden" name="returnView" value="today" />
-              <textarea name="summary" rows={3} placeholder="这次做出了什么结果" required />
-              <textarea name="issues" rows={2} placeholder="遇到的问题" />
-              <textarea name="nextAction" rows={2} placeholder="下一步" />
-              <button className="button" type="submit">提交结果</button>
-            </form>
-          </FormDialog>
-          <CommentThread
-            state={state}
-            targetType="task"
-            targetId={task.id}
-            title={task.title}
-          />
-        </div>
-      </div>
-    </aside>
   );
 }
 
@@ -581,7 +440,7 @@ export function TodayView({
           <p key={result.id}><strong>{state.tasks.find((task) => task.id === result.workItemId)?.title || "日常事项"}</strong>{result.summary}</p>
         )) : <p className="empty-state">完成工作后，从任务抽屉提交一条可验证结果。</p>}
       </section>
-      <TaskEditDrawer state={state} task={selectedTask} />
+      <TaskEditDrawer state={state} task={selectedTask} returnView="today" />
     </section>
   );
 }
