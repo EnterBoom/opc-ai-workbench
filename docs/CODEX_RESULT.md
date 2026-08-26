@@ -1,5 +1,20 @@
 # Codex Execution Result
 
+## Phase 5.3A — Team Projects + Task Drawer / Dialog Interaction Migration Contract Audit（2026-08-26）
+
+- PHASE 5.3A VERDICT: `READY / IMPLEMENTATION SPLIT REQUIRED`。Branch/base: `codex/opc-visual-system-v5` / `611893e3c44ce2cf1db950d6f3d28885ec09a3ca`。本轮docs-only/read-only；未修改ProjectsView、TodayView、FormDialog、CommentThread、CSS、tests、fixture、snapshots、actions、backend、database或Migration，未开始implementation、未merge main、未部署阿里云。
+- 新增`docs/PHASE5_PROJECTS_INTERACTION_AUDIT.md`。完整冻结1,226行ProjectsView的DOM树、17个direct action + Comment action、全部form/hidden/visible field/required/min/default/returnView/ID/aria，以及真实component/RLS/RPC permission contract。
+- PROJECT OBJECT: `WORKSPACE CANVAS`。目标层级为Identity → Operational Facts → Collaboration → Project Work → Governance → Optional Delivery Outer Bridge；Project primary action=`New Task`，page-heading primary仍为`New Project`。
+- Current deterministic density：document 1440/1024/390为1,601/1,662/2,867px；active Project为866/934/1,801px；one Task为264/314/692px。每Task永久显示5个field + 1 collaborator disclosure + 1 Save，同时有Result/Comment；结论`PERMANENT EDIT STATE=CONFIRMED PRIMARY DENSITY SOURCE`。
+- Card Soup：三档current fixture均为page `9/9`、per active Project `7/7` full-outline/rounded，Task nested boundary depth 2、shadow 0。5.3B target为page最多`2/2`、per Project最多`1/1`、depth最多1、shadow继续0；scope/count改plain metadata，仅保留真实lifecycle status。
+- Shared Task Drawer: `RECOMMENDED — 5.3C`。Projects已有`task` query/anchor和action redirects，Page/TeamWorkspace已有focusTaskId；只需bounded prop wiring，不需新route/store。5.3C必须机械提取Today TaskEditDrawer、保留returnView/field/action/permission/result/comment，并把永久Task form controls降到0。
+- Recommended split：`5.3B Projects Workspace Canvas` + `5.3C Shared Task Drawer / Team-scoped Dialog Presentation`。5.3B file plan=`app/styles/v5/team-projects.css`；5.3C=`app/styles/v5/task-overlay.css`。FormDialog有10 consumer files / 29 direct calls，本Phase不授权global JSX/API/footer rewrite。
+- Delivery Module=`IN SCOPE OUTER ONLY`；cohort/group/learner/day-plan/exception deep redesign延后。MemberPanel保持members/settings href与role copy，只允许未来降视觉权重。
+- CSS audit：Globals current Project match 37 rules/47 selectors/120 declarations；Light 11/16/24；Company Pilot 21/38/52且含mixed Report/Tool selector lists。Overlay为Globals 18/19/81 + Light 1/1/1。未来必须exact retirement/split，不能按token broad delete或创建generic primitives/overlays framework。
+- Current visual/runtime gaps：Projects只有390/1440 direct PNG，无1024 PNG；Projects Create Project/Task/Member/Milestone/Risk/Decision/Comment/Result overlay PNG与pointer submission均0；done Projects、populated governance、enabled Delivery无runtime fixture。5.3B/5.3C不得虚报这些路径。
+- Verification：`npm test 126/126 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`；390 Today Task Drawer→Result Dialog real pointer PASS；`npm run test:visual 42 passed / 12 skipped`；38 PNG diff0、6 computed PASS、snapshot update NONE；pageerror/console/ReferenceError/horizontal overflow=0；hydration `#418` recurrence=0。
+- PHASE 5.3B READY: `YES — PROJECT WORKSPACE CANVAS ONLY`。PHASE 5.3C: `REQUIRES SEPARATE APPROVAL / NOT STARTED`。Remaining implementation blocker within 5.3B approved scope: `NONE`；permission-affordance mismatches和enabled Delivery coverage为已记录existing debt，不在视觉审计中修复。
+
 ## Phase 5.2B — Team Today Command Center Implementation（2026-08-25）
 
 - PHASE 5.2B VERDICT: `PASS / TODAY COMMAND CENTER READY`。Branch/base: `codex/opc-visual-system-v5` / `0c767d5183badf516553944b83fceac215ef75e5`；implementation commit: `a1289107edd3ceb355056baf4ea84a31647b2ab9`。未merge main、未部署阿里云、未开始Phase 5.3。

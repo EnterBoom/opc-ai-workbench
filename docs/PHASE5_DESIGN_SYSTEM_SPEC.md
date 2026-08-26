@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.2A AUDITED / TODAY COMMAND CENTER READY`
+状态：`PHASE 5.3A AUDITED / PROJECTS SPLIT READY`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -325,6 +325,23 @@ Phase 5.2B目标模型已经冻结为：Page Identity → Operating Plan State �
 
 Globals、Light OS与IA中V5已完整接管的92个current legacy rule occurrence、133个selector entry与238个declaration已同commit退役；shared Button/Form/Empty/Status/MemberPicker、Drawer/Dialog与historical dead Today selector未动。完整review见`docs/PHASE5_TODAY_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.3A Projects + Task interaction contract
+
+Project的目标对象正式冻结为`PROJECT WORKSPACE CANVAS`，不是更大的Project Card。目标层级为Project Identity → Operational Facts → Collaboration → Project Work → Project Governance → Optional Delivery Outer Bridge。
+
+当前deterministic fixture在390/1024/1440均有9个full-outline/rounded Projects structural surfaces，其中每个active Project占7个；Task上下文嵌套full-outline depth为2，shadow为0。5.3B目标为fixture page最多2个、每Project最多1个明确boundary、Task depth最多1且shadow继续0。
+
+当前每个Projects Task永久显示5个select/input/textarea、1个collaborator disclosure和1个Save，并同时显示Result/Comment；fixture Task Row为desktop 264px、tablet 314px、mobile 692px。目标是scan first、URL-addressable inspect、edit on demand；永久Task form controls目标为0，不能用CSS隐藏功能。
+
+`SHARED TASK DRAWER = RECOMMENDED`，但实施必须与Projects Canvas拆开：
+
+- `5.3B`只建立`app/styles/v5/team-projects.css`和Project Canvas/facts/control/governance/Delivery outer presentation。
+- `5.3C`机械提取Today TaskEditDrawer，接入Projects已存在的`task` query和`returnView=projects`，并由`app/styles/v5/task-overlay.css`成为Today+Projects两个稳定consumer的Team-scoped owner。
+
+FormDialog当前有10个consumer files、29个direct call sites，无footer node。5.3不授权global FormDialog JSX/API重写；5.3C只可在现有native dialog DOM上做Team-scoped presentation。Delivery只迁outer bridge，cohort/group/learner/day-plan/exception internals延后。
+
+完整DOM/action/field/hidden/permission、CSS owner、snapshot与runtime matrix见`docs/PHASE5_PROJECTS_INTERACTION_AUDIT.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -366,4 +383,4 @@ Snapshot update：`9 TEAM_SHELL + 2 OVERLAY_BACKDROP_ONLY` PNG，另更新3个Te
 
 Verification：`npm test 126/126 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.2B implementation已完成并通过；Phase 5.3 `READY / NOT STARTED`。Today产品DOM与业务逻辑未变，Drawer/Dialog与Projects仍保持原owner。
+Stop point：Phase 5.3A docs-only audit已完成；Phase 5.3B `READY / NOT STARTED — PROJECT WORKSPACE CANVAS ONLY`，5.3C必须另行批准。Today产品DOM与业务逻辑未变，Drawer/Dialog与Projects仍保持原owner。
