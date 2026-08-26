@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
+const personalBaseURL = "http://127.0.0.1:3311";
 
 const runtimeErrors = new WeakMap();
 
@@ -58,6 +59,66 @@ test("login renders and exposes both existing authentication entries", async ({ 
   await expect(page.getByRole("button", { name: "发送邮箱验证码" })).toBeVisible();
   await page.getByRole("button", { name: "改用邮箱密码" }).click();
   await expect(page.getByLabel("密码")).toBeVisible();
+});
+
+test("Personal operating home preserves navigation, work surfaces, and New Task interaction", async ({ page }, testInfo) => {
+  await openAs(page, "", `${personalBaseURL}/?view=today`);
+  await expect(page.locator("main.personal-workspace-app")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^你好，/ })).toBeVisible();
+
+  const metrics = page.locator(".personal-today-hero .metric-grid .metric");
+  await expect(metrics).toHaveCount(4);
+  await expect(metrics.nth(0)).toHaveAttribute("href", "/?view=projects&scope=active");
+  await expect(metrics.nth(1)).toHaveAttribute("href", "/?view=projects&scope=active");
+  await expect(metrics.nth(2)).toHaveAttribute("href", "/?view=projects&scope=closing");
+  await expect(metrics.nth(3)).toHaveAttribute("href", "/?view=knowledge&review=intakes");
+
+  await expect(page.getByRole("heading", { name: "今日重点", exact: true })).toBeVisible();
+  await expect(page.locator(".dashboard-attention-list > a")).toHaveCount(4);
+  await expect(page.locator(".dashboard-planning-panel")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "项目进展", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "近期 Codex 执行", exact: true })).toBeVisible();
+
+  const cardSoup = await page.locator(".personal-today-home .card").evaluateAll((elements) => {
+    const positive = (value) => Number.parseFloat(value) > 0;
+    return elements.reduce((counts, element) => {
+      const style = getComputedStyle(element);
+      const fullOutline = [
+        style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth,
+      ].every(positive);
+      const rounded = [
+        style.borderTopLeftRadius, style.borderTopRightRadius,
+        style.borderBottomRightRadius, style.borderBottomLeftRadius,
+      ].some(positive);
+      if (fullOutline) counts.fullOutline += 1;
+      if (rounded) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      return counts;
+    }, { fullOutline: 0, rounded: 0, shadow: 0 });
+  });
+  expect(cardSoup.fullOutline).toBeLessThanOrEqual(3);
+  expect(cardSoup.rounded).toBeLessThanOrEqual(3);
+  expect(cardSoup.shadow).toBe(0);
+
+  const metricOutlines = await metrics.evaluateAll((elements) => elements.filter((element) => {
+    const style = getComputedStyle(element);
+    return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth]
+      .every((value) => Number.parseFloat(value) > 0);
+  }).length);
+  expect(metricOutlines).toBe(0);
+
+  if (testInfo.project.name !== "tablet-1024") {
+    await page.getByRole("button", { name: "＋ 新建任务", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "新建任务", exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator("input:not([type=hidden])").first()).toBeVisible();
+    await expect(dialog.locator("select").first()).toBeVisible();
+    await expect(dialog.locator("textarea").first()).toBeVisible();
+    await dialog.getByRole("button", { name: "关闭新建任务", exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  await expectNoOverflow(page, "Personal Today should not overflow the active viewport");
 });
 
 test("Team Today renders, opens and closes the task drawer and result dialog", async ({ page }) => {

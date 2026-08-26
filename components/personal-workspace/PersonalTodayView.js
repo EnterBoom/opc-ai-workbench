@@ -32,7 +32,7 @@ export function PersonalTodayView({
 }) {
   return (
     <>
-      <section className="opc-hero" hidden={hidden}>
+      <section className="opc-hero personal-today-hero" hidden={hidden}>
         <div className="dashboard-hero-main workspace-page-heading">
           <div className="dashboard-intro">
             <div className="eyebrow">One Person Company OS</div>
@@ -70,10 +70,10 @@ export function PersonalTodayView({
 
       <section
         id="today"
-        className="workspace-section"
+        className="workspace-section personal-today-home"
         hidden={hidden}
       >
-        <div className="dashboard-execution-grid">
+        <div className="dashboard-execution-grid personal-today-primary">
           <section className="card dashboard-focus-panel">
             <div className="dashboard-panel-heading">
               <div><span className="panel-index">01</span><h2>今日重点</h2></div>

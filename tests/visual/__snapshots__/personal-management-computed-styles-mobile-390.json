@@ -3,23 +3,23 @@
     "display": "block",
     "width": "390px",
     "max-width": "1280px",
-    "padding": "16px 14px 30px",
-    "overflow-x": "visible"
+    "padding": "20px 16px 32px",
+    "overflow-x": "clip"
   },
   "personalHero": {
     "display": "grid",
-    "width": "362px",
+    "width": "358px",
     "max-width": "none",
-    "padding": "2px 0px 8px",
+    "padding": "16px 0px 24px",
     "border-radius": "0px",
     "background-color": "rgba(0, 0, 0, 0)"
   },
   "personalCard": {
     "display": "block",
-    "width": "362px",
-    "padding": "18px",
+    "width": "358px",
+    "padding": "16px",
     "border-radius": "12px",
-    "background-color": "rgb(252, 253, 249)",
+    "background-color": "rgb(255, 255, 255)",
     "overflow": "visible"
   },
   "personalPrimaryButton": {
@@ -29,9 +29,28 @@
     "background-color": "rgb(45, 106, 82)",
     "font-size": "14px"
   },
+  "personalTodayPrimary": {
+    "display": "grid",
+    "width": "358px",
+    "padding": "0px",
+    "grid-template-columns": "358px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "overflow": "visible"
+  },
+  "personalDialog": {
+    "display": "block",
+    "position": "fixed",
+    "width": "358px",
+    "max-width": "calc(100% - 32px)",
+    "padding": "0px",
+    "border-radius": "14px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "overflow": "auto"
+  },
   "personalInput": {
     "display": "block",
-    "width": "322px",
+    "width": "324px",
     "padding": "10px 11px",
     "border-radius": "8px",
     "background-color": "rgb(255, 255, 255)",

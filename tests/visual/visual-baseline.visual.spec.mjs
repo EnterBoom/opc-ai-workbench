@@ -382,6 +382,19 @@ test("Personal Today visual baseline", async ({ page }) => {
   await visualSnapshot(page, "personal-today.png");
 });
 
+test("Personal New Task Dialog visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Personal New Task Dialog risk matrix covers 390 and 1440");
+  await openAs(page, "", `${personalBaseURL}/?view=today`);
+  await page.getByRole("button", { name: "＋ 新建任务", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "新建任务", exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".task-editor-form")).toBeVisible();
+  await expect(dialog.locator("input:not([type=hidden])").first()).toBeVisible();
+  await expect(dialog.locator("select").first()).toBeVisible();
+  await expect(dialog.locator("textarea").first()).toBeVisible();
+  await visualSnapshot(page, "personal-new-task-dialog.png", { fullPage: false });
+});
+
 for (const [name, view, selector] of [
   ["personal-projects", "projects", "#projects"],
   ["personal-content", "content", "#content"],
@@ -463,7 +476,7 @@ test("Management Dashboard visual baseline", async ({ page }) => {
 test("Personal and Management computed-style contract", async ({ page }) => {
   await openAs(page, "", `${personalBaseURL}/?view=today`);
   const contract = {
-    personalShell: await computedStyle(page.locator(".workspace-shell"), [
+    personalShell: await computedStyle(page.locator(".personal-workspace-app > .workspace-shell"), [
       "display", "width", "max-width", "padding", "overflow-x",
     ]),
     personalHero: await computedStyle(page.locator(".opc-hero"), [
@@ -475,9 +488,15 @@ test("Personal and Management computed-style contract", async ({ page }) => {
     personalPrimaryButton: await computedStyle(page.getByRole("button", { name: "＋ 新建任务" }), [
       "display", "padding", "border-radius", "background-color", "font-size",
     ]),
+    personalTodayPrimary: await computedStyle(page.locator(".personal-today-primary"), [
+      "display", "width", "padding", "grid-template-columns", "border-radius", "background-color", "overflow",
+    ]),
   };
 
   await openAs(page, "", `${personalBaseURL}/?view=projects&create=task`);
+  contract.personalDialog = await computedStyle(page.locator(".personal-workspace-app .form-dialog[open]"), [
+    "display", "position", "width", "max-width", "padding", "border-radius", "background-color", "overflow",
+  ]);
   contract.personalInput = await computedStyle(page.locator(".form-dialog[open] input:not([type=hidden])").first(), [
     "display", "width", "padding", "border-radius", "background-color", "font-size",
   ]);

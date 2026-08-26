@@ -1,0 +1,452 @@
+.personal-workspace-app {
+  min-height: 100vh;
+  background: var(--v5-bg-app);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app > .workspace-nav {
+  width: 224px;
+  padding: 20px 14px;
+  border-right-color: var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app > .workspace-shell {
+  width: min(1280px, calc(100% - 272px));
+  max-width: 1280px;
+  margin: 0 auto 0 calc(224px + max(24px, (100vw - 224px - 1280px) / 2));
+  padding: 32px 0 72px;
+  overflow-x: clip;
+  background: var(--v5-bg-canvas);
+}
+
+.personal-workspace-app > .workspace-nav .top-nav {
+  gap: var(--v5-space-6);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.personal-workspace-app > .workspace-nav .sidebar-brand-row {
+  gap: var(--v5-space-2);
+}
+
+.personal-workspace-app > .workspace-nav .brand-link {
+  gap: var(--v5-space-2);
+  padding: 2px 4px;
+}
+
+.personal-workspace-app > .workspace-nav .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-accent);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  box-shadow: none;
+}
+
+.personal-workspace-app > .workspace-nav .brand-copy strong {
+  color: var(--v5-text-primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.personal-workspace-app > .workspace-nav .brand-copy small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  font-weight: var(--v5-type-small-weight);
+  line-height: var(--v5-type-small-leading);
+}
+
+.personal-workspace-app > .workspace-nav .sidebar-toggle {
+  border-color: var(--v5-border-subtle);
+  background: transparent;
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app > .workspace-nav .sidebar-toggle:hover,
+.personal-workspace-app > .workspace-nav .sidebar-toggle:focus-visible {
+  border-color: var(--v5-border-strong);
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent-hover);
+}
+
+.personal-workspace-app > .workspace-nav .nav-links {
+  gap: var(--v5-space-1);
+}
+
+.personal-workspace-app > .workspace-nav .nav-link {
+  min-height: 44px;
+  gap: var(--v5-space-2);
+  padding: 9px 10px;
+  border-radius: var(--v5-radius-control);
+  background: transparent;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 560;
+}
+
+.personal-workspace-app > .workspace-nav .nav-link:hover {
+  background: var(--v5-accent-soft);
+  color: var(--v5-text-primary);
+  box-shadow: none;
+}
+
+.personal-workspace-app > .workspace-nav .nav-link.active {
+  background: var(--v5-bg-selected);
+  color: var(--v5-text-primary);
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--v5-accent);
+}
+
+.personal-workspace-app > .workspace-nav .nav-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-tertiary);
+  font-size: 14px;
+  opacity: 0.72;
+}
+
+.personal-workspace-app > .workspace-nav .nav-link.active .nav-icon {
+  color: var(--v5-accent);
+  opacity: 1;
+}
+
+.personal-workspace-app > .workspace-nav .workspace-switcher > summary {
+  min-height: 36px;
+  gap: var(--v5-space-2);
+  padding: 8px 10px;
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: transparent;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  font-weight: 560;
+}
+
+.personal-workspace-app > .workspace-nav .workspace-switcher > summary:hover,
+.personal-workspace-app > .workspace-nav .workspace-switcher > summary:focus-visible {
+  border-color: var(--v5-border-strong);
+  background: var(--v5-bg-elevated);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app > .workspace-nav .workspace-menu {
+  padding: var(--v5-space-2);
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-elevated);
+  box-shadow: var(--v5-shadow-popover);
+}
+
+.personal-workspace-app > .workspace-nav .workspace-menu a:hover,
+.personal-workspace-app > .workspace-nav .workspace-menu a.current {
+  background: var(--v5-accent-soft);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app .scope-banner.personal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.personal-workspace-app .scope-banner.personal > div {
+  display: grid;
+  gap: 2px;
+}
+
+.personal-workspace-app .scope-banner.personal strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+}
+
+.personal-workspace-app .scope-banner.personal span {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.personal-workspace-app .scope-banner.personal > .role-chip {
+  padding: 3px 7px;
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: transparent;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.personal-workspace-app .workspace-page-heading {
+  gap: var(--v5-space-4);
+  padding: 0 0 var(--v5-space-4);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .workspace-page-heading h1,
+.personal-workspace-app .workspace-page-heading h2 {
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app .workspace-page-heading .eyebrow {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  letter-spacing: 0.08em;
+}
+
+.personal-workspace-app .workspace-page-heading .workspace-tools {
+  align-items: center;
+  gap: var(--v5-space-2);
+}
+
+.personal-workspace-app .workspace-page-heading .tool-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--v5-text-secondary);
+}
+
+.personal-workspace-app .workspace-page-heading .tool-button:hover,
+.personal-workspace-app .workspace-page-heading .tool-button:focus-visible {
+  border-color: var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app .workspace-page-heading .tool-menu-popover {
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-elevated);
+  box-shadow: var(--v5-shadow-popover);
+}
+
+.personal-workspace-app .form-dialog[open] {
+  position: fixed;
+  width: min(560px, calc(100% - 32px));
+  max-width: 560px;
+  max-height: min(84dvh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--v5-radius-overlay);
+  background: transparent;
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app .form-dialog::backdrop {
+  background: rgba(24, 33, 28, 0.42);
+  backdrop-filter: blur(5px);
+}
+
+.personal-workspace-app .form-dialog .dialog-card {
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-overlay);
+  background: var(--v5-bg-elevated);
+  box-shadow: var(--v5-shadow-overlay);
+}
+
+.personal-workspace-app .form-dialog .dialog-heading {
+  margin-bottom: var(--v5-space-4);
+  padding-bottom: var(--v5-space-3);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .form-dialog .dialog-heading h3 {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.personal-workspace-app .form-dialog .dialog-close {
+  width: 34px;
+  height: 34px;
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  color: var(--v5-text-secondary);
+}
+
+.personal-workspace-app .form-dialog input,
+.personal-workspace-app .form-dialog select,
+.personal-workspace-app .form-dialog textarea {
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-elevated);
+  color: var(--v5-text-primary);
+}
+
+.personal-workspace-app .form-dialog input:focus,
+.personal-workspace-app .form-dialog select:focus,
+.personal-workspace-app .form-dialog textarea:focus {
+  border-color: var(--v5-accent);
+  box-shadow: 0 0 0 3px var(--v5-accent-soft);
+}
+
+@media (max-width: 1100px) {
+  .personal-workspace-app > .workspace-shell {
+    width: calc(100% - 260px);
+    margin-left: 240px;
+    margin-right: 20px;
+    padding: 24px 0 64px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .personal-workspace-app > .workspace-nav {
+    position: sticky;
+    inset: 0;
+    width: auto;
+    padding: 8px 16px 0;
+    border-right: 0;
+    background: var(--v5-bg-app);
+  }
+
+  .personal-workspace-app > .workspace-nav .top-nav {
+    width: min(1280px, calc(100% - 16px));
+    height: auto;
+    margin: 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--v5-space-3);
+    padding: 12px;
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-links {
+    width: 100%;
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-link {
+    width: auto;
+    min-height: 38px;
+  }
+
+  .personal-workspace-app > .workspace-nav .workspace-switcher {
+    width: auto;
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .personal-workspace-app > .workspace-shell {
+    width: min(100% - 32px, 1280px);
+    margin: 0 auto;
+    padding: 24px 0 64px;
+  }
+}
+
+@media (max-width: 720px) {
+  .personal-workspace-app {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .personal-workspace-app > .workspace-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    width: 100%;
+    height: calc(72px + env(safe-area-inset-bottom));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--v5-border-subtle);
+    background: color-mix(in srgb, var(--v5-bg-canvas) 96%, transparent);
+    backdrop-filter: blur(18px);
+  }
+
+  .personal-workspace-app > .workspace-nav .top-nav {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .personal-workspace-app > .workspace-nav .sidebar-brand-row,
+  .personal-workspace-app > .workspace-nav .workspace-switcher {
+    display: none;
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-links {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    height: 100%;
+    gap: 2px;
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-link {
+    min-height: 58px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-link:nth-of-type(n + 6) {
+    display: none;
+  }
+
+  .personal-workspace-app > .workspace-nav .nav-link.active {
+    box-shadow: inset 0 2px 0 var(--v5-accent);
+  }
+
+  .personal-workspace-app > .workspace-shell {
+    width: 100%;
+    margin: 0;
+    padding: 20px 16px 32px;
+  }
+
+  .personal-workspace-app .scope-banner.personal {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--v5-space-3);
+    padding-bottom: var(--v5-space-3);
+  }
+
+  .personal-workspace-app .workspace-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--v5-space-3);
+  }
+
+  .personal-workspace-app .workspace-page-heading .workspace-tools {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .personal-workspace-app .workspace-page-heading .workspace-tools > * {
+    flex: 1;
+  }
+
+  .personal-workspace-app .workspace-page-heading .tool-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .personal-workspace-app .form-dialog[open] {
+    width: calc(100% - 32px);
+    max-width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+
+  .personal-workspace-app .form-dialog .dialog-card {
+    padding: var(--v5-space-4);
+  }
+}

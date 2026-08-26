@@ -1,8 +1,12 @@
 import { defineConfig } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 
 const appPort = 3310;
+const personalPort = 3311;
 const mockPort = 54329;
 const baseURL = `http://127.0.0.1:${appPort}`;
+const personalBaseURL = `http://127.0.0.1:${personalPort}`;
+const personalFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal", import.meta.url));
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -45,6 +49,19 @@ export default defineConfig({
         SUPABASE_SERVICE_ROLE_KEY: "browser-regression-service-role",
         SALES_ASSISTANT_URL: "",
         SALES_ASSISTANT_SIGNING_SECRET: "",
+      },
+    },
+    {
+      command: `npm run start -- -H 127.0.0.1 -p ${personalPort}`,
+      url: personalBaseURL,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        ...process.env,
+        OPC_DATA_BACKEND: "json",
+        OPC_PROJECT_ROOT: personalFixtureRoot,
+        OPC_DATA_DIR: personalFixtureRoot,
+        OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
       },
     },
   ],

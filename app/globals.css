@@ -1062,57 +1062,6 @@ summary:focus-visible {
   gap: 16px;
 }
 
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-}
-
-.metric-grid .metric {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1px 8px;
-  min-width: 0;
-  padding: 9px 12px;
-  border-right: 1px solid var(--line);
-  color: inherit;
-  transition: background var(--transition-fast);
-}
-
-.metric-grid .metric:last-child {
-  border-right: 0;
-}
-.metric-grid .metric:hover,
-.metric-grid .metric:focus-visible {
-  background: var(--accent-soft);
-}
-
-.metric-grid .metric > span {
-  color: var(--subtle);
-  font-size: 12px;
-}
-
-.metric-grid .metric strong {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  margin: 0;
-  color: var(--accent-strong);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-grid .metric small {
-  overflow: hidden;
-  color: #8a938e;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .workspace-section {
   scroll-margin-top: 110px;
   padding: 14px 0 12px;
@@ -1203,13 +1152,6 @@ summary:focus-visible {
 .project-list,
 .run-list {
   display: grid;
-  gap: 10px;
-}
-
-.dashboard-execution-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.75fr);
-  align-items: start;
   gap: 10px;
 }
 
@@ -1340,23 +1282,6 @@ summary:focus-visible {
 .dashboard-attention-list .is-review b {
   color: var(--ink);
   background: #f4eee3;
-}
-
-.today-context-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: start;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.dashboard-panel {
-  min-width: 0;
-  padding: 12px;
-}
-.dashboard-panel .empty-state {
-  padding: 11px;
-  text-align: left;
 }
 
 .dashboard-panel-heading,
@@ -4877,10 +4802,6 @@ summary:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .today-context-grid {
-    grid-template-columns: 1fr;
-  }
-
   .team-today-grid {
     grid-template-columns: 1fr;
   }
@@ -4968,10 +4889,6 @@ summary:focus-visible {
 }
 
 @media (max-width: 1100px) {
-  .dashboard-execution-grid,
-  .today-context-grid {
-    grid-template-columns: 1fr;
-  }
   .management-metric-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -5088,17 +5005,6 @@ summary:focus-visible {
   .onboarding-footnote {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .metric-grid .metric:nth-child(2) {
-    border-right: 0;
-  }
-  .metric-grid .metric:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
   }
 
   .dashboard-hero-main,

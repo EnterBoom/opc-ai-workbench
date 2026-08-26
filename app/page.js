@@ -339,7 +339,7 @@ export default async function HomePage({ searchParams }) {
   const runsTaskHref = opcHref(workspaceId, "projects", { create: "task" });
 
   return (
-    <main className="page-shell workspace-app">
+    <main className="page-shell workspace-app personal-workspace-app">
       <TopNav
         currentPath="/"
         currentView={currentView}
