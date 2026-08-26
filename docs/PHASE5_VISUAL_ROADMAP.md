@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.4 CLOSED / TEAM MAIN SURFACES V5 PASS`
+状态：`PHASE 5.5B COMPLETE / PERSONAL SHELL + TODAY V5 PASS`
 
 Primary direction：`Precision Work OS`
 
@@ -63,7 +63,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.4B  Team Review Evidence Surface                         COMPLETE / PASS
 5.4C  Tools + Knowledge + Runs + Content                   COMPLETE / PASS
 5.5A  Personal Parity + Legacy Retirement Contract        COMPLETE / READY
-5.5B  Personal Shell + Today                              NOT STARTED
+5.5B  Personal Shell + Today                              COMPLETE / PASS
 5.5C  Personal Projects + Task                            NOT STARTED
 5.5D  Personal Knowledge + Secondary Views                NOT STARTED
 5.5E  Personal Closure                                    NOT STARTED
@@ -330,6 +330,18 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 - Knowledge保留全部mode/action/human confirmation contract。
 - Personal与Team视觉同源，但允许功能密度不同。
 
+### Phase 5.5B implementation closure
+
+- additive `.personal-workspace-app`、`personal-shell.css`与`personal-today.css`已落地；Personal≠Team feature parity contract保持。
+- Today三档Card Soup `7/7/0 → 2/2/0`、metric full-outline `4 → 0`、depth 1、overflow 0。
+- Globals精确退役16 rules / 18 selectors / 48 declarations；Review/Management/Settings仍需要的shared owners保留。
+- Existing Personal 14张按manifest定向更新，新增New Task Dialog 390/1440两张；最终61 PNG / 6 computed。
+- Unit `142/142`、build PASS、browser `33/33`、visual连续两次`65 passed / 25 skipped`；Team/Management/Settings/Login diff0。
+
+**PHASE 5.5B STATUS: `COMPLETE / PASS — PERSONAL OPERATING HOME READY`**。
+
+**PHASE 5.5C READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
+
 ## 9. Phase 5.6 — Support Surfaces
 
 - Members/Workflow/Integrations回归统一App Chrome。
@@ -378,10 +390,10 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 138/138 PASS。
+- `npm test`: 142/142 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 30/30 PASS。
-- `npm run test:visual`: 连续两次63 passed / 24 skipped；59 PNG current diff 0；6 computed PASS。
+- `npm run test:browser`: 33/33 PASS。
+- `npm run test:visual`: 连续两次65 passed / 25 skipped；61 PNG current diff 0；6 computed PASS。
 - Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
@@ -390,7 +402,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A docs-only contract audit已关闭；下一阶段为单独审批的5.5B Personal Shell + Today，implementation尚未开始。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A与5.5B已关闭；下一阶段为单独审批的5.5C Personal Projects + Task，implementation尚未开始。
 
 MAIN MERGE：`NOT EXECUTED`。
 

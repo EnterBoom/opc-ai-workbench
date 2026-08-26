@@ -1,5 +1,19 @@
 # Codex Execution Result
 
+## Phase 5.5B — Personal Operating Shell + Today V5 Migration（2026-08-26）
+
+- PHASE 5.5B VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `01de082b7885118b0e6bacfa10f3a546b64c7b86`；implementation commit: `c893616600b4c630ff6c5884e7379732d1bbf03a`。未merge main、未部署阿里云、未开始5.5C。
+- `app/page.js`只additive增加`.personal-workspace-app`；`PersonalTodayView.js`只增加`personal-today-hero/home/primary`三个presentation class。DOM、文案、四项metric/href、NewTaskDialog/Planning/Task wiring、hidden-mounted architecture均保持。
+- 新`personal-shell.css`为452 lines / 11,786 bytes / 64 rules / 74 selectors / 245 declarations；新`personal-today.css`为323 / 9,454 / 51 / 66 / 152。140/140 selector root scoped，bare/important/has/route/href/new token均0。
+- Personal Today authority收口为Immediate Work > Attention > Planning > Projects > Codex > Metrics；三档Card Soup `7/7/0 → 2/2/0`，metric full-outline `4 → 0`，depth保持1，shadow/overflow 0。
+- Globals精确退役16 rules / 18 selector entries / 48 declarations：metric、dashboard execution/context及exact dashboard panel current owner。Focus/heading/workspace-tools/scope/shell/dialog shared legacy因Personal Review、Team、Management或Settings真实consumer保留并记录退出条件。
+- Browser新增Personal deterministic JSON server与三档root、identity、四metric exact href、focus、Attention 4、Planning、Projects、Runs、Card Soup/overflow guards；390/1440真实pointer打开检查关闭New Task Dialog。
+- Snapshot从59增至61，新增Personal New Task Dialog 390/1440。Existing Personal 14张按manifest定向更新：Today 3张body+shell，其他11张shell/common chrome only。Team/Management/Settings/Login existing PNG全部diff0。三份computed增加/重定向Personal shell/Today primary/dialog keys，Management keys不变。
+- Human review完成Today 390/1024/1440、Dialog 390/1440及其余11张Personal shell diff。首次no-update差异仅approved Personal targets；定向更新后visual run #1/#2均`65 passed / 25 skipped`、61 PNG与6 computed diff0；baseline noise NONE。
+- Verification：`npm test 142/142 PASS`；build PASS；browser `33/33 PASS`；pageerror/console/ReferenceError/hydration #418 recurrence/horizontal overflow均0；390 Team Task Drawer pointer继续PASS。
+- Product expansion、business/data/permission/Action/Migration modification: `NONE`。Frozen Projects/Task/Knowledge/Content/Runs/Review business source、FormDialog/WorkspaceTools/TopNav、actions/lib diff均NONE。完整证据见`docs/PHASE5_PERSONAL_SHELL_TODAY_IMPLEMENTATION_REVIEW.md`。
+- PHASE 5.5C READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`。
+
 ## Phase 5.4C — Team Tools + Knowledge + Runs + Content V5 Migration（2026-08-26）
 
 - PHASE 5.4C VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `d89fe8ebc18527588b585a5c1e18a4c0fe91269c`；implementation commit: `94594164689261808a4ef502a7629a3b92b542f6`。Phase 5.4已`CLOSED`，不创建5.4D；未merge main、未部署阿里云、未开始5.5。

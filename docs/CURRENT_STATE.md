@@ -108,18 +108,19 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Phase 5.4C Secondary Views: `PASS`.
 - Phase 5.4: `CLOSED`; no Phase 5.4D.
 - Phase 5.5A Personal Workspace V5 Parity + Legacy Retirement Contract Audit: `COMPLETE / PASS`.
-- Phase 5.5B readiness: `YES — PERSONAL SHELL + TODAY ONLY`; implementation has not started.
-- Phase 5.5 contract: additive `.personal-workspace-app` root; Personal visual parity without Team feature parity; Projects/Task and Knowledge remain separate later slices; Team/Management/Settings/Login stay frozen.
+- Phase 5.5B Personal Shell + Today: `COMPLETE / PASS` at implementation commit `c893616600b4c630ff6c5884e7379732d1bbf03a`.
+- Personal now has additive `.personal-workspace-app`, root-scoped `personal-shell.css` / `personal-today.css`, Personal-scoped FormDialog presentation and bounded Today presentation hooks. Projects/Task/Knowledge/Content/Runs/Review business bodies remain frozen for later slices.
+- Phase 5.5C readiness: `YES — PERSONAL PROJECTS + TASK ONLY / SEPARATE APPROVAL REQUIRED`; implementation has not started.
 - Current development regression baseline:
-  - `npm test`: `138/138 PASS`;
+  - `npm test`: `142/142 PASS`;
   - build: `PASS`;
-  - browser: `30/30 PASS`;
-  - visual: `63 passed / 24 skipped` on two consecutive full runs;
-  - PNG: `59`;
+  - browser: `33/33 PASS`;
+  - visual: `65 passed / 25 skipped` on two consecutive full runs;
+  - PNG: `61`;
   - computed contracts: `6`;
   - runtime errors: `0`.
 - Phase 5.5A re-verification: unit `138/138`, build PASS, browser `30/30`, visual `63 passed / 24 skipped`, all 59 PNG and 6 computed contracts diff 0; 42 Personal viewport × route/mode read-only runtime checks had 0 pageerror/console/ReferenceError/hydration/overflow.
-- Phase 5.5A changed documentation only. Product source, CSS, tests, snapshots, fixtures, data, actions and migrations are unchanged.
+- Phase 5.5B changed only approved Personal root/presentation owners, bounded Today presentation classes, regression tests and target snapshots. Product behavior, data, actions, permissions, migrations and frozen non-Personal surfaces are unchanged.
 - `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.
 
 ## Project-wide release rule

@@ -18,7 +18,9 @@ Current status:
 - Phase 5.4B Review: `COMPLETE / PASS`;
 - Phase 5.4C secondary views: `COMPLETE / PASS`;
 - Phase 5.4: `CLOSED`; no Phase 5.4D;
-- next: Phase 5.5 Personal parity, followed by support surfaces and visual closure.
+- Phase 5.5A Personal parity contract: `COMPLETE / PASS`;
+- Phase 5.5B Personal Shell + Today: `COMPLETE / PASS`;
+- next: separately approved Phase 5.5C Personal Projects + Task, followed by Knowledge/secondary, support surfaces and visual closure.
 
 Phase 5 must close through legacy retirement, dead-code cleanup and ownership closure. It must not permanently add another presentation layer.
 
