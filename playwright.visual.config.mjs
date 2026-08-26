@@ -3,8 +3,11 @@ import { fileURLToPath } from "node:url";
 import browserConfig from "./playwright.config.mjs";
 
 const personalPort = 3311;
+const personalProjectsPort = 3312;
 const personalBaseURL = `http://127.0.0.1:${personalPort}`;
+const personalProjectsBaseURL = `http://127.0.0.1:${personalProjectsPort}`;
 const personalFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal", import.meta.url));
+const personalProjectsFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal-projects", import.meta.url));
 export const VISUAL_TEST_NOW = "2026-08-24T12:00:00+08:00";
 export const VISUAL_TIME_PRELOAD = fileURLToPath(new URL("./tests/visual/fixed-time.cjs", import.meta.url));
 
@@ -47,6 +50,19 @@ export default defineConfig({
         OPC_DATA_BACKEND: "json",
         OPC_PROJECT_ROOT: personalFixtureRoot,
         OPC_DATA_DIR: personalFixtureRoot,
+        OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
+      }),
+    },
+    {
+      command: `npm run start -- -H 127.0.0.1 -p ${personalProjectsPort}`,
+      url: personalProjectsBaseURL,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: visualServerEnv({
+        ...process.env,
+        OPC_DATA_BACKEND: "json",
+        OPC_PROJECT_ROOT: personalProjectsFixtureRoot,
+        OPC_DATA_DIR: personalProjectsFixtureRoot,
         OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
       }),
     },

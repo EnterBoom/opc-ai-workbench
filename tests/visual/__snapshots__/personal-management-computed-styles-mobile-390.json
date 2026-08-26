@@ -56,6 +56,23 @@
     "background-color": "rgb(255, 255, 255)",
     "font-size": "14px"
   },
+  "personalProjectObject": {
+    "display": "grid",
+    "width": "358px",
+    "padding": "16px",
+    "border-radius": "12px",
+    "background-color": "rgb(251, 252, 249)",
+    "overflow": "hidden"
+  },
+  "personalTaskObject": {
+    "display": "grid",
+    "width": "324px",
+    "padding": "12px",
+    "border-radius": "10px",
+    "background-color": "rgb(255, 255, 255)",
+    "font-size": "14px",
+    "overflow": "visible"
+  },
   "managementShell": {
     "display": "block",
     "width": "390px",

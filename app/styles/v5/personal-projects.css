@@ -1,0 +1,643 @@
+.personal-workspace-app .personal-projects-workspace {
+  display: grid;
+  gap: var(--v5-space-4);
+  min-width: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace[hidden] {
+  display: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .workspace-page-heading {
+  margin-bottom: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-board {
+  margin: 0;
+  overflow: hidden;
+  border-color: var(--v5-border-subtle);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-header,
+.personal-workspace-app .personal-projects-workspace .timeline-row {
+  grid-template-columns: 196px minmax(760px, 1fr);
+  min-width: 996px;
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-header {
+  border-bottom-color: var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-row {
+  border-bottom-color: var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-row:last-of-type {
+  border-bottom: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-project-label {
+  border-right-color: var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-project-link:hover,
+.personal-workspace-app .personal-projects-workspace .timeline-project-link:focus-visible {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-hover-hint,
+.personal-workspace-app .personal-projects-workspace .timeline-project-label span,
+.personal-workspace-app .personal-projects-workspace .timeline-legend {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .timeline-legend {
+  min-width: 996px;
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border-top: 1px solid var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-block: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+  padding: var(--v5-space-3) var(--v5-space-4);
+  cursor: pointer;
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions > summary span:first-child {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions form {
+  display: grid;
+  gap: var(--v5-space-2);
+  padding: 0 var(--v5-space-4) var(--v5-space-4);
+}
+
+.personal-workspace-app .personal-projects-workspace .schedule-suggestions label {
+  display: flex;
+  gap: var(--v5-space-2);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-scope-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  scrollbar-width: thin;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-scope-tabs a {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--v5-space-2);
+  min-height: 40px;
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border-radius: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-scope-tabs a.active {
+  background: transparent;
+  color: var(--v5-accent);
+  box-shadow: inset 0 -2px 0 var(--v5-accent);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-scope-tabs strong {
+  min-width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tabs {
+  display: flex;
+  gap: var(--v5-space-1);
+  margin: 0;
+  padding: 0 0 var(--v5-space-2);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  scrollbar-width: thin;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tab {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 160px;
+  gap: 2px;
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border: 0;
+  border-radius: var(--v5-radius-control);
+  background: transparent;
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tab span {
+  overflow: hidden;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tab small {
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tab:hover,
+.personal-workspace-app .personal-projects-workspace .project-tab.active {
+  border-color: transparent;
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tab.active {
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-layout,
+.personal-workspace-app .personal-projects-workspace .project-list {
+  min-width: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-list {
+  display: grid;
+  gap: var(--v5-space-4);
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object {
+  display: grid;
+  gap: var(--v5-space-4);
+  min-width: 0;
+  padding: var(--v5-space-5);
+  overflow: hidden;
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object > .task-card-head {
+  align-items: flex-start;
+  padding-bottom: var(--v5-space-3);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object > .task-card-head h3 {
+  margin: var(--v5-space-2) 0 0;
+  font-size: var(--v5-type-h2-size);
+  line-height: var(--v5-type-h2-leading);
+  letter-spacing: -0.02em;
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object > p {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.personal-workspace-app .personal-projects-workspace .detail-grid {
+  gap: 0;
+  border-block: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .detail-grid div {
+  padding: var(--v5-space-3) 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-projects-workspace .detail-grid div + div {
+  padding-left: var(--v5-space-4);
+  border-left: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .detail-grid dt {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .detail-grid dd {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .progress-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--v5-space-3);
+}
+
+.personal-workspace-app .personal-projects-workspace .progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--v5-radius-full);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-projects-workspace .progress-row strong {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-next-link {
+  justify-self: start;
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object > .button {
+  justify-self: start;
+}
+
+.personal-workspace-app .personal-projects-workspace .personal-project-object > .form-dialog-trigger,
+.personal-workspace-app .personal-projects-workspace .personal-project-object > .inline-form {
+  justify-self: start;
+}
+
+.personal-workspace-app .personal-projects-workspace .project-tasks {
+  display: grid;
+  gap: var(--v5-space-3);
+  margin-top: var(--v5-space-2);
+  padding-top: var(--v5-space-4);
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-card:not(.task-card-compact) {
+  display: grid;
+  gap: var(--v5-space-2);
+  min-width: 0;
+  padding: var(--v5-space-4);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-elevated);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .task-card:not(.task-card-compact) .task-card-head h3 {
+  margin: var(--v5-space-2) 0 0;
+  font-size: var(--v5-type-h3-size);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-card:not(.task-card-compact) .task-summary {
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-card-meta-row {
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-card-meta-row .project-tag {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-detail {
+  margin-top: var(--v5-space-1);
+  padding-top: var(--v5-space-2);
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-detail > summary {
+  min-height: 36px;
+  padding: var(--v5-space-2) 0;
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.personal-workspace-app .personal-projects-workspace .task-detail-body {
+  display: grid;
+  gap: var(--v5-space-4);
+  padding-top: var(--v5-space-3);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-execution-grid {
+  gap: var(--v5-space-5);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-execution-grid > section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-projects-workspace .task-execution-grid > section + section {
+  padding-left: var(--v5-space-5);
+  border-left: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .subsection-heading {
+  padding-bottom: var(--v5-space-2);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .subsection-heading h4 {
+  font-size: var(--v5-type-label-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-checklist,
+.personal-workspace-app .personal-projects-workspace .task-metrics {
+  gap: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .task-checklist form,
+.personal-workspace-app .personal-projects-workspace .metric-result-row {
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .checklist-toggle {
+  min-height: 40px;
+  padding: var(--v5-space-2) 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-projects-workspace .metric-result-row {
+  padding: var(--v5-space-2) 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-projects-workspace .legacy-task-panel,
+.personal-workspace-app .personal-projects-workspace .codex-run-brief {
+  border: 0;
+  border-radius: 0;
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .codex-run-brief {
+  padding: var(--v5-space-3) var(--v5-space-4);
+}
+
+.personal-workspace-app .personal-projects-workspace .task-collaboration-grid {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-space-2);
+  flex-wrap: wrap;
+}
+
+.personal-workspace-app .personal-projects-workspace .task-actions {
+  padding-top: var(--v5-space-3);
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .closeout-form,
+.personal-workspace-app .personal-projects-workspace .closeout-history {
+  display: grid;
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--v5-border-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-projects-workspace .closeout-form > div,
+.personal-workspace-app .personal-projects-workspace .closeout-history > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--v5-space-3);
+}
+
+.personal-workspace-app .personal-projects-workspace .closeout-form span,
+.personal-workspace-app .personal-projects-workspace .closeout-history span,
+.personal-workspace-app .personal-projects-workspace .closeout-history > small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .closeout-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--v5-space-2);
+  flex-wrap: wrap;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details {
+  overflow: hidden;
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-canvas);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+  padding: var(--v5-space-3) var(--v5-space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details > summary:hover,
+.personal-workspace-app .personal-projects-workspace .completed-project-details[open] > summary {
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details[open] > summary {
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-title,
+.personal-workspace-app .personal-projects-workspace .completed-project-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-space-2);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-title {
+  min-width: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-title strong {
+  overflow: hidden;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-meta {
+  flex: 0 0 auto;
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-meta time,
+.personal-workspace-app .personal-projects-workspace .completed-project-meta small,
+.personal-workspace-app .personal-projects-workspace .completed-project-meta b {
+  font-size: var(--v5-type-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-meta b {
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details[open] .completed-project-meta b {
+  font-size: 0;
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-details[open] .completed-project-meta b::after {
+  content: "收起详情";
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-projects-workspace .completed-project-body .personal-project-object {
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 720px) {
+  .personal-workspace-app .personal-projects-workspace {
+    gap: var(--v5-space-3);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .timeline-header,
+  .personal-workspace-app .personal-projects-workspace .timeline-row {
+    grid-template-columns: 164px minmax(720px, 1fr);
+    min-width: 884px;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .timeline-legend {
+    min-width: 884px;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .schedule-suggestions > summary,
+  .personal-workspace-app .personal-projects-workspace .personal-project-object > .task-card-head,
+  .personal-workspace-app .personal-projects-workspace .task-card-head,
+  .personal-workspace-app .personal-projects-workspace .task-actions,
+  .personal-workspace-app .personal-projects-workspace .closeout-form > div,
+  .personal-workspace-app .personal-projects-workspace .closeout-history > div,
+  .personal-workspace-app .personal-projects-workspace .completed-project-details > summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .project-scope-tabs {
+    width: 100%;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .project-scope-tabs a {
+    min-height: 44px;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .personal-project-object {
+    gap: var(--v5-space-3);
+    padding: var(--v5-space-4);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .personal-project-object > .task-card-head h3 {
+    font-size: 20px;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .detail-grid,
+  .personal-workspace-app .personal-projects-workspace .task-execution-grid,
+  .personal-workspace-app .personal-projects-workspace .metric-result-row,
+  .personal-workspace-app .personal-projects-workspace .codex-run-brief {
+    grid-template-columns: 1fr;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .detail-grid div + div,
+  .personal-workspace-app .personal-projects-workspace .task-execution-grid > section + section {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--v5-border-subtle);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .detail-grid div + div {
+    padding-top: var(--v5-space-3);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .task-execution-grid > section + section {
+    padding-top: var(--v5-space-4);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .task-card:not(.task-card-compact) {
+    padding: var(--v5-space-3);
+  }
+
+  .personal-workspace-app .personal-projects-workspace .task-card-head-actions,
+  .personal-workspace-app .personal-projects-workspace .inline-form {
+    width: 100%;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .inline-form input,
+  .personal-workspace-app .personal-projects-workspace .inline-form select,
+  .personal-workspace-app .personal-projects-workspace .inline-form .button {
+    width: 100%;
+  }
+
+  .personal-workspace-app .personal-projects-workspace .completed-project-meta {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

@@ -4,6 +4,7 @@ const workspaceId = "11111111-1111-4111-8111-111111111111";
 const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 const personalBaseURL = "http://127.0.0.1:3311";
+const personalProjectsBaseURL = "http://127.0.0.1:3312";
 
 const runtimeErrors = new WeakMap();
 
@@ -119,6 +120,82 @@ test("Personal operating home preserves navigation, work surfaces, and New Task 
   }
 
   await expectNoOverflow(page, "Personal Today should not overflow the active viewport");
+});
+
+test("Personal Projects preserves rich Task, lifecycle, dialogs, and archived access", async ({ page }) => {
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects`);
+  const root = page.locator("#projects.personal-projects-workspace");
+  await expect(root).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "项目分层" })).toBeVisible();
+  await expect(page.locator(".project-scope-tabs a")).toHaveCount(4);
+  await expect(page.locator(".project-tab.active")).toBeVisible();
+  await expect(page.locator(".personal-project-object")).toBeVisible();
+  await expect(page.locator(".timeline-board")).toBeVisible();
+
+  const structural = await root.locator(".timeline-board, .schedule-suggestions, .personal-project-object, .project-tasks > .task-card").evaluateAll((elements) => {
+    const positive = (value) => Number.parseFloat(value) > 0;
+    return elements.reduce((counts, element) => {
+      const style = getComputedStyle(element);
+      const fullOutline = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].every(positive);
+      const rounded = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].some(positive);
+      if (fullOutline) counts.fullOutline += 1;
+      if (rounded) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      return counts;
+    }, { fullOutline: 0, rounded: 0, shadow: 0 });
+  });
+  expect(structural.fullOutline).toBeLessThanOrEqual(4);
+  expect(structural.rounded).toBeLessThanOrEqual(4);
+  expect(structural.shadow).toBe(0);
+
+  const task = root.locator("#task-personal-task-baseline");
+  await expect(task).toBeVisible();
+  await task.locator(".task-detail > summary").click();
+  await expect(task.getByRole("heading", { name: "完成项", exact: true })).toBeVisible();
+  await expect(task.getByRole("heading", { name: "数据指标", exact: true })).toBeVisible();
+  await expect(task.getByText("这次让 Codex 做什么", { exact: true })).toBeVisible();
+  await expect(task.getByRole("button", { name: "编辑 / AI 整理", exact: true })).toBeVisible();
+  await expect(task.getByRole("button", { name: "排期与依赖", exact: true })).toBeVisible();
+  await expect(task.getByRole("button", { name: /评论/ })).toBeVisible();
+  await expect(task.getByRole("combobox", { name: "任务状态" })).toBeVisible();
+  await expect(task.getByRole("button", { name: "生成候选产物草稿", exact: true })).toBeVisible();
+
+  await task.getByRole("button", { name: "编辑 / AI 整理", exact: true }).click();
+  const editDialog = page.getByRole("dialog", { name: /编辑任务：核对个人项目与任务视觉基线/ });
+  await expect(editDialog.locator(".task-editor-form")).toBeVisible();
+  await editDialog.getByRole("button", { name: /关闭编辑任务/ }).click();
+  await expect(editDialog).toBeHidden();
+
+  await task.getByRole("button", { name: "排期与依赖", exact: true }).click();
+  const scheduleDialog = page.getByRole("dialog", { name: /排期与依赖：核对个人项目与任务视觉基线/ });
+  await expect(scheduleDialog.getByLabel("开始日期")).toBeVisible();
+  await expect(scheduleDialog.getByLabel("前置任务")).toBeVisible();
+  await scheduleDialog.getByRole("button", { name: /关闭排期与依赖/ }).click();
+
+  await task.getByRole("button", { name: /评论/ }).click();
+  const commentDialog = page.getByRole("dialog", { name: /评论：核对个人项目与任务视觉基线/ });
+  await expect(commentDialog.getByText("请保留 native details 与完整执行入口。")).toBeVisible();
+  await expect(commentDialog.getByPlaceholder("写评论，支持 @成员姓名")).toBeVisible();
+  await commentDialog.getByRole("button", { name: /关闭评论/ }).click();
+
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&scope=closing`);
+  await expect(page.locator(".status-closing")).toContainText("待收尾");
+  await expect(page.getByPlaceholder(/简要写清/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "保存复盘，完成项目", exact: true })).toBeVisible();
+
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&scope=done`);
+  const completed = page.locator(".completed-project-details").first();
+  await expect(completed).toBeVisible();
+  await completed.locator(":scope > summary").click();
+  await expect(completed.getByText(/完成 Projects、Task、Dialog/)).toBeVisible();
+  await expect(completed.getByRole("button", { name: "重新开启项目", exact: true })).toBeVisible();
+  await expect(completed.getByRole("link", { name: "查看 AI 复盘草稿", exact: true })).toBeVisible();
+  await expect(completed.getByText(/AI 只生成待确认草稿/)).toHaveCount(0);
+
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&scope=archived`);
+  await expect(page.locator(".status-archived")).toContainText("已归档");
+  await expect(page.getByRole("button", { name: "更新项目", exact: true })).toBeVisible();
+  await expectNoOverflow(page, "Personal Projects lifecycle should not overflow the active viewport");
 });
 
 test("Team Today renders, opens and closes the task drawer and result dialog", async ({ page }) => {

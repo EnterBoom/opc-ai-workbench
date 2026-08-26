@@ -4,6 +4,7 @@ const workspaceId = "11111111-1111-4111-8111-111111111111";
 const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 const personalBaseURL = "http://127.0.0.1:3311";
+const personalProjectsBaseURL = "http://127.0.0.1:3312";
 const runtimeErrors = new WeakMap();
 
 test.beforeEach(async ({ page }) => {
@@ -402,8 +403,9 @@ for (const [name, view, selector] of [
   ["personal-runs", "runs", "#runs"],
 ]) {
   test(`${name} visual baseline`, async ({ page }, testInfo) => {
-    test.skip(!desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
-    await openAs(page, "", `${personalBaseURL}/?view=${view}`);
+    test.skip(view !== "projects" && !desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
+    const baseURL = view === "projects" ? personalProjectsBaseURL : personalBaseURL;
+    await openAs(page, "", `${baseURL}/?view=${view}`);
     await expect(page.locator(selector)).toBeVisible();
     if (view === "projects") {
       await expect(page.getByRole("heading", { name: "项目推进", exact: true })).toBeVisible();
@@ -457,6 +459,44 @@ for (const [name, view, selector] of [
   });
 }
 
+test("Personal expanded structured Task visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Expanded Personal Task risk matrix covers 390 and 1440");
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&task=personal-task-baseline#task-personal-task-baseline`);
+  const task = page.locator("#projects #task-personal-task-baseline");
+  await expect(task.locator(".task-detail")).toHaveAttribute("open", "");
+  await expect(task.getByRole("heading", { name: "完成项", exact: true })).toBeVisible();
+  await expect(task.getByRole("heading", { name: "数据指标", exact: true })).toBeVisible();
+  await expect(task.getByText("这次让 Codex 做什么", { exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-expanded-task.png");
+});
+
+test("Personal Edit AI Task Dialog visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Personal Edit/AI dialog risk matrix covers 390 and 1440");
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&task=personal-task-baseline#task-personal-task-baseline`);
+  const task = page.locator("#projects #task-personal-task-baseline");
+  await task.getByRole("button", { name: "编辑 / AI 整理", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: /编辑任务：核对个人项目与任务视觉基线/ });
+  await expect(dialog.locator(".task-editor-form")).toBeVisible();
+  await visualSnapshot(page, "personal-task-edit-dialog.png", { fullPage: false });
+});
+
+test("Personal closing Project visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Closing Project baseline is desktop-only");
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&scope=closing`);
+  await expect(page.locator(".status-closing")).toBeVisible();
+  await expect(page.getByPlaceholder(/简要写清/)).toBeVisible();
+  await visualSnapshot(page, "personal-project-closing.png");
+});
+
+test("Personal completed Project visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "Completed Project baseline is mobile-only");
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects&scope=done`);
+  const completed = page.locator(".completed-project-details").first();
+  await completed.locator(":scope > summary").click();
+  await expect(completed.getByRole("link", { name: "查看 AI 复盘草稿", exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-project-done.png");
+});
+
 test("Personal Review visual baseline", async ({ page }) => {
   await openAs(page, "", `${personalBaseURL}/?view=review`);
   await expect(page.locator("#review")).toBeVisible();
@@ -499,6 +539,14 @@ test("Personal and Management computed-style contract", async ({ page }) => {
   ]);
   contract.personalInput = await computedStyle(page.locator(".form-dialog[open] input:not([type=hidden])").first(), [
     "display", "width", "padding", "border-radius", "background-color", "font-size",
+  ]);
+
+  await openAs(page, "", `${personalProjectsBaseURL}/?view=projects`);
+  contract.personalProjectObject = await computedStyle(page.locator(".personal-projects-workspace .project-card"), [
+    "display", "width", "padding", "border-radius", "background-color", "overflow",
+  ]);
+  contract.personalTaskObject = await computedStyle(page.locator(".personal-projects-workspace .task-card:not(.task-card-compact)").first(), [
+    "display", "width", "padding", "border-radius", "background-color", "font-size", "overflow",
   ]);
 
   await openAs(page, "token-owner", `/management/${workspaceId}`);

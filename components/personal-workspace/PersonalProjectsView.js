@@ -49,7 +49,7 @@ export function PersonalProjectsView({
   return (
     <section
       id="projects"
-      className="workspace-section"
+      className="workspace-section personal-projects-workspace"
       hidden={hidden}
     >
       <div className="section-heading workspace-page-heading">
@@ -157,7 +157,7 @@ export function PersonalProjectsView({
               : 0;
             const retrospectiveDraft = intakeDrafts.find((draft) => draft.kind === "project_retrospective" && draft.projectId === project.id);
             const projectCard = (
-              <article className="card project-card" key={project.id}>
+              <article className="card project-card personal-project-object" key={project.id}>
                 <div className="task-card-head">
                   <div>
                     <span className={`status-pill status-${project.status}`}>

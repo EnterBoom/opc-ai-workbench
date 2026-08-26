@@ -15,7 +15,7 @@ function selectorEntries(css) {
 }
 
 test("Personal V5 owners are fully root scoped and do not create a second token system", async () => {
-  for (const path of ["app/styles/v5/personal-shell.css", "app/styles/v5/personal-today.css"]) {
+  for (const path of ["app/styles/v5/personal-shell.css", "app/styles/v5/personal-today.css", "app/styles/v5/personal-projects.css"]) {
     const css = await read(path);
     const selectors = selectorEntries(css);
     assert.ok(selectors.length > 0, `${path} should contain selectors`);
@@ -34,10 +34,35 @@ test("Personal semantic root and V5 stylesheet order stay additive and bounded",
     'import "./styles/v5/team-secondary.css";',
     'import "./styles/v5/personal-shell.css";',
     'import "./styles/v5/personal-today.css";',
+    'import "./styles/v5/personal-projects.css";',
     'import "./styles/v5/task-overlay.css";',
   ].map((entry) => layout.indexOf(entry));
   assert.equal(order.every((position) => position >= 0), true);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
+});
+
+test("Personal Projects V5 keeps its bounded presentation and rich Task contract", async () => {
+  const [projects, task, globals] = await Promise.all([
+    read("components/personal-workspace/PersonalProjectsView.js"),
+    read("components/personal-workspace/PersonalTaskCard.js"),
+    read("app/globals.css"),
+  ]);
+  assert.match(projects, /className="workspace-section personal-projects-workspace"/);
+  assert.match(projects, /className="card project-card personal-project-object"/);
+  for (const key of ["scopeByName", "projectById", "newTaskByProjectId", "retrospectiveByProjectId", "runById"]) {
+    assert.match(projects, new RegExp(`projectHrefs\\.${key}`));
+  }
+  for (const action of [
+    "createOpcProjectAction", "applyOpcDependencySuggestionsAction", "updateOpcProjectAction",
+    "closeOpcProjectAction", "reopenOpcProjectAction", "createOpcProjectRetrospectiveAction",
+  ]) assert.match(projects, new RegExp(action));
+  assert.match(projects, /\[\s*\["active", "进行中"[\s\S]*\["closing", "待收尾"[\s\S]*\["done", "已完成"[\s\S]*\["archived", "已归档"/);
+  assert.match(task, /<details className="task-detail"/);
+  for (const capability of [
+    "task-execution-grid", "task-checklist", "task-metrics", "legacy-task-panel", "codex-run-brief",
+    "排期与依赖", "评论", "任务状态", "生成候选产物草稿",
+  ]) assert.match(task, new RegExp(capability));
+  assert.equal(globals.includes(".personal-projects-workspace"), false);
 });
 
 test("Personal Today keeps its navigation, data, planning, and New Task wiring", async () => {
