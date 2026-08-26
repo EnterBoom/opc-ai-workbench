@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.4B COMPLETE / REVIEW PASS`
+状态：`PHASE 5.4 CLOSED / TEAM MAIN SURFACES V5 PASS`
 
 Primary direction：`Precision Work OS`
 
@@ -61,7 +61,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.3C  Shared Task Drawer + Team Dialog Presentation        COMPLETE / PASS
 5.4A  Review / Tools / Secondary Views Contract Audit     COMPLETE / SPLIT READY
 5.4B  Team Review Evidence Surface                         COMPLETE / PASS
-5.4C  Tools + Knowledge + Runs + Content                   NOT STARTED
+5.4C  Tools + Knowledge + Runs + Content                   COMPLETE / PASS
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
@@ -282,7 +282,19 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 **PHASE 5.4B STATUS: `COMPLETE / PASS — EVIDENCE READING SURFACE READY`**。
 
-**PHASE 5.4C READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
+### Phase 5.4C implementation closure
+
+- Tools已从6个等权shortcut Card + 1个shadow external Card收口为compact utility rows + 1个external capability boundary；三档Card Soup为`7/7/1 → 1/1/0`。
+- Knowledge继续是resource index，Card Soup保持`0/0/0`；Runs成为divider-led execution trace，`1/1/0 → 0/0/0`；Content继续是克制的product boundary state，保持`0/0/0`。
+- 新`app/styles/v5/team-secondary.css`为282 lines / 37 rules / 39 selectors / 158 declarations；root-scoped 100%，bare/important/has/route/href/new token均0。
+- Tools/Knowledge/Runs source diff均NONE；Content只增加一个root class。全部env、permission、href、data、ID、lookup、copy与empty state不变；没有generic secondary framework。
+- Light OS / Company Pilot精确退役9个Team Tools full rules、12个selector arms、24个declarations并split 3个mixed arms。Knowledge/Run shared legacy继续服务Personal；`.tool-kicker`继续服务Projects Delivery。
+- 只更新Tools 390/1440两张PNG；新增Knowledge 2、Runs 2、Content mobile 1。最终59 PNG；其他52张existing PNG及Review/Today/Projects/Overlay/non-Team均diff0。
+- Unit `138/138`、build、browser `30/30`与连续两轮visual `63 passed / 24 skipped`全部PASS；6 computed contracts、runtime/hydration/overflow guards均PASS。完整证据见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
+
+**PHASE 5.4C STATUS: `COMPLETE / PASS — SECONDARY TEAM SURFACES READY`**。
+
+**PHASE 5.4 STATUS: `CLOSED — NO PHASE 5.4D`**。
 
 ## 8. Phase 5.5 — Personal Workspace Parity
 
@@ -341,11 +353,11 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 136/136 PASS。
+- `npm test`: 138/138 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 27/27 PASS。
-- `npm run test:visual`: 58 passed / 20 skipped；54 PNG current diff 0；6 computed PASS。
-- Phase 5.4B snapshot change：定向更新Review 390/1440两张PNG，三份Team computed增加3个Review keys；其他52张PNG与non-Team computed diff 0。
+- `npm run test:browser`: 30/30 PASS。
+- `npm run test:visual`: 连续两次63 passed / 24 skipped；59 PNG current diff 0；6 computed PASS。
+- Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
 
@@ -353,7 +365,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4B Team Review已完成并PASS。Tools与其余secondary views保留给后续5.4C，尚未开始且必须单独批准。
+Phase 5.4已关闭，不创建5.4D。下一阶段为Phase 5.5 Personal Workspace Visual Parity，但本任务未开始5.5。
 
 MAIN MERGE：`NOT EXECUTED`。
 

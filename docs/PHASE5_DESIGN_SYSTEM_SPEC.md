@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.4B COMPLETE / REVIEW EVIDENCE SURFACE PASS`
+状态：`PHASE 5.4 CLOSED / TEAM MAIN SURFACES V5 PASS`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -387,6 +387,16 @@ Team Review现已按冻结顺序形成`Page Identity → Daily Evidence → Week
 
 390/1024/1440 Review body Card Soup从`1/1/0 → 0/0/0`，nested outline depth 0、overflow 0。只定向更新Review 390/1440两张PNG并在三份Team computed contract中增加`reviewWorkspace/reviewPrimary/reviewHistory`；其他52张PNG diff0。完整implementation evidence见`docs/PHASE5_REVIEW_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.4C implemented Team secondary surfaces
+
+Tools、Knowledge、Runs、Content已分别落实为`UTILITY LAUNCHER / EXTERNAL CAPABILITY ENTRY`、`RESOURCE INDEX`、`EXECUTION TRACE / LOG`与`PRODUCT BOUNDARY STATE`；它们共享V5 type、spacing、divider和token纪律，但没有被抽象成generic secondary framework。
+
+`app/styles/v5/team-secondary.css`为282 lines、37 rules、39 selector entries、158 declarations；39/39 selector均以`.team-workspace-app`开头，bare/`!important`/`:has()`/route selector/href selector/new token均0。Tools、Knowledge、Runs均为CSS-only；Content只增加`team-content-boundary` root class。业务数据、env、permission、href、ID、copy、route与empty state均未改变。
+
+Tools三档Card Soup从`7/7/1 → 1/1/0`；Knowledge保持`0/0/0`；Runs从`1/1/0 → 0/0/0`；Content保持`0/0/0`。Light OS与Company Pilot精确退役9个Team Tools rules / 12 selector arms / 24 declarations，并机械split 3个mixed arms；Personal Knowledge/Runs与Projects Delivery等真实shared consumers继续保留legacy owner及明确退出条件。
+
+定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -418,14 +428,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2、Phase 5.3与Phase 5.4B Team Review均已关闭。Phase 5.4C other secondary views尚未开始，必须单独批准。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2、Phase 5.3与Phase 5.4均已关闭。Team Shell、Today、Projects、Task Overlay、Review、Tools、Knowledge、Runs与Content已完成当前V5 Team main-surface migration。
 
-Product source modification：`BOUNDED REVIEW PRESENTATION CLASSES ONLY / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`TOOLS/KNOWLEDGE/RUNS CSS ONLY / CONTENT ONE ROOT CLASS ONLY / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED V5 TEAM REVIEW OWNER + APPROVED TEAM-ONLY IA REVIEW RETIREMENT`。
+CSS modification：`ROOT-SCOPED V5 TEAM SECONDARY OWNER + APPROVED TEAM-ONLY TOOLS LEGACY RETIREMENT`。
 
-Phase 5.4B snapshot change：只定向更新Review 390/1440两张PNG；三份Team computed contract新增3个Review keys。其他52张PNG与non-Team computed contracts diff 0。
+Phase 5.4C snapshot change：只定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed contract新增有限secondary guards。其他52张existing PNG与non-Team computed contracts diff 0。
 
-Verification：`npm test 136/136 PASS`；build PASS；browser `27/27 PASS`；visual连续两次`58 passed / 20 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow均为0。
+Verification：`npm test 138/138 PASS`；build PASS；browser `30/30 PASS`；visual连续两次`63 passed / 24 skipped`；59 PNG与6 computed contracts PASS；final runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow均为0。
 
-Stop point：Phase 5.4B Review已完成并PASS。Phase 5.4C未开始且需单独批准；本阶段未merge main、未部署阿里云。
+Stop point：Phase 5.4已关闭，不创建Phase 5.4D。Phase 5.5 Personal Workspace Visual Parity可进入独立审批，但本阶段未开始；未merge main、未部署阿里云。

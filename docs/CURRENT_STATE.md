@@ -105,13 +105,14 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Phase 5.3 Projects + Task Interaction: `PASS`.
 - Phase 5.4A Secondary Team Views Audit: `PASS`.
 - Phase 5.4B Review: `PASS`.
-- Phase 5.4C Secondary Views: `NOT STARTED`.
+- Phase 5.4C Secondary Views: `PASS`.
+- Phase 5.4: `CLOSED`; no Phase 5.4D. Phase 5.5 Personal Workspace Visual Parity is next but has not started.
 - Current development regression baseline:
-  - `npm test`: `136/136 PASS`;
+  - `npm test`: `138/138 PASS`;
   - build: `PASS`;
-  - browser: `27/27 PASS`;
-  - visual: `58 passed / 20 skipped`;
-  - PNG: `54`;
+  - browser: `30/30 PASS`;
+  - visual: `63 passed / 24 skipped` on two consecutive full runs;
+  - PNG: `59`;
   - computed contracts: `6`;
   - runtime errors: `0`.
 - `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.

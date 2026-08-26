@@ -15,9 +15,10 @@ Phase 5 Visual / Interaction Migration is an engineering consolidation program, 
 Current status:
 
 - Phase 5.4A secondary team views audit: `COMPLETE`;
-- Phase 5.4B Review: `PENDING / NOT STARTED`;
-- Phase 5.4C secondary views: `PENDING / NOT STARTED`;
-- later work: Personal parity, support surfaces and visual closure.
+- Phase 5.4B Review: `COMPLETE / PASS`;
+- Phase 5.4C secondary views: `COMPLETE / PASS`;
+- Phase 5.4: `CLOSED`; no Phase 5.4D;
+- next: Phase 5.5 Personal parity, followed by support surfaces and visual closure.
 
 Phase 5 must close through legacy retirement, dead-code cleanup and ownership closure. It must not permanently add another presentation layer.
 
