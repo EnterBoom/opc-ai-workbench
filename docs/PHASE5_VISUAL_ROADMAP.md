@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.4A COMPLETE / REVIEW IMPLEMENTATION READY`
+状态：`PHASE 5.4B COMPLETE / REVIEW PASS`
 
 Primary direction：`Precision Work OS`
 
@@ -60,7 +60,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.3B  Projects Workspace Canvas                            COMPLETE / PASS
 5.3C  Shared Task Drawer + Team Dialog Presentation        COMPLETE / PASS
 5.4A  Review / Tools / Secondary Views Contract Audit     COMPLETE / SPLIT READY
-5.4B  Team Review Evidence Surface                         NOT STARTED / READY
+5.4B  Team Review Evidence Surface                         COMPLETE / PASS
 5.4C  Tools + Knowledge + Runs + Content                   NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
@@ -271,6 +271,19 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 **PHASE 5.4B READY: `YES — REVIEW ONLY / SEPARATE APPROVAL REQUIRED`**。
 
+### Phase 5.4B implementation closure
+
+- Review authority落实为`observed/submitted evidence > daily/weekly synthesis > AI growth`；Daily、Weekly、History、Growth业务顺序、算法、字段、排序、文案、route、permission保持不变。
+- 新`app/styles/v5/team-review.css`为265 lines / 38 rules / 47 selectors / 139 declarations；root-scoped 100%，bare/important/has/route/new token均0。
+- IA精确退役8个完整rules、16个Review selector arms、18个declarations与1个`!important`；Workflow mixed consumers保留。Globals/Light shared Personal/Management owners保留到Phase 5.5/5.6对应migration。
+- Review三档Card Soup从`1/1/0 → 0/0/0`，nested outline depth 0，Daily/Weekly在1440为两列、1024/390自然单列，History/Growth full-width，overflow 0。
+- 只定向更新Review 390/1440两张PNG；三份Team computed JSON新增`reviewWorkspace/reviewPrimary/reviewHistory`；其他52张PNG diff0。
+- Unit `136/136`、build、browser `27/27`与连续两轮visual `58 passed / 20 skipped`全部PASS；runtime/hydration/overflow guards为0。完整证据见`docs/PHASE5_REVIEW_IMPLEMENTATION_REVIEW.md`。
+
+**PHASE 5.4B STATUS: `COMPLETE / PASS — EVIDENCE READING SURFACE READY`**。
+
+**PHASE 5.4C READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
+
 ## 8. Phase 5.5 — Personal Workspace Parity
 
 顺序：Personal Today → Projects → Knowledge → Review → Content/Runs。
@@ -328,11 +341,11 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 134/134 PASS。
+- `npm test`: 136/136 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 24/24 PASS。
+- `npm run test:browser`: 27/27 PASS。
 - `npm run test:visual`: 58 passed / 20 skipped；54 PNG current diff 0；6 computed PASS。
-- Phase 5.3C snapshot change：新增16张Projects overlay PNG，定向更新6张既有Team PNG与三份Team computed；全部untouched/non-Team diff 0。
+- Phase 5.4B snapshot change：定向更新Review 390/1440两张PNG，三份Team computed增加3个Review keys；其他52张PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
 
@@ -340,7 +353,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4A只读审计已完成。5.4B只允许Team Review且尚未开始，必须单独批准；Tools与其余secondary views保留给后续5.4C。
+Phase 5.4B Team Review已完成并PASS。Tools与其余secondary views保留给后续5.4C，尚未开始且必须单独批准。
 
 MAIN MERGE：`NOT EXECUTED`。
 

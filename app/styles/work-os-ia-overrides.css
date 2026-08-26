@@ -6,21 +6,11 @@
 }
 
 .workflow-rule > summary,
-.workflow-binding-list > div,
-.report-history-list article > div:first-child {
+.workflow-binding-list > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.report-history-list pre {
-  width: 100%;
-  margin: 0;
-  white-space: pre-wrap;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.72;
 }
 
 .team-today-grid {
@@ -43,43 +33,10 @@
   box-shadow: none;
 }
 
-.review-history-panel,
-.review-growth-panel {
-  grid-column: 1 / -1 !important;
-}
-
-.report-history-list,
 .workflow-rule-list,
 .workflow-binding-list {
   display: grid;
   gap: 0;
-}
-
-.report-history-list article {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px 18px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.report-history-list article:last-child {
-  border-bottom: 0;
-}
-
-.report-history-list article > div:first-child {
-  justify-content: flex-start;
-}
-
-.report-history-list pre,
-.report-history-list article > small {
-  grid-column: 1 / -1;
-}
-
-.report-history-list time,
-.report-history-list small {
-  color: var(--subtle);
-  font-size: 12px;
 }
 
 .settings-workflow-shell {
@@ -222,18 +179,12 @@
   .workflow-status-strip,
   .workflow-policy-main,
   .workflow-time-row,
-  .workflow-audience-grid,
-  .report-history-list article {
+  .workflow-audience-grid {
     grid-template-columns: 1fr;
   }
   .workflow-status-strip > div {
     border-right: 0;
     border-bottom: 1px solid var(--line);
-  }
-  .report-history-list time,
-  .report-history-list pre,
-  .report-history-list article > small {
-    grid-column: 1;
   }
   .weekday-picker {
     grid-template-columns: repeat(4, minmax(0, 1fr));

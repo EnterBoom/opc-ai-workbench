@@ -192,6 +192,51 @@ test("TopNav reaches every primary team view and each view has a visible body", 
   }
 });
 
+test("Team Review preserves evidence order and every reading surface", async ({ page }) => {
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=review`);
+  const review = page.locator(".team-review-workspace");
+  await expect(review.getByRole("heading", { name: "复盘与成长轨迹", exact: true })).toBeVisible();
+  await expect(review.locator(".review-daily-panel")).toContainText("今日完成 0 项、提交结果 1 条。");
+  await expect(review.locator(".review-daily-panel")).toContainText("确认本周交付方案：已建立首轮验收基线");
+  await expect(review.locator(".review-weekly-panel")).toContainText("过去 7 天：完成 0 项任务、提交 1 条结果、启动 0 次、新增阻塞 0 次。");
+  await expect(review.locator(".review-history-panel")).toContainText("今日计划 · 回归负责人");
+  await expect(review.locator(".review-growth-panel")).toContainText("继续用真实证据收口每日工作。");
+
+  const sectionOrder = await review.locator(".team-review-grid > section").evaluateAll((sections) =>
+    sections.map((section) => section.className),
+  );
+  expect(sectionOrder).toEqual([
+    "card dashboard-focus-panel review-daily-panel",
+    "card dashboard-focus-panel review-weekly-panel",
+    "card dashboard-focus-panel review-history-panel",
+    "card dashboard-focus-panel review-growth-panel",
+  ]);
+  const cardSoup = await review.locator(".team-review-grid section, .team-review-grid article, .team-review-grid div").evaluateAll((elements) => {
+    const hasWidth = (value) => Number.parseFloat(value) > 0;
+    return elements.reduce((counts, element) => {
+      const style = getComputedStyle(element);
+      const fullOutline = [
+        style.borderTopWidth,
+        style.borderRightWidth,
+        style.borderBottomWidth,
+        style.borderLeftWidth,
+      ].every(hasWidth);
+      const rounded = [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+      ].some(hasWidth);
+      if (fullOutline) counts.fullOutline += 1;
+      if (rounded) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      return counts;
+    }, { fullOutline: 0, rounded: 0, shadow: 0 });
+  });
+  expect(cardSoup).toEqual({ fullOutline: 0, rounded: 0, shadow: 0 });
+  await expectNoOverflow(page, "Team Review should not overflow the active viewport");
+});
+
 test("owner member and settings pages render their core forms and dialogs", async ({ page }) => {
   await openAs(page, "token-owner", `/settings/members?team=${workspaceId}`);
   await expect(page.getByRole("heading", { name: "团队成员" })).toBeVisible();

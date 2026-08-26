@@ -198,6 +198,7 @@ async function computedStyle(locator, properties) {
 }
 
 test("critical computed-style contract", async ({ page }) => {
+  test.setTimeout(45_000);
   await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
   const contract = {
     workspaceShell: await computedStyle(page.locator(".workspace-shell"), [
@@ -296,6 +297,18 @@ test("critical computed-style contract", async ({ page }) => {
   ]);
   contract.projectContainer = await computedStyle(projectContainer, [
     "display", "padding", "border-radius", "background-color", "overflow",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=review`);
+  contract.reviewWorkspace = await computedStyle(page.locator(".team-review-grid"), [
+    "display", "grid-template-columns", "gap", "border-top-width", "overflow",
+  ]);
+  contract.reviewPrimary = await computedStyle(page.locator(".review-daily-panel"), [
+    "padding", "border-top-width", "border-right-width", "border-bottom-width",
+    "border-left-width", "border-radius", "background-color", "font-size",
+  ]);
+  contract.reviewHistory = await computedStyle(page.locator(".report-history-list article").first(), [
+    "display", "grid-template-columns", "padding", "border-bottom-width",
   ]);
 
   expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("computed-styles.json");

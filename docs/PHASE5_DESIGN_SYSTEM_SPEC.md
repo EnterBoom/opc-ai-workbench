@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.4A AUDITED / REVIEW IMPLEMENTATION READY`
+状态：`PHASE 5.4B COMPLETE / REVIEW EVIDENCE SURFACE PASS`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -379,6 +379,14 @@ Tools当前为6个等权shortcut Card + 1个带shadow external Card，目标为c
 
 两个V5 owner都必须100% `.team-workspace-app` scoped，bare selector、`!important`、`:has()`、route selector和new token均为0。Team-only legacy arms同commit退役；Personal/Management shared owner保留到Phase 5.5/5.6。完整DOM、winner、card count、snapshot/computed和runtime contract见`docs/PHASE5_SECONDARY_TEAM_VIEWS_AUDIT.md`。
 
+### Phase 5.4B implemented Team Review evidence surface
+
+Team Review现已按冻结顺序形成`Page Identity → Daily Evidence → Weekly Pattern → Submitted History → Growth Evidence`。Daily为subtle current-evidence summary，Weekly为periodic synthesis，History为full-width document audit rows，Growth为低权重plain annotation；业务算法、字段、排序、文案、route与permission均未改变。
+
+`app/styles/v5/team-review.css`为265 lines、38 rules、47 selector entries、139 declarations；47/47 selector均以`.team-workspace-app`开头，bare/`!important`/`:has()`/route selector/new token均0。IA层精确退役8个完整Review rules、16个Review selector arms、18个declarations和1个`!important`；Workflow mixed arms保留。Globals/Light shared owners继续服务Personal/Management，退出条件明确为Phase 5.5/5.6对应consumer migration。
+
+390/1024/1440 Review body Card Soup从`1/1/0 → 0/0/0`，nested outline depth 0、overflow 0。只定向更新Review 390/1440两张PNG并在三份Team computed contract中增加`reviewWorkspace/reviewPrimary/reviewHistory`；其他52张PNG diff0。完整implementation evidence见`docs/PHASE5_REVIEW_IMPLEMENTATION_REVIEW.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -410,14 +418,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3均已关闭。5.3C implementation commit：`9c13800a969429b0748b605f59c81f17b25e6463`。Phase 5.4A docs-only contract audit已完成，实施按5.4B Review / 5.4C other secondary views拆分。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2、Phase 5.3与Phase 5.4B Team Review均已关闭。Phase 5.4C other secondary views尚未开始，必须单独批准。
 
-Product source modification：`SHARED TASK DRAWER EXTRACTION + BOUNDED PROJECTS URL WIRING / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`BOUNDED REVIEW PRESENTATION CLASSES ONLY / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED V5 TASK OVERLAY OWNER + PROJECT TASK SCAN ROW + APPROVED TASK DRAWER LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED V5 TEAM REVIEW OWNER + APPROVED TEAM-ONLY IA REVIEW RETIREMENT`。
 
-Phase 5.3C snapshot change：新增16张Projects Drawer/Dialog PNG；定向更新2张`PROJECT_TASK_SCAN_ROW`、2张`SHARED_TASK_DRAWER`、2张`TEAM_DIALOG_PATTERN` PNG及3份Team computed contracts。全部untouched PNG与Personal/Management computed contracts diff 0。
+Phase 5.4B snapshot change：只定向更新Review 390/1440两张PNG；三份Team computed contract新增3个Review keys。其他52张PNG与non-Team computed contracts diff 0。
 
-Verification：`npm test 134/134 PASS`；build PASS；browser `24/24 PASS`；visual连续两次`58 passed / 20 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
+Verification：`npm test 136/136 PASS`；build PASS；browser `27/27 PASS`；visual连续两次`58 passed / 20 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow均为0。
 
-Stop point：Phase 5.4A只读审计已完成。Phase 5.4B implementation未开始且需单独批准；本阶段未merge main、未部署阿里云。
+Stop point：Phase 5.4B Review已完成并PASS。Phase 5.4C未开始且需单独批准；本阶段未merge main、未部署阿里云。

@@ -16,7 +16,7 @@ export function ReviewView({ state }) {
       String(b.periodEnd).localeCompare(String(a.periodEnd)),
     );
     return (
-      <section className="workspace-section">
+      <section className="workspace-section team-review-workspace">
         <div className="section-heading">
           <div>
             <div className="eyebrow">工作证据</div>
@@ -26,8 +26,8 @@ export function ReviewView({ state }) {
             </p>
           </div>
         </div>
-        <div className="team-today-grid">
-          <section className="card dashboard-focus-panel">
+        <div className="team-today-grid team-review-grid">
+          <section className="card dashboard-focus-panel review-daily-panel">
             <div className="dashboard-panel-heading">
               <div>
                 <span className="panel-index">日</span>
@@ -60,7 +60,7 @@ export function ReviewView({ state }) {
               )}
             </div>
           </section>
-          <section className="card dashboard-focus-panel">
+          <section className="card dashboard-focus-panel review-weekly-panel">
             <div className="dashboard-panel-heading">
               <div>
                 <span className="panel-index">周</span>

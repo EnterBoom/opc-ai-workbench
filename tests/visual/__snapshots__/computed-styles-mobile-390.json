@@ -207,5 +207,28 @@
     "border-radius": "10px",
     "background-color": "rgb(251, 252, 249)",
     "overflow": "hidden"
+  },
+  "reviewWorkspace": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "gap": "0px 24px",
+    "border-top-width": "0px",
+    "overflow": "visible"
+  },
+  "reviewPrimary": {
+    "padding": "24px 16px 32px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "1px",
+    "border-left-width": "0px",
+    "border-radius": "0px",
+    "background-color": "rgb(238, 241, 237)",
+    "font-size": "14px"
+  },
+  "reviewHistory": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "padding": "16px 0px",
+    "border-bottom-width": "0px"
   }
 }

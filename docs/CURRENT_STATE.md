@@ -104,12 +104,12 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Phase 5.2 Today: `PASS`.
 - Phase 5.3 Projects + Task Interaction: `PASS`.
 - Phase 5.4A Secondary Team Views Audit: `PASS`.
-- Phase 5.4B Review: `NOT STARTED`.
+- Phase 5.4B Review: `PASS`.
 - Phase 5.4C Secondary Views: `NOT STARTED`.
 - Current development regression baseline:
-  - `npm test`: `134/134 PASS`;
+  - `npm test`: `136/136 PASS`;
   - build: `PASS`;
-  - browser: `24/24 PASS`;
+  - browser: `27/27 PASS`;
   - visual: `58 passed / 20 skipped`;
   - PNG: `54`;
   - computed contracts: `6`;
