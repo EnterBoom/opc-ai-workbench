@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.3B IMPLEMENTED / PROJECT WORKSPACE CANVAS READY`
+状态：`PHASE 5.3C IMPLEMENTED / TASK INTERACTION CLOSED`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -354,6 +354,16 @@ Task permanent editor保持`5 fields + 1 collaborator disclosure + 1 Save`；144
 
 Globals、Light OS与Company Pilot中被V5完整接管的Project/Delivery selector arms已同commit精确退役或split；Report/Tools/shared consumers和dormant `.task-collaboration-grid`保留。完整source、CSS、visual、computed与runtime evidence见`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.3C implemented shared Task overlays
+
+`components/team-workspace/TaskEditDrawer.js`现为Today与Projects共用的Task object surface。Today保留完整既有编辑字段与历史说明；Projects继续只编辑assignee/collaboration/waiting/priority/status/blocker，title/summary/workType/projectId仍为hidden values与read-only inspect metadata。Permission predicate、Result、Comment、latest result、returnView与task query/anchor contract均保持既有语义。
+
+Projects Task Row已完成`SCAN FIRST → INSPECT → EDIT ON DEMAND`：永久controls从`5 fields + disclosure + Save → 0`，显式action为1个Link。1440/1024/390高度从`255/328/650 → 111.88/111.88/178.25px`；Card Soup继续page 1、Project 1、depth 1、shadow 0，信息没有被clipping或删除。
+
+`app/styles/v5/task-overlay.css`为333 lines、40 rules、53 selector entries、185 declarations；53/53均以`.team-workspace-app`开头，bare selector、`!important`、`:has()`、route selector与new token均为0。Desktop Drawer为540px right-side 100dvh surface、mobile为100%/100dvh edge-owned surface，panel独立滚动并只有sticky header；sticky footer没有实现或声明。Team FormDialog为560px/358px bounded short transaction；global shared FormDialog owner继续服务non-Team consumers。
+
+Globals精确退役12个完整Task Drawer rules / 14 selector entries / 49 declarations，Light OS退役1/1/1；legacy Task Drawer residue为0。完整implementation、permission、density、visual、CSS retirement与runtime evidence见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -385,14 +395,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3B均已关闭。5.3B implementation commit：`d2904dd965599e67bc28f8991ed82efdb135db22`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3均已关闭。5.3C implementation commit：`9c13800a969429b0748b605f59c81f17b25e6463`。
 
-Product source modification：`BOUNDED PROJECTS PRESENTATION GROUPING / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`SHARED TASK DRAWER EXTRACTION + BOUNDED PROJECTS URL WIRING / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED V5 TEAM PROJECTS OWNER + APPROVED PROJECT/DELIVERY LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED V5 TASK OVERLAY OWNER + PROJECT TASK SCAN ROW + APPROVED TASK DRAWER LEGACY RETIREMENT`。
 
-Phase 5.3B snapshot update：`2 PROJECT_WORKSPACE_CANVAS` PNG，另更新3个Team computed contracts中的有限Projects guards。36个untouched PNG与全部Personal/Management computed contracts diff 0。
+Phase 5.3C snapshot change：新增16张Projects Drawer/Dialog PNG；定向更新2张`PROJECT_TASK_SCAN_ROW`、2张`SHARED_TASK_DRAWER`、2张`TEAM_DIALOG_PATTERN` PNG及3份Team computed contracts。全部untouched PNG与Personal/Management computed contracts diff 0。
 
-Verification：`npm test 128/128 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
+Verification：`npm test 134/134 PASS`；build PASS；browser `24/24 PASS`；visual连续两次`58 passed / 20 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.3B已完成并关闭。5.3C在技术边界上READY但必须另行批准；Shared Task Drawer、FormDialog redesign与permanent Task editor removal均未开始。
+Stop point：Phase 5.3C已完成并关闭。Phase 5.4未开始；本阶段未merge main、未部署阿里云。

@@ -1,5 +1,16 @@
 # Codex Execution Result
 
+## Phase 5.3C — Shared Task Drawer + Team-scoped Dialog Presentation（2026-08-26）
+
+- PHASE 5.3C VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `43ecbff3ac9f724b6f7ad7c49e07e2081d819a9c`；implementation commit: `9c13800a969429b0748b605f59c81f17b25e6463`。未merge main、未部署阿里云、未开始Phase 5.4。
+- 新增`components/team-workspace/TaskEditDrawer.js`，Today/Projects直接共用Drawer shell、permission、Result和Comment。Today完整字段/历史说明/returnView parity保持；Projects仍只编辑assignee/collaborators/waiting/priority/status/blocker，title/summary/workType/projectId保持hidden与read-only inspect。Permission没有新增Workspace owner/admin rule。
+- Projects Task interaction完成`SCAN FIRST → INSPECT → EDIT ON DEMAND`。永久controls `5 fields + disclosure + Save → 0`，显式action为1个Link；Task高度1440/1024/390为`255→111.88 / 328→111.88 / 650→178.25px`。Card Soup保持page 1、Project 1、depth 1、shadow 0，三档overflow 0。
+- 新增`app/styles/v5/task-overlay.css`：333 lines / 40 rules / 53 selectors / 185 declarations；root scoped 53/53，bare/important/has/route/new token均0。Drawer desktop 540px/100dvh，mobile 100%/100dvh，panel独立scroll、header sticky；没有实现或声明sticky footer。Team Dialog desktop 560px、mobile 358px并保持短事务角色。
+- Legacy retirement：Globals完整rules 12 / selector entries 14 / declarations 49；Light OS 1/1/1。Task Drawer legacy residue 0；global FormDialog owner保留给Personal/Settings/Members/Integrations。FormDialog.js、CommentThread.js、MemberCheckboxPicker.js、actions/backend/database/Migration diff均NONE。
+- Snapshot：新增16张（Projects Drawer 2 + 7 Dialog × 2）；定向更新Projects main 2、Today Drawer 2、Today Result 2及Team computed 3。Current 54 PNG / 6 computed；全部untouched与non-Team baseline diff0。Visual final run #1/#2均`58 passed / 20 skipped`、current diff0。
+- `npm test`: `134/134 PASS`；`npm run build`: `PASS`；`npm run test:browser`: `24/24 PASS`。Owner与readonly Projects Drawer、Result Dialog、search URL/anchor close、7类Project Dialog在390/1024/1440均PASS；pageerror/console/ReferenceError/hydration #418 recurrence/horizontal overflow均0。
+- Product semantics、route architecture、Server Action、database与Migration modification: `NONE`。Remaining coverage debt：未提交真实write form；done Projects、populated governance、enabled Delivery internals和Today Comment既有redirect仍未在本阶段扩展或修复。完整review见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
+
 ## Phase 5.3B — Team Projects Workspace Canvas Implementation（2026-08-26）
 
 - PHASE 5.3B VERDICT: `PASS / PROJECT WORKSPACE CANVAS READY`。Branch/base: `codex/opc-visual-system-v5` / `9fd4c588ad6e34daae784a6c2a10650a931acd97`；implementation commit: `d2904dd965599e67bc28f8991ed82efdb135db22`。未merge main、未部署阿里云、未开始5.3C。

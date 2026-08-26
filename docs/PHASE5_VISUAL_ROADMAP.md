@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.3A COMPLETE / PROJECTS SPLIT READY`
+状态：`PHASE 5.3C COMPLETE / TASK INTERACTION CLOSED`
 
 Primary direction：`Precision Work OS`
 
@@ -58,7 +58,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.2B  Team Today Command Center Implementation             COMPLETE / PASS
 5.3A  Projects + Task Interaction Contract Audit           COMPLETE / SPLIT READY
 5.3B  Projects Workspace Canvas                            COMPLETE / PASS
-5.3C  Shared Task Drawer + Team Dialog Presentation        TECHNICALLY READY / REQUIRES APPROVAL
+5.3C  Shared Task Drawer + Team Dialog Presentation        COMPLETE / PASS
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
@@ -231,7 +231,17 @@ Phase 5.2A audit gate当时结论：`PHASE 5.2B READY = YES`；随后由下节im
 
 Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root scoped owner；Project page/full-outline从`9/9 → 1/1`、单Project从`7/7 → 1/1`、Task depth`2 → 1`、pill-like `7 → 1`、shadow 0。只更新Projects 390/1440两张direct PNG与三份Team computed中的有限Project guards；36张untouched PNG diff 0。ProjectsView的action/form/field/hidden/details/FormDialog/CommentThread静态contract保持，permanent Task editor仍为5 fields + disclosure + Save。完整记录见`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
 
-**PHASE 5.3C STATUS: `TECHNICALLY READY / REQUIRES SEPARATE APPROVAL / NOT STARTED`**。
+**PHASE 5.3C STATUS: `COMPLETE / PASS — TASK INTERACTION CLOSED`**。
+
+### Phase 5.3C closure
+
+- Shared `TaskEditDrawer`直接服务Today与Projects；URL query仍是selected Task source of truth，没有新route、store或Context。
+- Projects永久Task controls从`5 fields + disclosure + Save`降为0；Task Row只有1个inspect Link。三档Task高度为`111.88 / 111.88 / 178.25px`（1440/1024/390），信息完整、overflow 0。
+- Today field/action/history-note parity与Projects hidden/edit capability均由source contract锁定；readonly actor可以inspect并继续访问Result/Comment。
+- `task-overlay.css`100% Team-root scoped，legacy Task Drawer owner已从Globals/Light精确退役；shared global Dialog rules继续服务non-Team consumer。
+- 新增Projects Drawer 2张与7类Dialog × 2 viewport共14张；定向更新Projects main、Today Drawer/Result与Team computed。Current 54 PNG / 6 computed contracts，最终连续两轮`58 passed / 20 skipped`、diff 0。
+- Browser扩为`24/24 PASS`，覆盖三档Projects Drawer/Result/close anchor、七类Dialog和readonly direct search URL；runtime/hydration/overflow error均0。
+- 完整证据见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
 
 ## 7. Phase 5.4 — Team Secondary Views
 
@@ -297,19 +307,19 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 128/128 PASS。
+- `npm test`: 134/134 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 15/15 PASS。
-- `npm run test:visual`: 42 passed / 12 skipped；38 PNG diff 0；6 computed PASS。
-- Phase 5.3B snapshot update：定向2张Projects direct PNG；36张untouched PNG diff 0，三份Team computed只更新有限Projects guards。
-- 390px Task Drawer pointer click：PASS。
-- Runtime/console/ReferenceError/horizontal overflow：0。
+- `npm run test:browser`: 24/24 PASS。
+- `npm run test:visual`: 58 passed / 20 skipped；54 PNG current diff 0；6 computed PASS。
+- Phase 5.3C snapshot change：新增16张Projects overlay PNG，定向更新6张既有Team PNG与三份Team computed；全部untouched/non-Team diff 0。
+- 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
+- Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
 
-Phase 5.3B final visual连续两轮全绿。一次中间full visual尝试在两个Personal route load捕获`#418`；没有用retry/sleep/suppression处理，隔离压力复现为0，final两轮recurrence为0，详细route/viewport记录在`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
+Phase 5.3C final visual连续两轮`58 passed / 20 skipped`全绿，current diff 0；#418 recurrence为0。完整记录见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
 
 ## 14. Stop Point
 
-Phase 5.3B到此结束。Phase 5.3C技术门禁READY但需单独批准；Shared Task Drawer、Team Dialog presentation与permanent editor removal均未开始。
+Phase 5.3到此结束。Shared Task Drawer、Team Dialog presentation与Projects permanent editor removal均已完成；Phase 5.4未开始，必须单独批准。
 
 MAIN MERGE：`NOT EXECUTED`。
 
