@@ -8,6 +8,8 @@ Branch：`codex/opc-visual-system-v5`
 
 Base：`1fb2675740bb9a99e1a5a6ce698f0a68689b40ce`
 
+Implementation commit：`4ba5885b6bf35be9ae69e68fadfd64efd4812294`
+
 ## 1. Change Gate
 
 - Goal：只把 Team Review 的 presentation 迁移为 `EVIDENCE READING SURFACE`。

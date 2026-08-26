@@ -2,7 +2,7 @@
 
 ## Phase 5.4B — Team Review Evidence Reading Surface Implementation（2026-08-26）
 
-- PHASE 5.4B VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `1fb2675740bb9a99e1a5a6ce698f0a68689b40ce`。Review only；未开始Phase 5.4C，未merge main，未部署阿里云。
+- PHASE 5.4B VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `1fb2675740bb9a99e1a5a6ce698f0a68689b40ce`；implementation commit: `4ba5885b6bf35be9ae69e68fadfd64efd4812294`。Review only；未开始Phase 5.4C，未merge main，未部署阿里云。
 - Review现为`EVIDENCE READING SURFACE`，authority=`observed/submitted evidence > daily/weekly synthesis > AI growth`。顺序继续是Page Identity → Daily → Weekly → History → Growth；Daily=current evidence summary、Weekly=periodic synthesis、History=audit trail、Growth=low-authority annotation。
 - `ReviewView.js`只增加4个bounded presentation classes。`buildDailyReview/buildWeeklyReview`、growth filter、workReports periodEnd sort、全部业务字段/label/copy/empty branch、route、permission均UNCHANGED；actions/database/Migration均NONE。
 - 新`app/styles/v5/team-review.css`：265 lines / 6,647 bytes / 38 rules / 47 selectors / 139 declarations；root scoped 47/47，bare/important/has/route/new token均0。加载顺序为Projects owner之后、Task overlay之前。
