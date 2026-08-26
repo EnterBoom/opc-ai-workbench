@@ -2513,9 +2513,6 @@ summary:focus-visible {
   grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
   gap: 10px;
 }
-.team-member-panel {
-  padding: 12px;
-}
 .team-member-list {
   display: grid;
   gap: 4px;
@@ -2559,134 +2556,6 @@ summary:focus-visible {
   font-size: 12px;
   line-height: 1.5;
 }
-.team-project-list,
-.team-task-list {
-  display: grid;
-  gap: 8px;
-}
-.team-project-card {
-  padding: 13px;
-}
-.team-project-card > header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.team-project-card > header h3 {
-  margin: 5px 0 3px;
-}
-.team-project-card > header p {
-  margin: 0;
-  color: var(--muted);
-}
-.team-project-card > header time,
-.team-task-main time {
-  color: var(--subtle);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.team-project-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 7px;
-  margin: 11px 0;
-  padding: 9px 0;
-  border-block: 1px solid var(--line);
-}
-.team-project-meta .inline-form label,
-.team-task-controls .inline-form label {
-  display: grid;
-  gap: 3px;
-  color: var(--subtle);
-  font-size: 12px;
-}
-.team-task-row {
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fafbf9;
-}
-.team-task-details,
-.team-projects-done {
-  margin: 10px 0;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-}
-.team-task-details > summary,
-.team-projects-done > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 600;
-  color: var(--ink);
-}
-.team-task-details > summary::before,
-.team-projects-done > summary::before {
-  content: "▸";
-  display: inline-block;
-  transition: transform 0.15s ease;
-  color: var(--subtle);
-}
-.team-task-details[open] > summary::before,
-.team-projects-done[open] > summary::before {
-  transform: rotate(90deg);
-}
-.team-task-details .task-count,
-.team-projects-done .task-count {
-  color: var(--subtle);
-  font-size: 12px;
-  font-weight: 400;
-}
-.team-task-details .team-task-list {
-  padding: 0 12px 12px;
-}
-.team-projects-done .team-project-list {
-  padding: 0 12px 12px;
-}
-.team-project-health {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-  margin: 10px 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fafbf9;
-}
-.team-project-health span {
-  display: grid;
-  gap: 2px;
-}
-.team-project-health small {
-  color: var(--subtle);
-  font-size: 12px;
-}
-.team-project-health strong {
-  font-size: 12px;
-  color: var(--ink);
-}
-.team-task-blocker {
-  color: #a33;
-  font-size: 12px;
-  margin: 4px 0 0;
-}
-.team-task-result {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 4px 0 0;
-}
-.team-result-list {
-  display: grid;
-  gap: 6px;
-  padding: 0 12px 12px;
-}
 .ai-today-tip {
   padding: 12px 14px;
   margin-bottom: 10px;
@@ -2727,38 +2596,6 @@ summary:focus-visible {
 }
 .management-insight-list .management-panel {
   margin: 0;
-}
-.task-collaboration-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin: 6px 0;
-  padding: 6px 0;
-  border-block: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--subtle);
-}
-.project-collaboration-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 6px;
-  margin: 8px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #f7faf7;
-}
-.project-collaboration-summary span {
-  display: grid;
-  gap: 2px;
-}
-.project-collaboration-summary small {
-  color: var(--subtle);
-  font-size: 12px;
-}
-.project-collaboration-summary strong {
-  font-size: 12px;
-  color: var(--ink);
 }
 .today-items-panel {
   border-left: 3px solid var(--accent);
@@ -2905,13 +2742,6 @@ summary:focus-visible {
 .member-active-status {
   color: var(--accent);
 }
-.team-member-summary-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
-}
-
 @media (max-width: 1100px) {
   .member-detail-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3110,33 +2940,6 @@ summary:focus-visible {
   gap: 2px;
   flex: 1;
 }
-.team-task-main {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px;
-}
-.team-task-main > div {
-  min-width: 0;
-}
-.team-task-main p {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.team-task-controls {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.team-task-controls .inline-form {
-  flex-wrap: wrap;
-}
-
 .management-page {
   min-width: 0;
 }
@@ -5292,9 +5095,7 @@ summary:focus-visible {
     width: 100%;
     justify-content: center;
   }
-  .scope-banner,
-  .team-project-card > header,
-  .team-task-controls {
+  .scope-banner {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -5328,13 +5129,6 @@ summary:focus-visible {
   }
   .management-result-grid > span:nth-child(-n + 2) {
     border-bottom: 1px solid var(--line);
-  }
-  .team-task-main {
-    grid-template-columns: 1fr;
-  }
-  .team-project-meta {
-    align-items: stretch;
-    flex-direction: column;
   }
   .workspace-nav .nav-index {
     display: none;

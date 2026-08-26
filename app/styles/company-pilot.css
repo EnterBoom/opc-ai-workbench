@@ -36,8 +36,7 @@
 }
 
 .report-action-grid,
-.report-settings,
-.delivery-section-grid {
+.report-settings {
   display: grid;
   gap: 14px;
 }
@@ -47,8 +46,7 @@
 }
 
 .report-action-card,
-.tool-library-card,
-.enable-module-card {
+.tool-library-card {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -68,15 +66,13 @@
 }
 
 .report-action-card h2,
-.tool-library-card h2,
-.delivery-module h3 {
+.tool-library-card h2 {
   margin: 4px 0;
   letter-spacing: -0.025em;
 }
 
 .report-feed,
-.report-settings,
-.project-modules-section {
+.report-settings {
   margin-top: 24px;
 }
 
@@ -84,11 +80,7 @@
   margin-top: 12px;
 }
 
-.report-card > header,
-.delivery-module-head,
-.delivery-list article,
-.delivery-kpis,
-.enable-module-card {
+.report-card > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,95 +119,13 @@
   gap: 8px;
 }
 
-.delivery-module {
-  margin: 18px 0;
-  padding: 22px;
-  border: 1px solid #cfdcd6;
-  border-radius: 16px;
-  background: #f5f9f7;
-}
-
-.delivery-module-head {
-  align-items: flex-start;
-}
-
-.delivery-module-head p {
-  max-width: 64ch;
-}
-
-.delivery-kpis {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.delivery-kpis span {
-  display: grid;
-  min-width: 72px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--subtle);
-  font-size: 12px;
-  text-align: center;
-}
-
-.delivery-kpis strong {
-  color: var(--ink);
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-
-.delivery-section-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 18px;
-}
-
-.delivery-section-grid details {
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.delivery-section-grid summary {
-  cursor: pointer;
-  font-weight: 650;
-}
-
-.delivery-list {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.delivery-list article {
-  align-items: flex-start;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.delivery-list article > * {
-  min-width: 0;
-}
-
-.delivery-list small,
-.delivery-list span {
-  color: var(--subtle);
-}
-
-.enable-module-card {
-  margin-top: 12px;
-}
-
 @media (max-width: 900px) {
   .report-action-grid,
-  .report-settings,
-  .delivery-section-grid {
+  .report-settings {
     grid-template-columns: 1fr;
   }
 
-  .tool-library-card,
-  .delivery-module-head,
-  .enable-module-card {
+  .tool-library-card {
     align-items: stretch;
     flex-direction: column;
   }

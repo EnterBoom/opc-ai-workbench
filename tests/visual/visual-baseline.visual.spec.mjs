@@ -197,6 +197,27 @@ test("critical computed-style contract", async ({ page }) => {
 
   await openAs(page, "token-owner", `/?team=${workspaceId}&view=projects`);
   const projectContainer = page.locator(".team-project-card").first();
+  contract.projectsWorkspace = await computedStyle(page.locator(".team-projects-workspace"), [
+    "display", "width", "max-width", "padding", "overflow",
+  ]);
+  contract.projectObject = await computedStyle(projectContainer, [
+    "display", "width", "padding", "gap", "border-width", "border-radius",
+    "background-color", "overflow",
+  ]);
+  contract.projectFacts = await computedStyle(page.locator(".team-project-facts").first(), [
+    "display", "width", "padding", "grid-template-columns", "gap",
+    "border-bottom-width", "border-radius", "background-color",
+  ]);
+  contract.projectControls = await computedStyle(page.locator(".team-project-actions").first(), [
+    "display", "width", "padding", "gap", "border-bottom-width", "overflow",
+  ]);
+  contract.projectTaskList = await computedStyle(page.locator(".project-work-section").first(), [
+    "display", "width", "padding", "border-width", "border-radius", "background-color",
+  ]);
+  contract.projectTaskRow = await computedStyle(page.locator(".project-task-row").first(), [
+    "display", "width", "padding", "border-width", "border-radius", "background-color",
+    "overflow",
+  ]);
   contract.card = await computedStyle(projectContainer, [
     "display", "padding", "border-radius", "background-color",
   ]);

@@ -256,57 +256,14 @@ button:active,
   border-left: 4px solid var(--accent);
   background: #f8fbf7;
 }
-.team-task-list {
-  gap: 0;
-}
-.team-task-row {
-  padding: 14px 0;
-  border: 0;
-  border-bottom: 1px solid #e6eae5;
-  border-radius: 0;
-  background: transparent;
-}
-.team-task-row:last-child {
-  border-bottom: 0;
-}
-.team-task-main strong {
-  font-size: 14px;
-}
-.task-collaboration-line {
-  margin-top: 8px;
-  color: var(--subtle);
-  font-size: 12px;
-}
-.quest-scope-label {
-  display: inline-block;
-  margin-left: 8px;
-  color: var(--accent-strong);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.team-project-list,
 .report-feed,
 .run-list,
 .knowledge-grid {
   gap: 14px;
 }
-.team-project-card {
-  padding: 22px;
-}
-.team-project-health,
-.project-collaboration-summary,
 .team-collaboration-summary {
   border-radius: 10px;
   background: #f7f9f6;
-}
-.team-project-meta {
-  gap: 8px;
-  padding: 14px 0;
-}
-.team-task-details {
-  border-color: #e0e5e0;
-  border-radius: 9px;
 }
 
 .report-action-grid {

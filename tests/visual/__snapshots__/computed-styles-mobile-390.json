@@ -136,17 +136,69 @@
     "border-radius": "14px",
     "background-color": "rgba(0, 0, 0, 0)"
   },
-  "card": {
+  "projectsWorkspace": {
+    "display": "grid",
+    "width": "358px",
+    "max-width": "1160px",
+    "padding": "14px 0px 12px",
+    "overflow": "visible"
+  },
+  "projectObject": {
+    "display": "grid",
+    "width": "358px",
+    "padding": "16px",
+    "gap": "0px",
+    "border-width": "1px",
+    "border-radius": "10px",
+    "background-color": "rgb(251, 252, 249)",
+    "overflow": "hidden"
+  },
+  "projectFacts": {
+    "display": "grid",
+    "width": "324px",
+    "padding": "24px 0px",
+    "grid-template-columns": "324px",
+    "gap": "normal",
+    "border-bottom-width": "1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "projectControls": {
+    "display": "grid",
+    "width": "324px",
+    "padding": "16px 0px 24px",
+    "gap": "8px",
+    "border-bottom-width": "1px",
+    "overflow": "visible"
+  },
+  "projectTaskList": {
     "display": "block",
-    "padding": "22px",
-    "border-radius": "12px",
-    "background-color": "rgb(252, 253, 249)"
+    "width": "324px",
+    "padding": "0px",
+    "border-width": "0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "projectTaskRow": {
+    "display": "block",
+    "width": "324px",
+    "padding": "16px 0px",
+    "border-width": "0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "overflow": "visible"
+  },
+  "card": {
+    "display": "grid",
+    "padding": "16px",
+    "border-radius": "10px",
+    "background-color": "rgb(251, 252, 249)"
   },
   "projectContainer": {
-    "display": "block",
-    "padding": "22px",
-    "border-radius": "12px",
-    "background-color": "rgb(252, 253, 249)",
-    "overflow": "visible"
+    "display": "grid",
+    "padding": "16px",
+    "border-radius": "10px",
+    "background-color": "rgb(251, 252, 249)",
+    "overflow": "hidden"
   }
 }

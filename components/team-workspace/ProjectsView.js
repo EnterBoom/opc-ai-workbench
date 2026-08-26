@@ -32,7 +32,7 @@ import { collaboratorIdsForTask } from "@/lib/team-collaboration.mjs";
 
 function MemberPanel({ state }) {
   return (
-    <section className="card team-member-panel">
+    <section className="card team-member-panel project-member-panel">
       <div className="dashboard-panel-heading">
         <div>
           <span className="panel-index">◎</span>
@@ -63,11 +63,7 @@ function MemberPanel({ state }) {
   );
 }
 
-function TaskRow({
-  state,
-  task,
-  returnView = "projects",
-}) {
+function TaskRow({ state, task, returnView = "projects" }) {
   const latestResult = state.workResults?.find(
     (result) => result.workItemId === task.id,
   );
@@ -81,7 +77,10 @@ function TaskRow({
     state.projects.find((item) => item.id === task.projectId)?.name ||
     "日常工作";
   return (
-    <article className="team-task-row" id={`team-task-${task.id}`}>
+    <article
+      className="team-task-row project-task-row"
+      id={`team-task-${task.id}`}
+    >
       <div className="team-task-main">
         <span className={`status-pill status-${task.status}`}>
           {TASK_STATUS_LABELS[task.status] || task.status}
@@ -106,7 +105,7 @@ function TaskRow({
         </span>
         <span>所属：{projectName}</span>
       </div>
-      <div className="team-task-controls">
+      <div className="team-task-controls project-task-controls">
         <form action={updateTeamTaskAction} className="inline-form">
           <input
             type="hidden"
@@ -117,7 +116,11 @@ function TaskRow({
           <input type="hidden" name="returnView" value={returnView} />
           <input type="hidden" name="title" value={task.title} />
           <input type="hidden" name="summary" value={task.summary || ""} />
-          <input type="hidden" name="workType" value={task.workType || "adhoc"} />
+          <input
+            type="hidden"
+            name="workType"
+            value={task.workType || "adhoc"}
+          />
           <input type="hidden" name="projectId" value={task.projectId || ""} />
           <label>
             负责人
@@ -250,7 +253,7 @@ function DeliveryModule({ state, project }) {
     </>
   );
   return (
-    <section className="delivery-module">
+    <section className="delivery-module project-delivery-module">
       <header className="delivery-module-head">
         <div>
           <span className="tool-kicker">项目交付子系统</span>
@@ -636,67 +639,74 @@ function ProjectWorkspaceView({ state }) {
     );
     return (
       <article
-        className="card team-project-card"
+        className="card team-project-card project-workspace-object"
         id={`team-project-${project.id}`}
         key={project.id}
       >
-        <header>
+        <header className="team-project-identity">
           <div>
-            <span className={`status-pill status-${project.status}`}>
-              {project.status === "active"
-                ? "进行中"
-                : project.status === "waiting"
-                  ? "等待中"
-                  : project.status === "done"
-                    ? "已完成"
-                    : project.status}
-            </span>
-            <span className="quest-scope-label">
-              {project.departmentId
-                ? `${state.departments.find((item) => item.id === project.departmentId)?.name || "部门"}主线`
-                : "公司主线"}
-            </span>
             <h3>{project.name}</h3>
             <p>{project.goal}</p>
+            <div className="team-project-lifecycle">
+              <span className={`status-pill status-${project.status}`}>
+                {project.status === "active"
+                  ? "进行中"
+                  : project.status === "waiting"
+                    ? "等待中"
+                    : project.status === "done"
+                      ? "已完成"
+                      : project.status}
+              </span>
+              <span className="quest-scope-label">
+                {project.departmentId
+                  ? `${state.departments.find((item) => item.id === project.departmentId)?.name || "部门"}主线`
+                  : "公司主线"}
+              </span>
+              <time>{project.deadline || "未设截止"}</time>
+            </div>
           </div>
-          <time>{project.deadline || "未设截止"}</time>
         </header>
-        <div className="team-project-health">
-          <span>
-            <small>当前阶段</small>
-            <strong>{project.currentStage || "待定义"}</strong>
-          </span>
-          <span>
-            <small>下一节点</small>
-            <strong>
-              {nextMilestone
-                ? nextMilestone.title
-                : milestones.length
-                  ? "里程碑全部完成"
-                  : "未设里程碑"}
-            </strong>
-          </span>
-          <span>
-            <small>开放风险</small>
-            <strong>{openRisks.length} 项</strong>
-          </span>
-          <span>
-            <small>项目成员</small>
-            <strong>
-              {members.length
-                ? members
-                    .map(
-                      (member) =>
-                        memberName(state.members, member.userId) || "成员",
-                    )
-                    .join("、")
-                : "未添加"}
-            </strong>
-          </span>
+        <div className="team-project-facts">
+          <div className="team-project-health">
+            <span>
+              <small>当前阶段</small>
+              <strong>{project.currentStage || "待定义"}</strong>
+            </span>
+            <span>
+              <small>下一节点</small>
+              <strong>
+                {nextMilestone
+                  ? nextMilestone.title
+                  : milestones.length
+                    ? "里程碑全部完成"
+                    : "未设里程碑"}
+              </strong>
+            </span>
+            <span>
+              <small>开放风险</small>
+              <strong>{openRisks.length} 项</strong>
+            </span>
+            <span>
+              <small>项目成员</small>
+              <strong>
+                {members.length
+                  ? members
+                      .map(
+                        (member) =>
+                          memberName(state.members, member.userId) || "成员",
+                      )
+                      .join("、")
+                  : "未添加"}
+              </strong>
+            </span>
+          </div>
+          {collaborationSummary}
         </div>
-        {collaborationSummary}
-        <div className="team-project-meta">
-          <form action={updateTeamProjectOwnerAction} className="inline-form">
+        <div className="team-project-meta team-project-actions">
+          <form
+            action={updateTeamProjectOwnerAction}
+            className="inline-form team-project-settings"
+          >
             <input
               type="hidden"
               name="teamWorkspaceId"
@@ -732,106 +742,118 @@ function ProjectWorkspaceView({ state }) {
               保存
             </button>
           </form>
-          <FormDialog
-            label="＋ 添加项目成员"
-            title={`添加成员：${project.name}`}
-            secondary
-          >
-            <form action={createTeamProjectMemberAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <input type="hidden" name="projectId" value={project.id} />
-              <label className="field-label">
-                成员
-                <select name="userId" required>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field-label">
-                项目角色
+          <div className="project-action project-action-members">
+            <FormDialog
+              label="＋ 添加项目成员"
+              title={`添加成员：${project.name}`}
+              secondary
+            >
+              <form
+                action={createTeamProjectMemberAction}
+                className="stack-form"
+              >
                 <input
-                  name="projectRole"
-                  defaultValue="member"
-                  placeholder="member / owner / admin"
+                  type="hidden"
+                  name="teamWorkspaceId"
+                  value={state.workspaceId}
                 />
-              </label>
-              <button className="button" type="submit">
-                添加
-              </button>
-            </form>
-          </FormDialog>
-          <CommentThread
-            state={state}
-            targetType="project"
-            targetId={project.id}
-            title={project.name}
-          />
-          <FormDialog
-            label="＋ 新建任务"
-            title={`新建任务：${project.name}`}
-            secondary
-          >
-            <form action={createTeamTaskAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <input type="hidden" name="projectId" value={project.id} />
-              <label className="field-label">
-                任务标题
-                <input name="title" required />
-              </label>
-              <label className="field-label">
-                任务说明
-                <textarea name="summary" rows={3} />
-              </label>
-              <label className="field-label">
-                负责人
-                <select name="assigneeId" defaultValue="">
-                  <option value="">暂不指派</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field-label">
-                当前等待谁
-                <select name="waitingOnUserId">
-                  <option value="">无</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="grid-2 compact-grid">
+                <input type="hidden" name="projectId" value={project.id} />
                 <label className="field-label">
-                  开始日期
-                  <input name="startDate" type="date" />
+                  成员
+                  <select name="userId" required>
+                    {state.members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label className="field-label">
-                  结束日期
-                  <input name="endDate" type="date" />
+                  项目角色
+                  <input
+                    name="projectRole"
+                    defaultValue="member"
+                    placeholder="member / owner / admin"
+                  />
                 </label>
-              </div>
-              <button className="button" type="submit">
-                创建任务
-              </button>
-            </form>
-          </FormDialog>
+                <button className="button" type="submit">
+                  添加
+                </button>
+              </form>
+            </FormDialog>
+          </div>
+          <div className="project-action project-action-comment">
+            <CommentThread
+              state={state}
+              targetType="project"
+              targetId={project.id}
+              title={project.name}
+            />
+          </div>
+          <div className="project-action project-action-primary">
+            <FormDialog
+              label="＋ 新建任务"
+              title={`新建任务：${project.name}`}
+              secondary
+            >
+              <form action={createTeamTaskAction} className="stack-form">
+                <input
+                  type="hidden"
+                  name="teamWorkspaceId"
+                  value={state.workspaceId}
+                />
+                <input type="hidden" name="projectId" value={project.id} />
+                <label className="field-label">
+                  任务标题
+                  <input name="title" required />
+                </label>
+                <label className="field-label">
+                  任务说明
+                  <textarea name="summary" rows={3} />
+                </label>
+                <label className="field-label">
+                  负责人
+                  <select name="assigneeId" defaultValue="">
+                    <option value="">暂不指派</option>
+                    {state.members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  当前等待谁
+                  <select name="waitingOnUserId">
+                    <option value="">无</option>
+                    {state.members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="grid-2 compact-grid">
+                  <label className="field-label">
+                    开始日期
+                    <input name="startDate" type="date" />
+                  </label>
+                  <label className="field-label">
+                    结束日期
+                    <input name="endDate" type="date" />
+                  </label>
+                </div>
+                <button className="button" type="submit">
+                  创建任务
+                </button>
+              </form>
+            </FormDialog>
+          </div>
         </div>
-        <details className="team-task-details" open={project.status !== "done"}>
+        <details
+          className="team-task-details project-work-section"
+          open={project.status !== "done"}
+        >
           <summary>
             <span>任务清单</span>
             <span className="task-count">
@@ -842,251 +864,258 @@ function ProjectWorkspaceView({ state }) {
           <div className="team-task-list">
             {tasks.length ? (
               tasks.map((task) => (
-                <TaskRow
-                  state={state}
-                  task={task}
-                  key={task.id}
-                />
+                <TaskRow state={state} task={task} key={task.id} />
               ))
             ) : (
               <p className="empty-state">这个项目还没有任务。</p>
             )}
           </div>
         </details>
-        <details className="team-task-details">
-          <summary>
-            <span>里程碑</span>
-            <span className="task-count">
-              {milestones.filter((item) => item.status === "done").length}/
-              {milestones.length} 完成
-            </span>
-          </summary>
-          <FormDialog
-            label="＋ 里程碑"
-            title={`新建里程碑：${project.name}`}
-            secondary
-          >
-            <form action={createTeamMilestoneAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <input type="hidden" name="projectId" value={project.id} />
-              <label className="field-label">
-                里程碑名称
-                <input name="title" required />
-              </label>
-              <label className="field-label">
-                截止日期
-                <input name="dueDate" type="date" />
-              </label>
-              <button className="button" type="submit">
-                创建
-              </button>
-            </form>
-          </FormDialog>
-          <div className="team-result-list">
-            {milestones.length ? (
-              milestones.map((item) => (
-                <article className="team-task-row" key={item.id}>
-                  <div className="team-task-main">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>
-                        {item.dueDate || "未设日期"} ·{" "}
-                        {item.status === "done"
-                          ? "已完成"
-                          : item.status === "in_progress"
-                            ? "进行中"
-                            : "待开始"}
-                      </small>
-                    </div>
-                  </div>
-                  <form
-                    action={updateTeamMilestoneStatusAction}
-                    className="inline-form"
+        <div className="project-governance">
+          <details className="team-task-details project-governance-section project-milestones-section">
+            <summary>
+              <span>里程碑</span>
+              <span className="task-count">
+                {milestones.filter((item) => item.status === "done").length}/
+                {milestones.length} 完成
+              </span>
+            </summary>
+            <FormDialog
+              label="＋ 里程碑"
+              title={`新建里程碑：${project.name}`}
+              secondary
+            >
+              <form action={createTeamMilestoneAction} className="stack-form">
+                <input
+                  type="hidden"
+                  name="teamWorkspaceId"
+                  value={state.workspaceId}
+                />
+                <input type="hidden" name="projectId" value={project.id} />
+                <label className="field-label">
+                  里程碑名称
+                  <input name="title" required />
+                </label>
+                <label className="field-label">
+                  截止日期
+                  <input name="dueDate" type="date" />
+                </label>
+                <button className="button" type="submit">
+                  创建
+                </button>
+              </form>
+            </FormDialog>
+            <div className="team-result-list">
+              {milestones.length ? (
+                milestones.map((item) => (
+                  <article
+                    className="team-task-row project-governance-row project-milestone-row"
+                    key={item.id}
                   >
-                    <input
-                      type="hidden"
-                      name="teamWorkspaceId"
-                      value={state.workspaceId}
-                    />
-                    <input type="hidden" name="milestoneId" value={item.id} />
-                    <select name="status" defaultValue={item.status}>
-                      <option value="pending">待开始</option>
-                      <option value="in_progress">进行中</option>
-                      <option value="done">已完成</option>
-                    </select>
-                    <button className="button ghost" type="submit">
-                      更新
-                    </button>
-                  </form>
-                </article>
-              ))
-            ) : (
-              <p className="empty-state">还没有里程碑。</p>
-            )}
-          </div>
-        </details>
-        <details className="team-task-details">
-          <summary>
-            <span>风险</span>
-            <span className="task-count">{openRisks.length} 开放</span>
-          </summary>
-          <FormDialog
-            label="＋ 风险"
-            title={`新建风险：${project.name}`}
-            secondary
-          >
-            <form action={createTeamRiskAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <input type="hidden" name="projectId" value={project.id} />
-              <label className="field-label">
-                风险描述
-                <input name="title" required />
-              </label>
-              <label className="field-label">
-                严重度
-                <select name="severity">
-                  <option value="low">低</option>
-                  <option value="medium" defaultValue>
-                    中
-                  </option>
-                  <option value="high">高</option>
-                </select>
-              </label>
-              <label className="field-label">
-                负责人
-                <select name="ownerId">
-                  <option value="">暂不指派</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="button" type="submit">
-                创建
-              </button>
-            </form>
-          </FormDialog>
-          <div className="team-result-list">
-            {risks.length ? (
-              risks.map((item) => (
-                <article className="team-task-row" key={item.id}>
-                  <div className="team-task-main">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>
-                        {item.severity === "high"
-                          ? "高风险"
-                          : item.severity === "low"
-                            ? "低风险"
-                            : "中风险"}{" "}
-                        ·{" "}
-                        {item.status === "open"
-                          ? "开放"
-                          : item.status === "mitigated"
-                            ? "已缓解"
-                            : "已关闭"}
-                      </small>
+                    <div className="team-task-main">
+                      <div>
+                        <strong>{item.title}</strong>
+                        <small>
+                          {item.dueDate || "未设日期"} ·{" "}
+                          {item.status === "done"
+                            ? "已完成"
+                            : item.status === "in_progress"
+                              ? "进行中"
+                              : "待开始"}
+                        </small>
+                      </div>
                     </div>
-                  </div>
-                  <form
-                    action={updateTeamRiskStatusAction}
-                    className="inline-form"
+                    <form
+                      action={updateTeamMilestoneStatusAction}
+                      className="inline-form"
+                    >
+                      <input
+                        type="hidden"
+                        name="teamWorkspaceId"
+                        value={state.workspaceId}
+                      />
+                      <input type="hidden" name="milestoneId" value={item.id} />
+                      <select name="status" defaultValue={item.status}>
+                        <option value="pending">待开始</option>
+                        <option value="in_progress">进行中</option>
+                        <option value="done">已完成</option>
+                      </select>
+                      <button className="button ghost" type="submit">
+                        更新
+                      </button>
+                    </form>
+                  </article>
+                ))
+              ) : (
+                <p className="empty-state">还没有里程碑。</p>
+              )}
+            </div>
+          </details>
+          <details className="team-task-details project-governance-section project-risks-section">
+            <summary>
+              <span>风险</span>
+              <span className="task-count">{openRisks.length} 开放</span>
+            </summary>
+            <FormDialog
+              label="＋ 风险"
+              title={`新建风险：${project.name}`}
+              secondary
+            >
+              <form action={createTeamRiskAction} className="stack-form">
+                <input
+                  type="hidden"
+                  name="teamWorkspaceId"
+                  value={state.workspaceId}
+                />
+                <input type="hidden" name="projectId" value={project.id} />
+                <label className="field-label">
+                  风险描述
+                  <input name="title" required />
+                </label>
+                <label className="field-label">
+                  严重度
+                  <select name="severity">
+                    <option value="low">低</option>
+                    <option value="medium" defaultValue>
+                      中
+                    </option>
+                    <option value="high">高</option>
+                  </select>
+                </label>
+                <label className="field-label">
+                  负责人
+                  <select name="ownerId">
+                    <option value="">暂不指派</option>
+                    {state.members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="button" type="submit">
+                  创建
+                </button>
+              </form>
+            </FormDialog>
+            <div className="team-result-list">
+              {risks.length ? (
+                risks.map((item) => (
+                  <article
+                    className="team-task-row project-governance-row project-risk-row"
+                    key={item.id}
                   >
-                    <input
-                      type="hidden"
-                      name="teamWorkspaceId"
-                      value={state.workspaceId}
-                    />
-                    <input type="hidden" name="riskId" value={item.id} />
-                    <select name="status" defaultValue={item.status}>
-                      <option value="open">开放</option>
-                      <option value="mitigated">已缓解</option>
-                      <option value="closed">已关闭</option>
-                    </select>
-                    <button className="button ghost" type="submit">
-                      更新
-                    </button>
-                  </form>
-                </article>
-              ))
-            ) : (
-              <p className="empty-state">还没有风险记录。</p>
-            )}
-          </div>
-        </details>
-        <details className="team-task-details">
-          <summary>
-            <span>决策记录</span>
-            <span className="task-count">{decisions.length} 条</span>
-          </summary>
-          <FormDialog
-            label="＋ 决策"
-            title={`记录决策：${project.name}`}
-            secondary
-          >
-            <form action={createTeamDecisionAction} className="stack-form">
-              <input
-                type="hidden"
-                name="teamWorkspaceId"
-                value={state.workspaceId}
-              />
-              <input type="hidden" name="projectId" value={project.id} />
-              <label className="field-label">
-                决策主题
-                <input name="title" required />
-              </label>
-              <label className="field-label">
-                决策结论
-                <textarea name="decision" rows={3} required />
-              </label>
-              <label className="field-label">
-                决策人
-                <select name="decidedBy">
-                  <option value="">暂不指定</option>
-                  {state.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="button" type="submit">
-                记录
-              </button>
-            </form>
-          </FormDialog>
-          <div className="team-result-list">
-            {decisions.length ? (
-              decisions.map((item) => (
-                <article className="team-task-row" key={item.id}>
-                  <div className="team-task-main">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <p>{item.decision}</p>
+                    <div className="team-task-main">
+                      <div>
+                        <strong>{item.title}</strong>
+                        <small>
+                          {item.severity === "high"
+                            ? "高风险"
+                            : item.severity === "low"
+                              ? "低风险"
+                              : "中风险"}{" "}
+                          ·{" "}
+                          {item.status === "open"
+                            ? "开放"
+                            : item.status === "mitigated"
+                              ? "已缓解"
+                              : "已关闭"}
+                        </small>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p className="empty-state">还没有决策记录。</p>
-            )}
-          </div>
-        </details>
+                    <form
+                      action={updateTeamRiskStatusAction}
+                      className="inline-form"
+                    >
+                      <input
+                        type="hidden"
+                        name="teamWorkspaceId"
+                        value={state.workspaceId}
+                      />
+                      <input type="hidden" name="riskId" value={item.id} />
+                      <select name="status" defaultValue={item.status}>
+                        <option value="open">开放</option>
+                        <option value="mitigated">已缓解</option>
+                        <option value="closed">已关闭</option>
+                      </select>
+                      <button className="button ghost" type="submit">
+                        更新
+                      </button>
+                    </form>
+                  </article>
+                ))
+              ) : (
+                <p className="empty-state">还没有风险记录。</p>
+              )}
+            </div>
+          </details>
+          <details className="team-task-details project-governance-section project-decisions-section">
+            <summary>
+              <span>决策记录</span>
+              <span className="task-count">{decisions.length} 条</span>
+            </summary>
+            <FormDialog
+              label="＋ 决策"
+              title={`记录决策：${project.name}`}
+              secondary
+            >
+              <form action={createTeamDecisionAction} className="stack-form">
+                <input
+                  type="hidden"
+                  name="teamWorkspaceId"
+                  value={state.workspaceId}
+                />
+                <input type="hidden" name="projectId" value={project.id} />
+                <label className="field-label">
+                  决策主题
+                  <input name="title" required />
+                </label>
+                <label className="field-label">
+                  决策结论
+                  <textarea name="decision" rows={3} required />
+                </label>
+                <label className="field-label">
+                  决策人
+                  <select name="decidedBy">
+                    <option value="">暂不指定</option>
+                    {state.members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="button" type="submit">
+                  记录
+                </button>
+              </form>
+            </FormDialog>
+            <div className="team-result-list">
+              {decisions.length ? (
+                decisions.map((item) => (
+                  <article
+                    className="team-task-row project-governance-row project-decision-row"
+                    key={item.id}
+                  >
+                    <div className="team-task-main">
+                      <div>
+                        <strong>{item.title}</strong>
+                        <p>{item.decision}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <p className="empty-state">还没有决策记录。</p>
+              )}
+            </div>
+          </details>
+        </div>
       </article>
     );
   };
   return (
-    <section className="workspace-section">
+    <section className="workspace-section team-projects-workspace">
       <div className="section-heading workspace-page-heading">
         <div>
           <div className="eyebrow">02 · Projects</div>
@@ -1158,7 +1187,7 @@ function ProjectWorkspaceView({ state }) {
         )}
       </div>
       {done.length ? (
-        <details className="team-projects-done">
+        <details className="team-projects-done project-history">
           <summary>
             <span>已完成项目</span>
             <span className="task-count">{done.length} 个</span>
@@ -1183,7 +1212,7 @@ export function ProjectsView({ state }) {
   return (
     <>
       <ProjectWorkspaceView state={state} />
-      <section className="workspace-section project-modules-section">
+      <section className="workspace-section project-modules-section project-delivery-bridge">
         <div className="section-heading">
           <div>
             <div className="eyebrow">项目子系统</div>
@@ -1195,13 +1224,12 @@ export function ProjectsView({ state }) {
         </div>
         {activeProjects.map((project) =>
           enabled.has(project.id) ? (
-            <DeliveryModule
-              state={state}
-              project={project}
-              key={project.id}
-            />
+            <DeliveryModule state={state} project={project} key={project.id} />
           ) : ["owner", "admin"].includes(state.role) ? (
-            <article className="card enable-module-card" key={project.id}>
+            <article
+              className="card enable-module-card project-delivery-enable"
+              key={project.id}
+            >
               <div>
                 <strong>{project.name}</strong>
                 <p>当前是普通项目。</p>
