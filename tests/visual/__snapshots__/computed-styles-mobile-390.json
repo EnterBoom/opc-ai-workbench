@@ -230,5 +230,55 @@
     "grid-template-columns": "358px",
     "padding": "16px 0px",
     "border-bottom-width": "0px"
+  },
+  "toolsWorkspace": {
+    "display": "grid",
+    "grid-template-columns": "358px",
+    "gap": "0px"
+  },
+  "toolShortcut": {
+    "display": "grid",
+    "padding": "16px 0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "1px",
+    "border-left-width": "0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "14px"
+  },
+  "toolExternal": {
+    "display": "grid",
+    "padding": "24px 16px",
+    "border-radius": "12px",
+    "background-color": "rgb(238, 241, 237)",
+    "box-shadow": "none"
+  },
+  "knowledgeRow": {
+    "display": "grid",
+    "padding": "16px 0px",
+    "border-bottom-width": "1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "14px"
+  },
+  "runRow": {
+    "display": "grid",
+    "padding": "16px 0px",
+    "border-bottom-width": "1px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "14px"
+  },
+  "contentBoundary": {
+    "display": "block",
+    "padding": "24px 0px 32px",
+    "max-width": "780px",
+    "border-top-width": "1px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
   }
 }

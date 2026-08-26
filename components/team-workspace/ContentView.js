@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function ContentView() {
   return (
-      <section className="workspace-section">
+      <section className="workspace-section team-content-boundary">
         <div className="section-heading">
           <div>
             <div className="eyebrow">03 · Content Loop</div>

@@ -237,6 +237,82 @@ test("Team Review preserves evidence order and every reading surface", async ({ 
   await expectNoOverflow(page, "Team Review should not overflow the active viewport");
 });
 
+test("Team secondary views preserve utility, resource, trace, and boundary contracts", async ({ page }) => {
+  const cardSoup = async (root) => root.locator("section, article, div").evaluateAll((elements) => {
+    const visible = (value) => Number.parseFloat(value) > 0;
+    return elements.reduce((counts, element) => {
+      const style = getComputedStyle(element);
+      if ([
+        style.borderTopWidth,
+        style.borderRightWidth,
+        style.borderBottomWidth,
+        style.borderLeftWidth,
+      ].every(visible)) counts.fullOutline += 1;
+      if ([
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+      ].some(visible)) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      return counts;
+    }, { fullOutline: 0, rounded: 0, shadow: 0 });
+  });
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=tools`);
+  const tools = page.locator(".workspace-section").first();
+  await expect(tools.getByRole("heading", { name: "需要时再调用", exact: true })).toBeVisible();
+  for (const [name, target] of [
+    ["管理态势", `/management/${workspaceId}`],
+    ["团队成员", `/settings/members?team=${workspaceId}`],
+    ["账号与绑定", `/settings/integrations?team=${workspaceId}`],
+    ["工作协同规则", `/settings/workflows?team=${workspaceId}`],
+    ["知识库", `/?team=${workspaceId}&view=knowledge`],
+    ["执行记录", `/?team=${workspaceId}&view=runs`],
+  ]) await expect(tools.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", target);
+  await expect(tools.getByText("服务器尚未配置销售助手地址和签名密钥。")).toBeVisible();
+  expect(await cardSoup(tools)).toEqual({ fullOutline: 1, rounded: 1, shadow: 0 });
+  await expectNoOverflow(page, "Team Tools should not overflow the viewport");
+
+  await openAs(page, "token-member", `/?team=${workspaceId}&view=tools`);
+  await expect(page.getByRole("link", { name: /^管理态势/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^工作协同规则/ })).toHaveCount(0);
+  await expect(page.locator(".tool-shortcut")).toHaveCount(4);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=knowledge`);
+  const knowledge = page.locator(".workspace-section").first();
+  await expect(knowledge.getByRole("heading", { name: "当前可见知识", exact: true })).toBeVisible();
+  const knowledgeRow = knowledge.locator(".knowledge-card").first();
+  await expect(knowledgeRow).toContainText("团队");
+  await expect(knowledgeRow).toContainText("回归验收说明");
+  await expect(knowledgeRow).toContainText("confirmed");
+  expect(await cardSoup(knowledge)).toEqual({ fullOutline: 0, rounded: 0, shadow: 0 });
+  await expectNoOverflow(page, "Team Knowledge should not overflow the viewport");
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=runs`);
+  const runs = page.locator(".workspace-section").first();
+  await expect(runs.getByRole("heading", { name: "团队执行记录", exact: true })).toBeVisible();
+  const runRow = runs.locator("#team-run-eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee");
+  await expect(runRow).toContainText("accepted");
+  await expect(runRow).toContainText("确认本周交付方案");
+  await expect(runRow).toContainText("继续用真实证据收口每日工作。");
+  const runWidths = await runRow.evaluate((element) => ({
+    row: element.getBoundingClientRect().width,
+    status: element.querySelector(".status-pill").getBoundingClientRect().width,
+  }));
+  expect(runWidths.status).toBeLessThan(runWidths.row / 2);
+  expect(await cardSoup(runs)).toEqual({ fullOutline: 0, rounded: 0, shadow: 0 });
+  await expectNoOverflow(page, "Team Runs should not overflow the viewport");
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=content`);
+  const content = page.locator(".team-content-boundary");
+  await expect(content.getByRole("heading", { name: "内容运营仍属于个人流程", exact: true })).toBeVisible();
+  await expect(content).toContainText("团队 Workspace 不会自动读取或共享个人内容素材。");
+  await expect(content.getByRole("link", { name: "回到本地个人工作台", exact: true })).toHaveAttribute("href", "/?view=content");
+  expect(await cardSoup(content)).toEqual({ fullOutline: 0, rounded: 0, shadow: 0 });
+  await expectNoOverflow(page, "Team Content should not overflow the viewport");
+});
+
 test("owner member and settings pages render their core forms and dialogs", async ({ page }) => {
   await openAs(page, "token-owner", `/settings/members?team=${workspaceId}`);
   await expect(page.getByRole("heading", { name: "团队成员" })).toBeVisible();

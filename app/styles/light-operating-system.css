@@ -396,29 +396,6 @@ button:active,
   font-size: 14px;
 }
 
-.tool-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.tool-shortcut {
-  display: grid;
-  gap: 6px;
-  min-height: 112px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-.tool-shortcut span {
-  color: var(--subtle);
-  font-size: 12px;
-}
-.tool-shortcut strong {
-  font-size: 14px;
-}
-
 input,
 select,
 textarea {
@@ -474,8 +451,7 @@ textarea {
   .management-review-grid {
     grid-template-columns: 1fr;
   }
-  .report-time-grid,
-  .tool-shortcuts {
+  .report-time-grid {
     grid-template-columns: 1fr;
   }
 }

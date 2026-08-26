@@ -177,6 +177,27 @@ for (const [name, view, heading] of [
   });
 }
 
+for (const [name, view, heading, selector] of [
+  ["knowledge", "knowledge", "当前可见知识", ".knowledge-card"],
+  ["runs", "runs", "团队执行记录", ".run-card"],
+]) {
+  test(`${name} secondary visual baseline`, async ({ page }, testInfo) => {
+    test.skip(!desktopOrMobile(testInfo), `${name} secondary matrix covers 390 and 1440`);
+    await openAs(page, "token-owner", `/?team=${workspaceId}&view=${view}`);
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.locator(selector).first()).toBeVisible();
+    await visualSnapshot(page, `${name}.png`);
+  });
+}
+
+test("content secondary visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "Content boundary requires one 390 baseline");
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=content`);
+  await expect(page.locator(".team-content-boundary")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "内容运营仍属于个人流程", exact: true })).toBeVisible();
+  await visualSnapshot(page, "content.png");
+});
+
 for (const [name, path, heading] of [
   ["members", `/settings/members?team=${workspaceId}`, "团队成员"],
   ["workflow-settings", `/settings/workflows?team=${workspaceId}`, "工作协同规则"],
@@ -198,7 +219,7 @@ async function computedStyle(locator, properties) {
 }
 
 test("critical computed-style contract", async ({ page }) => {
-  test.setTimeout(45_000);
+  test.setTimeout(75_000);
   await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
   const contract = {
     workspaceShell: await computedStyle(page.locator(".workspace-shell"), [
@@ -309,6 +330,34 @@ test("critical computed-style contract", async ({ page }) => {
   ]);
   contract.reviewHistory = await computedStyle(page.locator(".report-history-list article").first(), [
     "display", "grid-template-columns", "padding", "border-bottom-width",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=tools`);
+  contract.toolsWorkspace = await computedStyle(page.locator(".tool-shortcuts"), [
+    "display", "grid-template-columns", "gap",
+  ]);
+  contract.toolShortcut = await computedStyle(page.locator(".tool-shortcut").first(), [
+    "display", "padding", "border-top-width", "border-right-width",
+    "border-bottom-width", "border-left-width", "border-radius", "background-color", "font-size",
+  ]);
+  contract.toolExternal = await computedStyle(page.locator(".tool-library-card"), [
+    "display", "padding", "border-radius", "background-color", "box-shadow",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=knowledge`);
+  contract.knowledgeRow = await computedStyle(page.locator(".knowledge-card").first(), [
+    "display", "padding", "border-bottom-width", "border-radius", "background-color", "font-size",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=runs`);
+  contract.runRow = await computedStyle(page.locator(".run-card").first(), [
+    "display", "padding", "border-bottom-width", "border-radius", "background-color", "font-size",
+  ]);
+
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=content`);
+  contract.contentBoundary = await computedStyle(page.locator(".team-content-boundary"), [
+    "display", "padding", "max-width", "border-top-width", "border-right-width",
+    "border-bottom-width", "border-left-width", "border-radius", "background-color",
   ]);
 
   expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("computed-styles.json");

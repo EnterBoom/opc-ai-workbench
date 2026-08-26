@@ -1,0 +1,282 @@
+/* Tools */
+
+.team-workspace-app .tool-shortcuts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0 0 var(--v5-space-6);
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.team-workspace-app .tool-shortcut {
+  display: grid;
+  grid-template-columns: minmax(132px, 0.24fr) minmax(0, 1fr);
+  gap: var(--v5-space-5);
+  min-height: 64px;
+  align-items: center;
+  padding: var(--v5-space-4);
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  transition: background-color var(--v5-motion-fast);
+}
+
+.team-workspace-app .tool-shortcut:hover,
+.team-workspace-app .tool-shortcut:focus-visible {
+  background: var(--v5-bg-subtle);
+}
+
+.team-workspace-app .tool-shortcut span {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+}
+
+.team-workspace-app .tool-shortcut strong {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 500;
+  line-height: var(--v5-type-body-leading);
+}
+
+.team-workspace-app .tool-library-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: var(--v5-space-6);
+  align-items: start;
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.team-workspace-app .tool-library-card:hover {
+  border-color: var(--v5-border-strong);
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.team-workspace-app .tool-library-card > div:first-child {
+  max-width: 680px;
+}
+
+.team-workspace-app .tool-library-card .tool-kicker {
+  display: block;
+  margin: 0 0 var(--v5-space-2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+  letter-spacing: 0.08em;
+}
+
+.team-workspace-app .tool-library-card h2 {
+  margin: 0 0 var(--v5-space-2);
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h2-size);
+  font-weight: var(--v5-type-h2-weight);
+  line-height: var(--v5-type-h2-leading);
+  letter-spacing: -0.02em;
+}
+
+.team-workspace-app .tool-library-card p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.team-workspace-app .tool-project-links {
+  display: grid;
+  gap: var(--v5-space-2);
+  min-width: 0;
+}
+
+.team-workspace-app .tool-project-links .notice {
+  margin: 0;
+  box-shadow: none;
+}
+
+/* Knowledge */
+
+.team-workspace-app .knowledge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.team-workspace-app .knowledge-card {
+  display: grid;
+  grid-template-columns: minmax(72px, 0.14fr) minmax(0, 1fr);
+  gap: var(--v5-space-4);
+  min-width: 0;
+  align-items: center;
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--v5-type-body-size);
+}
+
+.team-workspace-app .knowledge-card:last-child,
+.team-workspace-app .knowledge-card:nth-child(4) {
+  border-right: 0;
+}
+
+.team-workspace-app .knowledge-card > span {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+  line-height: var(--v5-type-small-leading);
+}
+
+.team-workspace-app .knowledge-card h3 {
+  overflow: visible;
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.team-workspace-app .knowledge-card p {
+  margin: var(--v5-space-1) 0 0;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+/* Runs */
+
+.team-workspace-app .run-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.team-workspace-app .run-card {
+  display: grid;
+  grid-template-columns: minmax(88px, auto) minmax(0, 1fr);
+  gap: var(--v5-space-1) var(--v5-space-4);
+  align-items: start;
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--v5-type-body-size);
+}
+
+.team-workspace-app .run-card:hover {
+  border-color: var(--v5-border-subtle);
+  background: transparent;
+  box-shadow: none;
+}
+
+.team-workspace-app .run-card .status-pill {
+  grid-row: 1 / span 2;
+  align-self: start;
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.team-workspace-app .run-card h3 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+}
+
+.team-workspace-app .run-card p {
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+/* Content */
+
+.team-workspace-app .team-content-boundary {
+  display: block;
+  max-width: 780px;
+  padding: var(--v5-space-5) 0;
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--v5-border-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.team-workspace-app .team-content-boundary > .section-heading {
+  gap: var(--v5-space-5);
+  margin: 0;
+}
+
+.team-workspace-app .team-content-boundary .button.ghost {
+  flex: 0 0 auto;
+  background: transparent;
+}
+
+@media (max-width: 1100px) {
+  .team-workspace-app .tool-library-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .team-workspace-app .tool-shortcut {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-space-1);
+    min-height: 72px;
+    padding: var(--v5-space-4) 0;
+  }
+
+  .team-workspace-app .tool-library-card {
+    gap: var(--v5-space-5);
+    padding: var(--v5-space-5) var(--v5-space-4);
+  }
+
+  .team-workspace-app .knowledge-card {
+    grid-template-columns: minmax(64px, auto) minmax(0, 1fr);
+    gap: var(--v5-space-3);
+  }
+
+  .team-workspace-app .run-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--v5-space-2) var(--v5-space-3);
+  }
+
+  .team-workspace-app .run-card .status-pill {
+    grid-row: auto;
+  }
+
+  .team-workspace-app .run-card p {
+    grid-column: 1 / -1;
+  }
+
+  .team-workspace-app .team-content-boundary {
+    padding: var(--v5-space-5) 0 var(--v5-space-6);
+  }
+
+  .team-workspace-app .team-content-boundary .button.ghost {
+    width: auto;
+  }
+}

@@ -8,6 +8,7 @@ import "./styles/v5/team-shell.css";
 import "./styles/v5/team-today.css";
 import "./styles/v5/team-projects.css";
 import "./styles/v5/team-review.css";
+import "./styles/v5/team-secondary.css";
 import "./styles/v5/task-overlay.css";
 
 export const metadata = {

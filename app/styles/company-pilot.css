@@ -45,8 +45,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.report-action-card,
-.tool-library-card {
+.report-action-card {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -65,8 +64,7 @@
   letter-spacing: 0.08em;
 }
 
-.report-action-card h2,
-.tool-library-card h2 {
+.report-action-card h2 {
   margin: 4px 0;
   letter-spacing: -0.025em;
 }
@@ -103,35 +101,10 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
 }
 
-.tool-library-card {
-  padding: 26px 28px;
-  background: linear-gradient(135deg, #eef4f1 0%, #fff 72%);
-  box-shadow: 0 20px 50px rgba(33, 77, 62, 0.08);
-}
-
-.tool-library-card > div:first-child {
-  max-width: 680px;
-}
-
-.tool-project-links {
-  display: grid;
-  flex: 0 0 min(340px, 36%);
-  gap: 8px;
-}
-
 @media (max-width: 900px) {
   .report-action-grid,
   .report-settings {
     grid-template-columns: 1fr;
-  }
-
-  .tool-library-card {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .tool-project-links {
-    flex-basis: auto;
   }
 }
 
