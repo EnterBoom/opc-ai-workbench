@@ -62,7 +62,11 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.4A  Review / Tools / Secondary Views Contract Audit     COMPLETE / SPLIT READY
 5.4B  Team Review Evidence Surface                         COMPLETE / PASS
 5.4C  Tools + Knowledge + Runs + Content                   COMPLETE / PASS
-5.5   Personal Workspace Visual Parity                    NOT STARTED
+5.5A  Personal Parity + Legacy Retirement Contract        COMPLETE / READY
+5.5B  Personal Shell + Today                              NOT STARTED
+5.5C  Personal Projects + Task                            NOT STARTED
+5.5D  Personal Knowledge + Secondary Views                NOT STARTED
+5.5E  Personal Closure                                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
 ```
@@ -298,7 +302,28 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 8. Phase 5.5 — Personal Workspace Parity
 
-顺序：Personal Today → Projects → Knowledge → Review → Content/Runs。
+### Phase 5.5A contract closure
+
+`docs/PHASE5_PERSONAL_PARITY_AUDIT.md`已完成Shell、Today、Projects、PersonalTaskCard、Content、Knowledge全部submode、Runs、Review、Dialog/Form、hidden-mounted composition、URL、legacy owner、snapshot/computed和三档runtime审计。
+
+结论：`READY / IMPLEMENTATION SPLIT REQUIRED`。
+
+- Personal不是Team duplicate product；批准visual language/ownership parity，不批准feature parity、DOM合并或Team Drawer复用。
+- 5.5B增加additive `.personal-workspace-app`root，所有Personal V5 selector必须100% root scoped；Team/Management/Settings/Login继续冻结。
+- Target：Personal Operating Shell / Personal Operating Home / Personal Project Workspace / independent Personal Task Object / Personal Content Workflow / Human-confirmed Knowledge Workbench / Execution Evidence + Candidate Acceptance / Personal Evidence Review。
+- 当前三档Card Soup：Today `7/7/0 depth 1`；active Projects `4/4/0 depth 1`；Content `2/2/0 depth 1`；Knowledge overview `6/6/0 depth 0`（另8个partial-border resource rows）；Runs `1/1/0`；Review visual boundary `0/0/0`。
+- Current Personal PNG为14：Today 3、Projects 2、Content 2、Knowledge overview 2、Runs 2、Review 3；Personal Task与Dialog direct PNG均0。建议三次implementation最多新增13张高风险baseline，不创建状态组合爆炸。
+- Current hidden-mounted route实测为约1,180个main descendants、20 forms、10 dialogs；Projects隐藏子树仍有607 descendants/18 forms/9 dialogs。5.5不改变render architecture，CSS必须按Personal root与object/view双重限定。
+- CSS owner固定为5个：`personal-shell.css`、`personal-today.css`、`personal-projects.css`、`personal-knowledge.css`、`personal-secondary.css`；不创建generic/personal primitives framework。
+- Knowledge和Projects不得同slice修改。PersonalTaskCard保留native details和metrics/checklists/dependencies/Codex/comments/candidate全能力。
+- 42个deterministic viewport × route/mode runtime组合HTTP 200；pageerror/console/ReferenceError/hydration #418/overflow均0。
+
+### Recommended implementation order
+
+1. **5.5B — Personal Shell + Today**：semantic root、`personal-shell.css`、`personal-today.css`。
+2. **5.5C — Personal Projects + Task**：`personal-projects.css`；不得采用Team Drawer。
+3. **5.5D — Personal Knowledge + Content/Runs/Review**：先独立完成`personal-knowledge.css`checkpoint，再完成`personal-secondary.css`。
+4. **5.5E — Personal closure**：只做legacy residue、snapshot/computed/runtime和frozen-surface复审。
 
 - 复用已经验证的token/pattern，不复制Team DOM或业务语义。
 - Personal Projects timeline在mobile改为summary + drill-in presentation；不改timeline domain结果。
@@ -348,7 +373,7 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 | V5 token/shell change manifest | 5.1 | COMPLETE / PASS |
 | Team Today before/after approval | 5.2 snapshot commit | COMPLETE / PASS |
 | Project action/field contract inventory | 5.3 | COMPLETE / Phase 5.3A |
-| Personal parity owner map | 5.5 | Existing component boundaries READY |
+| Personal parity owner map | 5.5 | COMPLETE / Phase 5.5A |
 | Production deployment decision | after visual closure/RC | NOT AUTHORIZED |
 
 ## 13. Current Verification Baseline
@@ -365,7 +390,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。下一阶段为Phase 5.5 Personal Workspace Visual Parity，但本任务未开始5.5。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A docs-only contract audit已关闭；下一阶段为单独审批的5.5B Personal Shell + Today，implementation尚未开始。
 
 MAIN MERGE：`NOT EXECUTED`。
 

@@ -395,6 +395,26 @@ Tools、Knowledge、Runs、Content已分别落实为`UTILITY LAUNCHER / EXTERNAL
 
 Tools三档Card Soup从`7/7/1 → 1/1/0`；Knowledge保持`0/0/0`；Runs从`1/1/0 → 0/0/0`；Content保持`0/0/0`。Light OS与Company Pilot精确退役9个Team Tools rules / 12 selector arms / 24 declarations，并机械split 3个mixed arms；Personal Knowledge/Runs与Projects Delivery等真实shared consumers继续保留legacy owner及明确退出条件。
 
+### Phase 5.5A Personal parity contract
+
+Phase 5.5的收敛目标冻结为`VISUAL SYSTEM PARITY + CSS OWNERSHIP CONVERGENCE + LEGACY RETIREMENT`，不是Team feature parity或两套产品DOM合并。Personal现有Today、Projects、Task、Content、Knowledge、Runs、Review、FormDialog能力、全部Server Action、human confirmation和query语义保持不变。
+
+5.5B应给当前`page-shell workspace-app`增加 additive `.personal-workspace-app`semantic root；不删除旧class，不把`.team-workspace-app`扩大为generic `.workspace-app`。未来Personal V5 selector要求root-scoped 100%，bare/`!important`/`:has()`/route selector/new Personal token均0，直接复用现有`--v5-*`。
+
+Personal目标模型冻结为：
+
+- Shell = `PERSONAL OPERATING SHELL`；
+- Today = `PERSONAL OPERATING HOME`，权力顺序为Immediate Work > Operational Attention > Planning > Project Context > Codex Evidence > Summary Metrics；
+- Projects = `PERSONAL PROJECT WORKSPACE`；
+- Task = independent rich Personal Task object，5.5只做visual migration，保留native details，不采用Team Drawer；
+- Content = `PERSONAL CONTENT WORKFLOW`；
+- Knowledge = `HUMAN-CONFIRMED KNOWLEDGE WORKBENCH`；
+- Runs = `EXECUTION EVIDENCE + CANDIDATE ACCEPTANCE`；
+- Review = `PERSONAL EVIDENCE REVIEW`；
+- Dialog = existing FormDialog DOM/API下的Personal-scoped V5 transaction overlay。
+
+建议owner为`personal-shell.css`、`personal-today.css`、`personal-projects.css`、`personal-knowledge.css`、`personal-secondary.css`，由5.5B/5.5C/5.5D三次implementation交付，5.5E只做closure。完整产品能力、Knowledge submode、CSS legacy exit、Card Soup、59 PNG/6 computed inventory和三档runtime contract见`docs/PHASE5_PERSONAL_PARITY_AUDIT.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -428,7 +448,7 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2、Phase 5.3与Phase 5.4均已关闭。Team Shell、Today、Projects、Task Overlay、Review、Tools、Knowledge、Runs与Content已完成当前V5 Team main-surface migration。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2、Phase 5.3与Phase 5.4均已关闭。Team Shell、Today、Projects、Task Overlay、Review、Tools、Knowledge、Runs与Content已完成当前V5 Team main-surface migration。Phase 5.5A docs-only contract audit已完成，5.5B只对Personal Shell + Today开放。
 
 Product source modification：`TOOLS/KNOWLEDGE/RUNS CSS ONLY / CONTENT ONE ROOT CLASS ONLY / BUSINESS CONTRACT UNCHANGED`。
 
@@ -438,4 +458,4 @@ Phase 5.4C snapshot change：只定向更新Tools 390/1440两张PNG，新增Know
 
 Verification：`npm test 138/138 PASS`；build PASS；browser `30/30 PASS`；visual连续两次`63 passed / 24 skipped`；59 PNG与6 computed contracts PASS；final runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow均为0。
 
-Stop point：Phase 5.4已关闭，不创建Phase 5.4D。Phase 5.5 Personal Workspace Visual Parity可进入独立审批，但本阶段未开始；未merge main、未部署阿里云。
+Stop point：Phase 5.4已关闭，不创建Phase 5.4D。Phase 5.5A已关闭；下一步是独立审批的5.5B Personal Shell + Today，尚未实施；未merge main、未部署阿里云。

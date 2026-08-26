@@ -1127,3 +1127,37 @@ for this acceptance was the only account deleted.
 - Company test deployment: `NEXT — DOMESTIC CLOUD SERVER`.
 - Current Active Plan: `NONE — awaiting domestic cloud deployment / manual company acceptance`.
 - V2.3: `NOT_STARTED`.
+
+## Phase 5.5A — Personal Workspace V5 Parity contract audit
+
+### Scope and verdict
+
+- Branch: `codex/opc-visual-system-v5`.
+- Audited base/HEAD: `5101a786fcd32ab903271ab3dc6a2e7ef4d8b851`.
+- Verdict: `READY / IMPLEMENTATION SPLIT REQUIRED`.
+- Constitution gate: `PASS`.
+- Phase 5.5B ready: `YES — PERSONAL SHELL + TODAY ONLY`.
+- Audit report: `docs/PHASE5_PERSONAL_PARITY_AUDIT.md`.
+
+### Contract result
+
+- Personal target is visual-system parity and CSS ownership convergence, not Team feature parity.
+- Recommended semantic root: additive `.personal-workspace-app`; Team/Management/Settings/Login remain frozen.
+- PersonalTaskCard remains an independent rich Task object with native details; Team Drawer adoption is not authorized.
+- Knowledge's overview/organize/distill/review/questions/documents/intakes/batch/proposal/human-confirmation contract is frozen.
+- URL keys `view/workspace/task/run/project/content/create/scope/review/doc/knowledge/batch/kind` are frozen.
+- Hidden-mounted Today/Projects/Content/Knowledge/Runs architecture is recorded and unchanged.
+- Recommended implementation split: 5.5B Shell+Today; 5.5C Projects+Task; 5.5D Knowledge then Content/Runs/Review; 5.5E closure.
+
+### Verification
+
+- `npm test`: `138/138 PASS`.
+- `npm run build`: `PASS`.
+- `npm run test:browser`: `30/30 PASS`.
+- `npm run test:visual`: `63 PASS / 24 SKIP`.
+- Existing baseline: `59 PNG / 6 computed`, all diff `0`.
+- Deterministic Personal runtime: `42/42` viewport × route/mode combinations returned HTTP 200 with visible subject.
+- Runtime pageerror / console error / ReferenceError / hydration #418 / horizontal overflow: `0 / 0 / 0 / 0 / 0`.
+- Product source / CSS / tests / snapshots / fixtures / actions / data / permissions / migrations: `NONE`.
+- Main merge: `NOT EXECUTED`.
+- Alibaba deployment: `NOT EXECUTED`.
