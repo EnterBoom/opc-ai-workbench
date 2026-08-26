@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.3A AUDITED / PROJECTS SPLIT READY`
+状态：`PHASE 5.3B IMPLEMENTED / PROJECT WORKSPACE CANVAS READY`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -342,6 +342,18 @@ FormDialog当前有10个consumer files、29个direct call sites，无footer node
 
 完整DOM/action/field/hidden/permission、CSS owner、snapshot与runtime matrix见`docs/PHASE5_PROJECTS_INTERACTION_AUDIT.md`。
 
+### Phase 5.3B implemented Team Projects owner
+
+`app/styles/v5/team-projects.css`现为Team Projects唯一V5 presentation owner：670 lines、106 rules、128 selector entries、325 declarations；128/128均以`.team-workspace-app`root开头，bare selector、`!important`、`:has()`与新增token均为0。
+
+`ProjectsView.js`只增加presentation class、小型grouping wrapper与read-only facts hierarchy；17个action、87个named field、31个hidden name、22个required、17个form、11个native details/summary、12个FormDialog、2个CommentThread与2个ID的静态contract保持一致。Project Identity → Lifecycle → Facts/Collaboration → Work → Governance → Optional Delivery Outer Bridge成为当前阅读顺序；New Task是Project context primary，Owner/Scope Save降为settings action。
+
+390/1024/1440的Projects page structural full-outline/rounded均从`9/9 → 1/1`，单Project从`7/7 → 1/1`，Task nested depth从`2 → 1`，shadow保持0，pill-like semantic从`7 → 1`。MemberPanel已flatten；Delivery只迁outer bridge，enabled internals未做visual acceptance。
+
+Task permanent editor保持`5 fields + 1 collaborator disclosure + 1 Save`；1440/1024/390 Task高度为255/328/650px。5.3B没有用CSS隐藏控件，也没有开始shared Drawer；最终scan-first interaction仍属于单独的5.3C。
+
+Globals、Light OS与Company Pilot中被V5完整接管的Project/Delivery selector arms已同commit精确退役或split；Report/Tools/shared consumers和dormant `.task-collaboration-grid`保留。完整source、CSS、visual、computed与runtime evidence见`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -373,14 +385,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1A contract与Phase 5.1B implementation均已关闭。实现commit：`288c3627f440be6dc9e6767a0ddf4f9e9e697634`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3B均已关闭。5.3B implementation commit：`d2904dd965599e67bc28f8991ed82efdb135db22`。
 
-Product source modification：`ONE SEMANTIC ROOT CLASS ONLY`。
+Product source modification：`BOUNDED PROJECTS PRESENTATION GROUPING / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`V5 TOKENS + ROOT-SCOPED TEAM SHELL; APPROVED TEAM-ONLY LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED V5 TEAM PROJECTS OWNER + APPROVED PROJECT/DELIVERY LEGACY RETIREMENT`。
 
-Snapshot update：`9 TEAM_SHELL + 2 OVERLAY_BACKDROP_ONLY` PNG，另更新3个Team computed contracts。25个untouched PNG与全部Personal/Management computed contracts diff 0。
+Phase 5.3B snapshot update：`2 PROJECT_WORKSPACE_CANVAS` PNG，另更新3个Team computed contracts中的有限Projects guards。36个untouched PNG与全部Personal/Management computed contracts diff 0。
 
-Verification：`npm test 126/126 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；runtime/console/ReferenceError/horizontal overflow均为0。
+Verification：`npm test 128/128 PASS`；build PASS；browser `15/15 PASS`；visual连续两次`42 passed / 12 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.3A docs-only audit已完成；Phase 5.3B `READY / NOT STARTED — PROJECT WORKSPACE CANVAS ONLY`，5.3C必须另行批准。Today产品DOM与业务逻辑未变，Drawer/Dialog与Projects仍保持原owner。
+Stop point：Phase 5.3B已完成并关闭。5.3C在技术边界上READY但必须另行批准；Shared Task Drawer、FormDialog redesign与permanent Task editor removal均未开始。

@@ -1,5 +1,18 @@
 # Codex Execution Result
 
+## Phase 5.3B — Team Projects Workspace Canvas Implementation（2026-08-26）
+
+- PHASE 5.3B VERDICT: `PASS / PROJECT WORKSPACE CANVAS READY`。Branch/base: `codex/opc-visual-system-v5` / `9fd4c588ad6e34daae784a6c2a10650a931acd97`；implementation commit: `d2904dd965599e67bc28f8991ed82efdb135db22`。未merge main、未部署阿里云、未开始5.3C。
+- 新`app/styles/v5/team-projects.css`：670 lines、106 rules、128 selectors、325 declarations；root-scoped 128/128=100%，bare/`!important`/`:has()`/new token均0。`layout.js`只在Team Today owner后增加import。
+- `ProjectsView.js`只做bounded presentation JSX：Identity/Lifecycle/Facts/Actions+Settings/Work/Governance/Delivery outer grouping。静态contract保持17 actions、87 named fields、31 hidden names、22 required、17 forms、11 native details/summary、12 FormDialogs、2 CommentThreads、2 IDs；TodayView、FormDialog、CommentThread、MemberCheckboxPicker与actions未改。
+- Card Soup三档均为page `9/9 → 1/1`、per Project `7/7 → 1/1`、Task depth `2 → 1`、shadow `0`、pill-like `7 → 1`。Project name主导，New Task是Project primary，Save为settings action，governance为divider-led，MemberPanel secondary，Delivery outer only。
+- Task height 1440/1024/390：`264→255 / 314→328 / 692→650px`。Permanent Task controls保持`5 fields + disclosure + Save`，没有隐藏或移除；最终scan-first与shared Drawer明确延后5.3C。
+- Legacy diff：Globals处理38 rules/47 Project selector arms/122 declarations，保留dormant `.task-collaboration-grid`和non-Project mixed arm；Light处理11/12/24并保留4个Report/Run/Knowledge/shared arms；Company Pilot处理21/26/52并机械保留12个Report/Tools arms。没有legacy Project owner + later V5 duplicate chain。
+- Snapshot：只更新Projects 390/1440两张PNG和三份Team computed中的有限Projects guards；36张untouched PNG diff0，Today/Shell/Review/Tools/Personal/Management/Settings diff0，6/6 computed PASS。
+- Hydration watch：一次中间full visual尝试在Personal Knowledge 390和Personal Projects create-task 1024 load捕获`#418`；未加retry/sleep/suppression。60个fresh production context + 50个仓库Visual目标实例均无法复现；final full visual连续两轮0 recurrence。详见implementation review。
+- Verification：`npm test 128/128 PASS`；`npm run build PASS`；`npm run test:browser 15/15 PASS`；390 Today Drawer→Result Dialog real pointer PASS；visual run #1/#2均`42 passed / 12 skipped`、current baseline diff0；final pageerror/console/ReferenceError=0，三档overflow=0。
+- Runtime coverage未扩大声明：Projects write submissions、done Projects、populated governance和enabled Delivery internals仍未被当前deterministic runtime接受。Migration=`NONE`。Phase 5.3C技术边界READY，但必须单独授权。
+
 ## Phase 5.3A — Team Projects + Task Drawer / Dialog Interaction Migration Contract Audit（2026-08-26）
 
 - PHASE 5.3A VERDICT: `READY / IMPLEMENTATION SPLIT REQUIRED`。Branch/base: `codex/opc-visual-system-v5` / `611893e3c44ce2cf1db950d6f3d28885ec09a3ca`。本轮docs-only/read-only；未修改ProjectsView、TodayView、FormDialog、CommentThread、CSS、tests、fixture、snapshots、actions、backend、database或Migration，未开始implementation、未merge main、未部署阿里云。

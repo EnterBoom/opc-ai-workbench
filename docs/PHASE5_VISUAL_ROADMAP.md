@@ -57,8 +57,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.2A  Team Today Migration Contract Audit                  COMPLETE / READY
 5.2B  Team Today Command Center Implementation             COMPLETE / PASS
 5.3A  Projects + Task Interaction Contract Audit           COMPLETE / SPLIT READY
-5.3B  Projects Workspace Canvas                            READY / NOT STARTED
-5.3C  Shared Task Drawer + Team Dialog Presentation        REQUIRES SEPARATE APPROVAL
+5.3B  Projects Workspace Canvas                            COMPLETE / PASS
+5.3C  Shared Task Drawer + Team Dialog Presentation        TECHNICALLY READY / REQUIRES APPROVAL
 5.4   Review / Tools / Secondary Team Views               NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
@@ -227,9 +227,11 @@ Phase 5.2A audit gate当时结论：`PHASE 5.2B READY = YES`；随后由下节im
 - Delivery=`OUTER ONLY`；FormDialog global JSX/API保持冻结，避免影响10 files / 29 direct call sites。
 - Current Projects PNG只有390/1440；没有1024。Projects overlay pointer/PNG coverage当前为0，必须在相应implementation phase补齐，不能虚报。
 
-**PHASE 5.3B STATUS: `READY / NOT STARTED — PROJECT WORKSPACE CANVAS ONLY`**。
+**PHASE 5.3B STATUS: `COMPLETE / PASS — PROJECT WORKSPACE CANVAS READY`**。
 
-**PHASE 5.3C STATUS: `REQUIRES SEPARATE APPROVAL / NOT STARTED`**。
+Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root scoped owner；Project page/full-outline从`9/9 → 1/1`、单Project从`7/7 → 1/1`、Task depth`2 → 1`、pill-like `7 → 1`、shadow 0。只更新Projects 390/1440两张direct PNG与三份Team computed中的有限Project guards；36张untouched PNG diff 0。ProjectsView的action/form/field/hidden/details/FormDialog/CommentThread静态contract保持，permanent Task editor仍为5 fields + disclosure + Save。完整记录见`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
+
+**PHASE 5.3C STATUS: `TECHNICALLY READY / REQUIRES SEPARATE APPROVAL / NOT STARTED`**。
 
 ## 7. Phase 5.4 — Team Secondary Views
 
@@ -295,19 +297,19 @@ Phase 5.2A audit gate当时结论：`PHASE 5.2B READY = YES`；随后由下节im
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 126/126 PASS。
+- `npm test`: 128/128 PASS。
 - `npm run build`: PASS。
 - `npm run test:browser`: 15/15 PASS。
 - `npm run test:visual`: 42 passed / 12 skipped；38 PNG diff 0；6 computed PASS。
-- Snapshot update：Phase 5.2B定向3张Today direct + 1张desktop Drawer backdrop；31张untouched PNG diff 0。
+- Phase 5.3B snapshot update：定向2张Projects direct PNG；36张untouched PNG diff 0，三份Team computed只更新有限Projects guards。
 - 390px Task Drawer pointer click：PASS。
 - Runtime/console/ReferenceError/horizontal overflow：0。
 
-Phase 5.2B no-update run仅出现批准的Today/computed/backdrop差异。曾出现的Personal hydration `#418`已定位为visual helper直接改写date input与React hydration竞争；删除这段Phase 5.0.5后已重复的test-only mutation后，完整visual连续两轮全绿且没有新增snapshot变化。Phase 5.3A将以同一全量基线重新验证，结果记录在`docs/CODEX_RESULT.md`。
+Phase 5.3B final visual连续两轮全绿。一次中间full visual尝试在两个Personal route load捕获`#418`；没有用retry/sleep/suppression处理，隔离压力复现为0，final两轮recurrence为0，详细route/viewport记录在`docs/PHASE5_PROJECTS_IMPLEMENTATION_REVIEW.md`。
 
 ## 14. Stop Point
 
-Phase 5.3A到此结束。Phase 5.3B技术门禁READY但仅限Projects Workspace Canvas；5.3C需单独批准。本轮不开始implementation。
+Phase 5.3B到此结束。Phase 5.3C技术门禁READY但需单独批准；Shared Task Drawer、Team Dialog presentation与permanent editor removal均未开始。
 
 MAIN MERGE：`NOT EXECUTED`。
 
