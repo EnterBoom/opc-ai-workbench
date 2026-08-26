@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.5B COMPLETE / PERSONAL SHELL + TODAY V5 PASS`
+状态：`PHASE 5.5C COMPLETE / PERSONAL PROJECTS + TASK V5 PASS`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -423,6 +423,14 @@ Personal Today保持原DOM与全部对象，但视觉authority收口为Immediate
 
 新增Personal New Task Dialog 390/1440两张PNG，最终61 PNG；三份Personal computed contract增加shell/Today primary/dialog guards。Team、Management、Settings与Login snapshot diff0。完整证据见`docs/PHASE5_PERSONAL_SHELL_TODAY_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.5C implemented Personal Projects + Task
+
+`app/styles/v5/personal-projects.css`现为Personal Projects与rich Personal Task的明确V5 owner：643 lines、103 rules、135 selector entries、301 declarations；135/135均以`.personal-workspace-app`root限定，bare/`!important`/`:has()`/route/href selector/new token均为0。
+
+PersonalProjectsView只增加`.personal-projects-workspace`与`.personal-project-object`两个presentation hook；PersonalTaskCard、ProjectTimeline、Today、actions、domain helper与原Personal fixture均保持source diff 0。Personal Task继续使用native details与既有FormDialog，不采用Team Drawer；checklist、metrics、dependency、Codex、candidate、comment、schedule、run及project lifecycle能力不变。
+
+Globals精确退役41 rules / 49 selector entries / 130 declarations及1个`!important`。Timeline与generic Task base仍有Personal Today真实消费者，因此按`KEEP` / `SPLIT`处理，不做破坏性清理。新增独立Personal Projects deterministic fixture，不污染Today；新增7张PNG，最终68 PNG / 6 computed，连续两次visual full run diff0。完整证据见`docs/PHASE5_PERSONAL_PROJECTS_TASK_IMPLEMENTATION_REVIEW.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -456,14 +464,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5B均已关闭。Team main surfaces与Personal Shell + Today已完成当前V5 migration；5.5C只对Personal Projects + Task开放，且仍需独立批准。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5C均已关闭。Team main surfaces、Personal Shell + Today及Personal Projects + Task已完成当前V5 migration；5.5D只对Personal Knowledge + secondary views开放，且仍需独立批准。
 
-Product source modification：`PERSONAL ADDITIVE ROOT + THREE BOUNDED TODAY PRESENTATION CLASSES / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY OWNERS + APPROVED PERSONAL TODAY LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
 
-Phase 5.5B snapshot change：Existing Personal 14张按manifest定向更新，新增New Task Dialog 390/1440两张；三份Personal computed contract新增有限shell/primary/dialog guards。全部Team/Management/Settings/Login baseline diff 0。
+Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Projects 1024、expanded Task 390/1440、Edit Dialog 390/1440、closing 1440、done 390共7张；三份Personal computed contract新增有限Project/Task guards。全部untouched baseline diff 0。
 
-Verification：`npm test 142/142 PASS`；build PASS；browser `33/33 PASS`；visual连续两次`65 passed / 25 skipped`；61 PNG与6 computed contracts PASS；final runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow均为0。
+Verification：`npm test 143/143 PASS`；build PASS；browser `36/36 PASS`；visual连续两次`72 passed / 30 skipped`；68 PNG与6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.5B已关闭；下一步是独立审批的5.5C Personal Projects + Task，尚未实施；未merge main、未部署阿里云。
+Stop point：Phase 5.5C已关闭；下一步是独立审批的5.5D Personal Knowledge + secondary views，尚未实施；未merge main、未部署阿里云。

@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.5B COMPLETE / PERSONAL SHELL + TODAY V5 PASS`
+状态：`PHASE 5.5C COMPLETE / PERSONAL PROJECTS + TASK V5 PASS`
 
 Primary direction：`Precision Work OS`
 
@@ -64,7 +64,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.4C  Tools + Knowledge + Runs + Content                   COMPLETE / PASS
 5.5A  Personal Parity + Legacy Retirement Contract        COMPLETE / READY
 5.5B  Personal Shell + Today                              COMPLETE / PASS
-5.5C  Personal Projects + Task                            NOT STARTED
+5.5C  Personal Projects + Task                            COMPLETE / PASS
 5.5D  Personal Knowledge + Secondary Views                NOT STARTED
 5.5E  Personal Closure                                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
@@ -340,7 +340,19 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 **PHASE 5.5B STATUS: `COMPLETE / PASS — PERSONAL OPERATING HOME READY`**。
 
-**PHASE 5.5C READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
+**PHASE 5.5B CLOSURE: `COMPLETE / PASS`；其后独立批准的5.5C已按下节完成。**
+
+### Phase 5.5C implementation closure
+
+- `personal-projects.css`已成为Personal Projects + rich Personal Task的root-scoped owner；Personal Task保持native details，不采用Team Drawer。
+- Projects三档关键structural surface为`4/4/0`，Project identity、timeline、facts、Task、closing/done governance层级明确，overflow 0。
+- PersonalProjectsView只增加两个presentation hook；PersonalTaskCard、ProjectTimeline、Today、actions、domain helper与原Today fixture保持source diff 0。
+- Globals精确退役41 rules / 49 selectors / 130 declarations及1个`!important`；Today仍消费的timeline/task base按KEEP/SPLIT保留。
+- 新增独立Projects fixture与7张target PNG，最终68 PNG / 6 computed；unit `143/143`、build PASS、browser `36/36`、visual连续两次`72 passed / 30 skipped`。
+
+**PHASE 5.5C STATUS: `COMPLETE / PASS — PERSONAL PROJECT WORKSPACE READY`**。
+
+**PHASE 5.5D READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
 
 ## 9. Phase 5.6 — Support Surfaces
 
@@ -390,10 +402,10 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 142/142 PASS。
+- `npm test`: 143/143 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 33/33 PASS。
-- `npm run test:visual`: 连续两次65 passed / 25 skipped；61 PNG current diff 0；6 computed PASS。
+- `npm run test:browser`: 36/36 PASS。
+- `npm run test:visual`: 连续两次72 passed / 30 skipped；68 PNG current diff 0；6 computed PASS。
 - Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
@@ -402,7 +414,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A与5.5B已关闭；下一阶段为单独审批的5.5C Personal Projects + Task，implementation尚未开始。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B与5.5C已关闭；下一阶段为单独审批的5.5D Personal Knowledge + secondary views，implementation尚未开始。
 
 MAIN MERGE：`NOT EXECUTED`。
 

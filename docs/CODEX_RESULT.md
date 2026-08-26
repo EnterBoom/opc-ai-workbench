@@ -1,5 +1,17 @@
 # Codex Execution Result
 
+## Phase 5.5C — Personal Projects + Personal Task V5 migration（2026-08-26）
+
+- PHASE 5.5C VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `8a1ae4b37bb4ae6ec2f496850f6656e0f19c8c91`；implementation commit: `8741844ead4dcbf3420dc5729e74b9426673c049`。未merge main、未部署阿里云、未开始5.5D。
+- 新增root-scoped owner `app/styles/v5/personal-projects.css`：643 lines / 103 rules / 135 selectors / 301 declarations；135/135 root scoped，bare/important/has/route-href/new token均0。
+- PersonalProjectsView只增加两个additive presentation hooks。PersonalTaskCard、ProjectTimeline、Today、actions、domain helper与原Personal fixture source diff均NONE；Personal Task保持native details，不采用Team Drawer。
+- Globals精确退役41 rules / 49 selector entries / 130 declarations / 1 important。Today仍真实消费的timeline和Task base按KEEP/SPLIT保留。
+- 新增独立deterministic Personal Projects fixture，原Today fixture不变。Snapshots定向更新Projects 390/1440；新增Projects 1024、expanded Task 390/1440、Edit dialog 390/1440、closing 1440、done 390共7张。
+- 最终68 PNG / 6 computed；新computed guards为`personalProjectObject`与`personalTaskObject`。Untouched baseline diff0，noise NONE，连续两次full visual run均`72 passed / 30 skipped`。
+- Verification：`npm test 143/143 PASS`；build PASS；browser `36/36 PASS`；390/1024/1440 Projects + rich Task/dialog/lifecycle PASS；pageerror/console/ReferenceError/horizontal overflow均0。
+- CSS/visual modification：approved Personal Projects/Task presentation only。Business/data/permission/Action/Migration modification：`NONE`。完整证据见`docs/PHASE5_PERSONAL_PROJECTS_TASK_IMPLEMENTATION_REVIEW.md`。
+- PHASE 5.5D READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`。
+
 ## Phase 5.5B — Personal Operating Shell + Today V5 Migration（2026-08-26）
 
 - PHASE 5.5B VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `01de082b7885118b0e6bacfa10f3a546b64c7b86`；implementation commit: `c893616600b4c630ff6c5884e7379732d1bbf03a`。未merge main、未部署阿里云、未开始5.5C。
