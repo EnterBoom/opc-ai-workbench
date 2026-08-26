@@ -1,5 +1,19 @@
 # Codex Execution Result
 
+## PROJECT GOVERNANCE BOOTSTRAP（2026-08-26）
+
+- PROJECT GOVERNANCE VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `c28e9ed279330a020b238e2bba2bb0e3fe722c11`。本轮为 `DOCS-ONLY / GOVERNANCE ONLY`；未开始 Phase 5.4B，未 merge `main`，未部署阿里云。
+- 新增 `docs/PROJECT_CONSTITUTION.md`，状态 `ACTIVE`，Authority `PROJECT-WIDE`，Scope `ALL FUTURE CHANGES`；正式冻结 Mission、Core Work Loop、Product Boundary、Product Expansion Gate、business semantics、source of truth、AI authority、security、architecture/CSS evolution、integration、migration、regression、documentation、change/closure/cleanup/simplicity/release gates。
+- Highest-priority hierarchy 已写入 Constitution 与 `AGENTS.md`：Constitution → Project Context → Decisions → Current State → Roadmap → current Active Exec Plan / Phase Contract → CODEX_RESULT。低层文档不得静默覆盖高层文档；长期方向变化必须先做显式 product decision 并更新 Constitution。
+- `AGENTS.md` 保留原 Product boundary、Execution rules、Verification rules 与 Completion report；将原“active plan可重新定义产品”的冲突语义收口为 Constitution 优先，并更新 FIRST READ / required reading order。
+- `PROJECT_CONTEXT.md` 仅增加 Authority 链接，没有重写 domain context。`DECISIONS.md` 新增 `D-019 — Project Constitution is the highest persistent constraint`。
+- `CURRENT_STATE.md` 已明确拆分 Production state 与 Active development state；生产 exact release 修正为 `d35b568fb96606ada6fcf296ce63f2777796cfec`，V5 分支明确尚未 merge `main`、尚未部署 production；Phase 5.1/5.2/5.3 PASS，5.4A PASS，5.4B/5.4C NOT STARTED，当前 regression baseline 为 unit 134、build PASS、browser 24、visual 58/20、54 PNG、6 computed、runtime errors 0。
+- `ROADMAP.md` 增加 Constitution 治理入口与 Phase 5 engineering consolidation 状态；明确 Phase 5 不是产品版本扩张，最终必须通过 legacy retirement、dead-code cleanup 与 ownership closure 收口。
+- Document conflict audit：`AGENTS.md` active-plan override wording=`CONFLICT / CORRECTED`；`CURRENT_STATE.md` production SHA、implementation branch与active-plan wording=`STALE / CORRECTED`；`PROJECT_CONTEXT.md`、`DECISIONS.md`、`ROADMAP.md` core product statements=`CONSISTENT`。`docs/exec-plans/active/V2.2.md` 为 completed historical plan，保留原文件，不重组 exec-plan 系统，不得覆盖 Constitution。
+- 首次 `npm test` 因独立 worktree 未安装 lockfile 中的 `@larksuiteoapi/node-sdk` 在导入阶段中止；执行本地 `npm ci --no-audit --no-fund` 恢复依赖后从头复跑，最终 `134/134 PASS`。`package.json` / lockfile Git diff: `NONE`。
+- `npm run build`: `PASS`。Browser / visual: `NOT RUN — docs-only, no runtime change required`；current accepted baseline remains browser `24/24 PASS`, visual `58 passed / 20 skipped`, 54 PNG diff 0, 6 computed PASS。Snapshot update: `NONE`。
+- Product source diff: `NONE`。Runtime diff: `NONE`。`app/`, `components/`, `lib/`, `tests/`, CSS, snapshots, database, Migration, package and runtime config diff: `NONE`。
+
 ## Phase 5.4A — Review / Tools / Secondary Team Views V5 Migration Contract Audit（2026-08-26）
 
 - PHASE 5.4A VERDICT: `READY / IMPLEMENTATION SPLIT REQUIRED`。Branch/base: `codex/opc-visual-system-v5` / `5e2cfee90a25ee00bd19e909a53c5a665a6d49b4`。本轮docs-only/read-only；产品JSX、CSS、tests、snapshots、fixture、actions、backend、database、Migration diff均NONE，未开始implementation、未merge main、未部署阿里云。

@@ -254,3 +254,17 @@ Working model:
 - Codex: implementation engineer.
 
 This keeps conversation history disposable while project memory stays durable.
+
+---
+
+## D-019 — Project Constitution is the highest persistent constraint
+
+Decision:
+
+`docs/PROJECT_CONSTITUTION.md` is the highest-level persistent repository constraint for all future product and engineering changes.
+
+Implication:
+
+Phase plans, Codex prompts, audits and local optimizations may add constraints, but cannot silently override the Constitution.
+
+If the long-term product direction genuinely changes, first make an explicit product decision and update the Constitution plus related context and decisions; only then change code.

@@ -2,6 +2,10 @@
 
 ## 1. Product definition
 
+Authority:
+
+Project-wide permanent constraints live in `docs/PROJECT_CONSTITUTION.md`. This document defines the product's durable domain context and current long-term semantics; it does not override the Constitution.
+
 珠峰 AI Work OS（内部兼容名 OPC）是一个面向真实员工工作与团队协作的 **AI Work OS**。
 
 It is not a traditional project-management tool, CRM, OA, attendance system, customer/student database, or employee-surveillance product.

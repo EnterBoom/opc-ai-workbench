@@ -1,20 +1,20 @@
 # OPC Current State
 
+## Production state
+
 Current stable branch: `main`
 
 Current company-pilot branch: `agent/zhufeng-ai-work-assistant-v01`
 
-Current implementation branch: `codex/opc-role-work-loop-ui`
-
-## Release status
+### Release status
 
 - V2.2.4 Multiplayer Collaboration: `ACCEPTED / FROZEN`.
 - V2.2.5 Team Onboarding UX: `ACCEPTED`.
 - Company pilot production deployment: `LIVE / P0 CLEAR`.
 - Production URL: `https://opc.chengfengjiaoyu.cn`.
-- Production code release: `7be3eaa`.
+- Production code release: `d35b568fb96606ada6fcf296ce63f2777796cfec` (Phase 2 Architecture Closure RC; previous release `7be3eaa` remains available for rollback).
 - V2.3 AI Work Coach: `NOT_STARTED`.
-- Current Active Plan: `OPC Today UI & Semantic Work Loop — DEPLOYED / P1 ACCEPTANCE OPEN`.
+- Deployed production plan baseline: `OPC Today UI & Semantic Work Loop — DEPLOYED / P1 ACCEPTANCE OPEN`.
 - Today UI and semantic work loop: `DEPLOYED / 112 TESTS PASS / BUILD PASS`.
 - Migrations 016–018: `APPLIED`; remote migration history is `001–018`.
 
@@ -22,7 +22,7 @@ The company pilot is deployed to Aliyun behind Nginx and HTTPS. The Next.js
 application listens on `127.0.0.1:3002`; the application and Feishu Worker run
 as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 
-## Verified production pilot
+### Verified production pilot
 
 - ICP footer, HTTPS redirect, HSTS, certificate renewal and public health:
   `PASS`.
@@ -72,7 +72,7 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Unresolved P1: `3` — real Boss acceptance, fresh employee/direct-manager
   edit and Feishu round trip, and exact authenticated three-viewport automation.
 
-## Release closure
+### Release closure
 
 - GitHub implementation branch: `codex/opc-role-work-loop-ui`; `main` remains
   unmerged.
@@ -95,7 +95,28 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
     a destructive forced upgrade;
   - member-facing `集成` may be renamed to `账号与绑定` in a later IA pass.
 
-## Release rule
+## Active development state
+
+- Branch: `codex/opc-visual-system-v5`.
+- Governance bootstrap base: `c28e9ed279330a020b238e2bba2bb0e3fe722c11`; the exact completed governance commit is the branch HEAD containing this state and is reported in the task completion record.
+- The V5 branch has not been merged into `main` and has not been deployed to production.
+- Phase 5.1 Team Shell: `PASS`.
+- Phase 5.2 Today: `PASS`.
+- Phase 5.3 Projects + Task Interaction: `PASS`.
+- Phase 5.4A Secondary Team Views Audit: `PASS`.
+- Phase 5.4B Review: `NOT STARTED`.
+- Phase 5.4C Secondary Views: `NOT STARTED`.
+- Current development regression baseline:
+  - `npm test`: `134/134 PASS`;
+  - build: `PASS`;
+  - browser: `24/24 PASS`;
+  - visual: `58 passed / 20 skipped`;
+  - PNG: `54`;
+  - computed contracts: `6`;
+  - runtime errors: `0`.
+- `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.
+
+## Project-wide release rule
 
 Do not merge `main` or expand beyond the approved role-work-loop plan. Preserve the
 accepted Task, Project, Collaborator, Waiting_on, WorkEvent, WorkResult, Review,

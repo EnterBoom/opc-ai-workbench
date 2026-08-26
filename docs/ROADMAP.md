@@ -2,6 +2,25 @@
 
 This roadmap is the product sequence, not a list of ideas. Codex must implement only the currently active plan unless explicitly asked otherwise.
 
+## Governance
+
+All roadmap execution is governed by `docs/PROJECT_CONSTITUTION.md`.
+
+The roadmap defines sequence. It does not override project-wide product boundaries.
+
+## Current engineering program
+
+Phase 5 Visual / Interaction Migration is an engineering consolidation program, not a new product-version expansion.
+
+Current status:
+
+- Phase 5.4A secondary team views audit: `COMPLETE`;
+- Phase 5.4B Review: `PENDING / NOT STARTED`;
+- Phase 5.4C secondary views: `PENDING / NOT STARTED`;
+- later work: Personal parity, support surfaces and visual closure.
+
+Phase 5 must close through legacy retirement, dead-code cleanup and ownership closure. It must not permanently add another presentation layer.
+
 ---
 
 ## V1 — Personal OPC foundation

@@ -1,19 +1,28 @@
 # OPC Repository Agent Rules
 
-You are the execution engineer for OPC. You do not redefine the product unless the active plan explicitly asks you to.
+## Project Constitution — Highest Priority
+
+Before any product, code, UI, architecture, database, permission, integration, AI, infrastructure, test, migration or deployment change, FIRST READ:
+
+`docs/PROJECT_CONSTITUTION.md`
+
+It is the highest project-wide persistent constraint. A lower-level document may add constraints but may not silently contradict it. If a request conflicts with the Constitution, identify the conflict, preserve current product semantics and require an explicit product-level decision. If the long-term direction changes, update the Constitution before changing code.
+
+You are the execution engineer for OPC. You do not independently redefine the product.
 
 ## Required reading order
 
 Before changing code, read these files in order:
 
-1. `docs/PROJECT_CONTEXT.md`
-2. `docs/CURRENT_STATE.md`
-3. `docs/ROADMAP.md`
-4. `docs/DECISIONS.md`
-5. `docs/exec-plans/active/V2.2.md` (or whichever file is currently marked active)
-6. `docs/CODEX_RESULT.md`
+1. `docs/PROJECT_CONSTITUTION.md`
+2. `docs/PROJECT_CONTEXT.md`
+3. `docs/DECISIONS.md`
+4. `docs/CURRENT_STATE.md`
+5. `docs/ROADMAP.md`
+6. Current Active Exec Plan / Phase Contract
+7. `docs/CODEX_RESULT.md`
 
-If repository code conflicts with an active plan, do not improvise a new product design. Verify the conflict in code, preserve existing shipped capabilities, and implement the smallest compatible change that satisfies the plan.
+If repository code conflicts with an active plan, do not improvise a new product design. Verify the conflict in code, preserve existing shipped capabilities, and implement the smallest compatible change that satisfies the plan without violating a higher-level document.
 
 ## Product boundary
 
