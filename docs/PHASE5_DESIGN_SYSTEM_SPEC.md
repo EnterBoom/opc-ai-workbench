@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.3C IMPLEMENTED / TASK INTERACTION CLOSED`
+状态：`PHASE 5.4A AUDITED / REVIEW IMPLEMENTATION READY`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -364,6 +364,21 @@ Projects Task Row已完成`SCAN FIRST → INSPECT → EDIT ON DEMAND`：永久co
 
 Globals精确退役12个完整Task Drawer rules / 14 selector entries / 49 declarations，Light OS退役1/1/1；legacy Task Drawer residue为0。完整implementation、permission、density、visual、CSS retirement与runtime evidence见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.4A Team secondary views contract
+
+五个secondary surface必须保持不同信息对象：Review=`EVIDENCE READING SURFACE`，Tools=`UTILITY LAUNCHER / EXTERNAL CAPABILITY ENTRY`，Knowledge=`RESOURCE INDEX`，Runs=`EXECUTION TRACE / LOG`，Content=`PRODUCT BOUNDARY STATE`。共同语言只包括type、spacing、divider、V5 token、surface discipline和action hierarchy；禁止一套generic Card/List/Page套五页。
+
+Review authority冻结为`observed evidence + submitted record > derived daily/weekly synthesis > AI growth suggestion`。当前源码虽有4个`card dashboard-focus-panel` class，runtime只有growth item仍是完整圆角边界，导致AI建议成为唯一Card。5.4B目标是Review body full-outline/rounded/shadow均为0，Daily成为subtle primary evidence surface，History是document rows，Growth是plain annotation。
+
+Tools当前为6个等权shortcut Card + 1个带shadow external Card，目标为compact utility rows + 1个external capability boundary，整体`7/7/1 → 1/1/0`。Knowledge保持resource rows且visibility不变成status；Runs从per-run Card改trace rows；Content保持克制boundary message。
+
+实施必须拆分：
+
+- `5.4B`只允许Review，新增`app/styles/v5/team-review.css`并仅做bounded presentation class；
+- `5.4C`再处理Tools/Knowledge/Runs/Content，新增`app/styles/v5/team-secondary.css`，Content只允许一个unique root class，其他三页优先CSS-only。
+
+两个V5 owner都必须100% `.team-workspace-app` scoped，bare selector、`!important`、`:has()`、route selector和new token均为0。Team-only legacy arms同commit退役；Personal/Management shared owner保留到Phase 5.5/5.6。完整DOM、winner、card count、snapshot/computed和runtime contract见`docs/PHASE5_SECONDARY_TEAM_VIEWS_AUDIT.md`。
+
 ### No cascade war rules
 
 1. `tokens.css`使用全新V5语义变量，不覆盖旧`--bg/--panel/...`同名变量。
@@ -395,7 +410,7 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3均已关闭。5.3C implementation commit：`9c13800a969429b0748b605f59c81f17b25e6463`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1、Phase 5.2与Phase 5.3均已关闭。5.3C implementation commit：`9c13800a969429b0748b605f59c81f17b25e6463`。Phase 5.4A docs-only contract audit已完成，实施按5.4B Review / 5.4C other secondary views拆分。
 
 Product source modification：`SHARED TASK DRAWER EXTRACTION + BOUNDED PROJECTS URL WIRING / BUSINESS CONTRACT UNCHANGED`。
 
@@ -405,4 +420,4 @@ Phase 5.3C snapshot change：新增16张Projects Drawer/Dialog PNG；定向更�
 
 Verification：`npm test 134/134 PASS`；build PASS；browser `24/24 PASS`；visual连续两次`58 passed / 20 skipped`；6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.3C已完成并关闭。Phase 5.4未开始；本阶段未merge main、未部署阿里云。
+Stop point：Phase 5.4A只读审计已完成。Phase 5.4B implementation未开始且需单独批准；本阶段未merge main、未部署阿里云。

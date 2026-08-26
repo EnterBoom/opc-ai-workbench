@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.3C COMPLETE / TASK INTERACTION CLOSED`
+状态：`PHASE 5.4A COMPLETE / REVIEW IMPLEMENTATION READY`
 
 Primary direction：`Precision Work OS`
 
@@ -59,7 +59,9 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.3A  Projects + Task Interaction Contract Audit           COMPLETE / SPLIT READY
 5.3B  Projects Workspace Canvas                            COMPLETE / PASS
 5.3C  Shared Task Drawer + Team Dialog Presentation        COMPLETE / PASS
-5.4   Review / Tools / Secondary Team Views               NOT STARTED
+5.4A  Review / Tools / Secondary Views Contract Audit     COMPLETE / SPLIT READY
+5.4B  Team Review Evidence Surface                         NOT STARTED / READY
+5.4C  Tools + Knowledge + Runs + Content                   NOT STARTED
 5.5   Personal Workspace Visual Parity                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
@@ -250,6 +252,25 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 - Content/Knowledge/Runs兼容路由只做视觉收口，不改Team IA。
 - Owner/Member surface保持。
 
+### Phase 5.4A contract closure
+
+`docs/PHASE5_SECONDARY_TEAM_VIEWS_AUDIT.md`已完成五个View的完整DOM、data/permission/href freeze、Globals/Light/Company/IA/V5 winner、三档Card Soup、snapshot/computed与runtime coverage审计。
+
+结论：`READY / IMPLEMENTATION SPLIT REQUIRED`。
+
+- Review target=`EVIDENCE READING SURFACE`；权威顺序为observed/submitted evidence > derived daily/weekly synthesis > AI growth suggestion。
+- Current Review不是4张真实Card：4个semantic Card class已由IA flatten，唯一完整圆角边界是AI growth item。5.4B目标为Review body `1/1/0 → 0/0/0`，移除AI的错误升层。
+- Tools target=`UTILITY LAUNCHER`；current `7/7/1`降为`1/1/0`，六个shortcut成为compact rows，external capability独立保留边界。
+- Knowledge=`RESOURCE INDEX`、Runs=`EXECUTION TRACE`、Content=`PRODUCT BOUNDARY STATE`；不增加功能，不统一为generic page/card/list。
+- CSS file split：5.4B `team-review.css`；5.4C `team-secondary.css`。两者100% Team root scoped，`!important`/`:has`/route selector/new token均0。
+- JSX：Review只加stable presentation classes；Content只加一个root class；Tools/Knowledge/Runs CSS-only。
+- Existing direct PNG只有Review与Tools各390/1440。5.4C建议有限新增Knowledge 2、Runs 2、Content mobile 1，共5张；1024由browser/computed保护。
+- Implementation必须保持Today、Projects、Task overlays和全部non-Team baseline diff0。
+
+**PHASE 5.4A STATUS: `COMPLETE / SPLIT READY`**。
+
+**PHASE 5.4B READY: `YES — REVIEW ONLY / SEPARATE APPROVAL REQUIRED`**。
+
 ## 8. Phase 5.5 — Personal Workspace Parity
 
 顺序：Personal Today → Projects → Knowledge → Review → Content/Runs。
@@ -315,11 +336,11 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
 
-Phase 5.3C final visual连续两轮`58 passed / 20 skipped`全绿，current diff 0；#418 recurrence为0。完整记录见`docs/PHASE5_TASK_OVERLAY_IMPLEMENTATION_REVIEW.md`。
+Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Visual隔离worktree首次因缺少当前baseline使用的本机环境而只在Integrations 390/1440出现配置状态diff，未更新snapshot；复用同一只读环境后完整复跑`58 passed / 20 skipped`，54 PNG diff0、6 computed PASS。目标五页三档runtime的pageerror/console/ReferenceError/overflow均0。
 
 ## 14. Stop Point
 
-Phase 5.3到此结束。Shared Task Drawer、Team Dialog presentation与Projects permanent editor removal均已完成；Phase 5.4未开始，必须单独批准。
+Phase 5.4A只读审计已完成。5.4B只允许Team Review且尚未开始，必须单独批准；Tools与其余secondary views保留给后续5.4C。
 
 MAIN MERGE：`NOT EXECUTED`。
 

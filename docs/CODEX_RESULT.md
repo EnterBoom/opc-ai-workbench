@@ -1,5 +1,19 @@
 # Codex Execution Result
 
+## Phase 5.4A — Review / Tools / Secondary Team Views V5 Migration Contract Audit（2026-08-26）
+
+- PHASE 5.4A VERDICT: `READY / IMPLEMENTATION SPLIT REQUIRED`。Branch/base: `codex/opc-visual-system-v5` / `5e2cfee90a25ee00bd19e909a53c5a665a6d49b4`。本轮docs-only/read-only；产品JSX、CSS、tests、snapshots、fixture、actions、backend、database、Migration diff均NONE，未开始implementation、未merge main、未部署阿里云。
+- 新增`docs/PHASE5_SECONDARY_TEAM_VIEWS_AUDIT.md`。完整冻结Review/Tools/Content/Knowledge/Runs共325行源码的DOM、data/algorithm、permission、env、href、ID、empty branch与status/visibility/configuration semantics。
+- Target：Review=`EVIDENCE READING SURFACE`；Tools=`UTILITY LAUNCHER / EXTERNAL CAPABILITY ENTRY`；Knowledge=`RESOURCE INDEX`；Runs=`EXECUTION TRACE / LOG`；Content=`PRODUCT BOUNDARY STATE`。禁止generic Secondary Page/Card/List。
+- Review authority=`observed evidence + submitted record > derived daily/weekly synthesis > AI growth suggestion`。源码有4个Card class但runtime只有growth item是完整圆角边界，当前AI建议反而成为唯一Card。Review Card Soup三档均`1/1/0`，target `0/0/0`。
+- Tools Card Soup三档均`7/7/1`，target `1/1/0`；Knowledge `0/0/0`保持；Runs `1/1/0→0/0/0`；Content `0/0/0`保持。三档nested outline depth最大1，overflow 0。
+- CSS owner：Review跨Globals `11/15/23`、Light `14/20/27`、IA `14/29/34`并有1个`!important`；Tools跨Light `5/6/15`与Company `8/11/20`；Knowledge/Run/Content owner均与Personal或support surface共享。未来必须Team-only same-commit retirement，shared owner保留到Phase 5.5/5.6，不能全局误删。
+- Recommended split：`5.4B Review only`，新`app/styles/v5/team-review.css`；`5.4C Tools + Knowledge + Runs + Content`，新`app/styles/v5/team-secondary.css`。Review只允许bounded presentation classes；Content只允许一个root class；其余CSS-only。所有新selector 100% `.team-workspace-app` scoped，bare/important/has/route/new token均0。
+- Snapshot contract：current 54 PNG / 6 computed。5.4B direct只允许Review 390/1440；5.4C direct只允许Tools 390/1440，并建议新增Knowledge 2、Runs 2、Content mobile 1，共5张。1024由browser/computed保护；Today/Projects/overlays与全部non-Team保持diff0。
+- Runtime coverage gap：Team Content/Knowledge/Runs当前没有repository PNG/browser/computed；Tools没有shortcut pointer或外部launch执行覆盖。未来只保护Tools href/visibility，不真实跳外部服务。
+- Verification：`npm test 134/134 PASS`；`npm run build PASS`；`npm run test:browser 24/24 PASS`。首轮visual在隔离worktree因缺少current baseline使用的本机`.env.local`，仅Integrations 390/1440配置状态不同而为`56 passed / 20 skipped / 2 failed`，未更新snapshot；复用同一只读环境后完整复跑`58 passed / 20 skipped`，54 PNG diff0、6 computed PASS、snapshot update NONE。
+- Audit runtime：五页390/1024/1440真实render，pageerror/console/ReferenceError/horizontal overflow均0。Product/CSS/visual/behavior modification: `NONE`。PHASE 5.4B READY: `YES — REVIEW ONLY / SEPARATE APPROVAL REQUIRED`。
+
 ## Phase 5.3C — Shared Task Drawer + Team-scoped Dialog Presentation（2026-08-26）
 
 - PHASE 5.3C VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `43ecbff3ac9f724b6f7ad7c49e07e2081d819a9c`；implementation commit: `9c13800a969429b0748b605f59c81f17b25e6463`。未merge main、未部署阿里云、未开始Phase 5.4。
