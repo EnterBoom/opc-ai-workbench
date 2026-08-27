@@ -439,6 +439,16 @@ Personal Knowledge 已成为 `HUMAN-CONFIRMED KNOWLEDGE WORKBENCH`。Overview、
 
 Globals最终退役99 rules / 119 selector entries / 304 declarations；Light OS仅split 1个mixed `.knowledge-grid` arm。Knowledge legacy residue为0；仍有真实消费者的app-wide foundation/Dialog/Form owner保留到对应surface migration。最终72 PNG / 6 computed，browser `81/81`，两轮visual均`76 passed / 38 skipped`、diff0。完整证据见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.5D Checkpoint B implemented Personal secondary surfaces
+
+Content、Runs与Review分别落实为`PERSONAL CONTENT WORKFLOW`、`EXECUTION EVIDENCE + CANDIDATE ACCEPTANCE`与`PERSONAL EVIDENCE REVIEW`。三个既有section各只增加一个bounded root hook；Content五阶段与项目交接、Runs四态/native details/显式accept、Review daily/weekly只读builders均保持原业务contract。
+
+`app/styles/v5/personal-secondary.css`为447 lines、68 rules、79 selector entries、226 declarations；79/79 root scoped，bare/`!important`/`:has()`/route-query-href selector/new token均0。Card Soup最终为Content `1/1/0`、Runs `0/0/0`、Review `0/0/0`，maximum outlined nesting 1。
+
+本Checkpoint相对`b26844a`额外从Globals / Light OS / Company Pilot / IA退役`13/5/0/3 rules`、`19/6/0/5 selector entries`与`46/7/0/9 declarations`，`!important` delta均0。Personal Review不再取得旧Team Today/card presentation；`dashboard-panel-heading`与shared foundation因Management等真实消费者`KEEP UNTIL 5.6`。
+
+已有Content 2、Runs 2、Review 3张PNG定向更新，PNG仍72且新增0；三份既有computed JSON只增加`personalRunRow`，computed仍6。Browser新增9个三档supported cases并把Projects browser fixture隔离到test-only copy；`90/90` PASS，supported `#418`/runtime/overflow均0。完整证据仍见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -472,14 +482,16 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5C均已关闭。Phase 5.5D仍在进行：Checkpoint A Personal Knowledge已`COMPLETE / PASS`，Checkpoint B仅`READY / NOT STARTED`并需独立批准。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4、Phase 5.5A–5.5C与Phase 5.5D均已关闭。Phase 5.5D Checkpoint A/B均为`COMPLETE / PASS`；Phase 5.5E为`READY / NOT STARTED`。
 
-Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
 
 Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Projects 1024、expanded Task 390/1440、Edit Dialog 390/1440、closing 1440、done 390共7张；三份Personal computed contract新增有限Project/Task guards。全部untouched baseline diff 0。
 
-Verification：`npm test 148/148 PASS`；build PASS；browser `81/81 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+Phase 5.5D Checkpoint B snapshot change：existing Content 390/1440、Runs 390/1440、Review 390/1024/1440共7张定向更新；新增PNG 0；三份existing Personal computed只增加`personalRunRow`。全部untouched baseline diff 0。
 
-Stop point：Phase 5.5D Checkpoint A已完成；Phase 5.5D仍`IN PROGRESS`，Checkpoint B为`READY / NOT STARTED`。未merge main、未部署阿里云。
+Verification：`npm test 150/150 PASS`；build PASS；browser `90/90 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+
+Stop point：Phase 5.5D已`COMPLETE / PASS`；Phase 5.5E为`READY / NOT STARTED`。未merge main、未部署阿里云。

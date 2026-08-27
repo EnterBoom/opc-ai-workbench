@@ -65,8 +65,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.5A  Personal Parity + Legacy Retirement Contract        COMPLETE / READY
 5.5B  Personal Shell + Today                              COMPLETE / PASS
 5.5C  Personal Projects + Task                            COMPLETE / PASS
-5.5D  Personal Knowledge + Secondary Views                IN PROGRESS / CHECKPOINT A PASS
-5.5E  Personal Closure                                    NOT STARTED
+5.5D  Personal Knowledge + Secondary Views                COMPLETE / PASS
+5.5E  Personal Closure                                    READY / NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
 ```
@@ -361,9 +361,23 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 - 最终72 PNG / 6 computed；unit `148/148`、build PASS、browser `81/81`、visual连续两次`76 passed / 38 skipped`、全部diff0。
 - Supported-product hydration contract PASS；rapid hard-nav intermittent `#418`继续作为`KNOWN NON-PRODUCT FRAMEWORK RELIABILITY DEBT`记录，不视为产品修复。
 
-**PHASE 5.5D STATUS: `IN PROGRESS — CHECKPOINT A COMPLETE / PASS`**。
+**CHECKPOINT A STATUS: `COMPLETE / PASS`**。
 
-**CHECKPOINT B: `READY / NOT STARTED — SEPARATE AUTHORIZATION REQUIRED`**。
+Checkpoint B subsequently received separate authorization and is closed below.
+
+### Phase 5.5D Checkpoint B implementation closure
+
+- `personal-secondary.css`成为Content / Runs / Review唯一root-scoped V5 owner；三个surface分别保持workflow、execution evidence + candidate acceptance、evidence reading grammar。
+- 三个产品View各只增加一个bounded root hook；Content五阶段/项目交接、Runs四态/native details/显式accept Action、Review daily/weekly只读语义全部冻结。
+- CSS实际447 lines / 68 rules / 79 selectors / 226 declarations，79/79 root scoped；bare/important/has/route-query-href/new token均0。
+- Card Soup：Content `1/1/0`、Runs `0/0/0`、Review `0/0/0`，maximum outlined nesting 1。
+- Checkpoint B额外退役Globals `13/19/46`、Light OS `5/6/7`、Company Pilot `0/0/0`、IA `3/5/9` rules/selectors/declarations；important delta均0。
+- 既有Content 2、Runs 2、Review 3张PNG定向更新；最终仍72 PNG / 6 computed，新增PNG 0。三份computed只增加`personalRunRow`。
+- Browser `90/90`，unit `150/150`，build PASS，visual连续两次`76 passed / 38 skipped`、diff0；supported #418/runtime/overflow均0。
+
+**PHASE 5.5D STATUS: `COMPLETE / PASS — ALL PERSONAL MAIN SURFACES V5`**。
+
+**PHASE 5.5E: `READY / NOT STARTED`**。
 
 ## 9. Phase 5.6 — Support Surfaces
 
@@ -413,9 +427,9 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 148/148 PASS。
+- `npm test`: 150/150 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 81/81 PASS。
+- `npm run test:browser`: 90/90 PASS。
 - `npm run test:visual`: 连续两次76 passed / 38 skipped；72 PNG current diff 0；6 computed PASS。
 - Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
@@ -425,7 +439,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B与5.5C已关闭。Phase 5.5D仍在进行，Checkpoint A Personal Knowledge已完成，Checkpoint B仅`READY / NOT STARTED`并等待单独授权。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B、5.5C与5.5D均已关闭；5.5D Checkpoint A/B均`COMPLETE / PASS`。Phase 5.5E为`READY / NOT STARTED`。
 
 MAIN MERGE：`NOT EXECUTED`。
 

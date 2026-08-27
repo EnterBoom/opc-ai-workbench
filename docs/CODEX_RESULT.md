@@ -1,5 +1,17 @@
 # Codex Execution Result
 
+## Phase 5.5D — Checkpoint B / Personal Secondary Views（2026-08-27）
+
+- PHASE 5.5D VERDICT: `PASS`。Checkpoint A=`PASS`；Checkpoint B=`PASS`；Phase 5.5D=`COMPLETE / PASS`；Phase 5.5E=`READY / NOT STARTED`。Branch/base=`codex/opc-visual-system-v5` / `b26844a21a87705e1848477c855f42ff8ec98c0b`；implementation commit=`03bcbc96b7120f8a611714a49222f17704092feb`。未merge main、未部署阿里云。
+- Grammar：Content=`PERSONAL CONTENT WORKFLOW`；Runs=`EXECUTION EVIDENCE + CANDIDATE ACCEPTANCE`；Review=`PERSONAL EVIDENCE REVIEW`。Content五阶段/项目交接、Runs四态/native details/accept Action fields与Review daily/weekly pure builders均保持；`proposed < accepted authority`，Review仍read only。
+- Product source：仅PersonalContentView、PersonalRunsView、PersonalReviewView各增加一个bounded root class。Personal Knowledge/Projects/Task/Today、actions、lib、FormDialog、PendingSubmitButton、TopNav、data/permission/database/Migration diff均`NONE`；business semantics=`UNCHANGED`；temporary product layer=`NONE`。
+- 新`personal-secondary.css`：447 lines / 12,581 bytes / 68 rules / 79 selectors / 226 declarations；79/79 root scoped；bare/important/has/route-query-href/new token均0。Card Soup：Content `1/1/0`、Runs `0/0/0`、Review `0/0/0`；maximum outlined nesting 1。
+- Checkpoint B legacy retirement：Globals `-13 rules / -19 selectors / -46 declarations / important 0`；Light OS `-5/-6/-7/0`；Company Pilot `0/0/0/0`；IA `-3/-5/-9/0`。Personal Review old Team presentation owners=`RETIRED/SPLIT`；`dashboard-panel-heading`与shared foundation因Management等真实消费者`KEEP UNTIL 5.6`。Content/Run legacy由Personal owner收口，Team真实消费者继续由`.team-workspace-app` owner承接。
+- Browser新增9个supported secondary cases，三档验证Content五阶段/交接href、Runs四态/pointer details/accept不提交、Review daily/weekly完整只读surface。`npm run test:browser 90/90 PASS`；supported React #418/pageerror/console/ReferenceError/horizontal overflow均0。
+- Browser preflight发现3312 server把自然日期due notification写回tracked Projects visual fixture，导致Projects family同一未读徽标diff。修复为browser-only output副本并新增静态contract；恢复本轮测试污染后，Projects family 7个冻结visual cases全部diff0，Projects product/snapshot modification=`NONE`。
+- Snapshot：最终`72 PNG / 6 computed`。新增PNG 0；只更新existing Content 390/1440、Runs 390/1440、Review 390/1024/1440共7张；三份existing computed JSON只增加`personalRunRow`。Knowledge、Projects、Today、Task、Team、Management、Settings、Login最终diff0。
+- Verification：`npm test 150/150 PASS`；`npm run build PASS`；browser `90/90 PASS`；visual run #1=`76 passed / 38 skipped, diff0`；visual run #2=`76 passed / 38 skipped, diff0`；human review=`PASS`。完整证据见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
+
 ## Phase 5.5D — Checkpoint A Final Gate / Personal Knowledge（2026-08-27）
 
 - CHECKPOINT A FINAL: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `5ab2db504c6f01fb0a1a9ea32583a4c12107863d`；Knowledge implementation commit: `c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`。Phase 5.5D仍`IN PROGRESS`；Checkpoint B=`READY / NOT STARTED`；Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。
