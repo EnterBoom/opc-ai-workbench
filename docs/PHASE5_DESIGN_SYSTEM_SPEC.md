@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.5 COMPLETE / PERSONAL WORKSPACE V5 CLOSED`
+状态：`PHASE 5.6 IN PROGRESS / 5.6B MANAGEMENT COMPLETE`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -457,6 +457,16 @@ Personal Workspace最终形成one-owner-per-surface：Shell=`personal-shell.css`
 
 普通Personal browser fixture现使用test-only output副本；72 PNG与6 computed前后hash一致、snapshot modification 0。Unit `151/151`、build PASS、browser `90/90`、visual两轮均`76 passed / 38 skipped`且diff0。完整consumer graph、A/B/C/D classification、collision/specificity与deferred table见`docs/PHASE5_PERSONAL_CLOSURE_AUDIT.md`。
 
+### Phase 5.6B implemented Management control room
+
+Management已从Dashboard Card Wall收口为`EVIDENCE-BASED MANAGEMENT CONTROL ROOM`，authority固定为Observed Evidence > Derived Management Summary > AI Recommendation。Attention成为首要介入队列；report compliance、Growth、AI annotation、metric scan、Risk index以及Project/Member/Review evidence继续保持原业务顺序、链接和只读语义。
+
+新增唯一`app/styles/v5/management.css`：858 physical lines / 22,377 bytes / 135 rules / 155 selectors / 430 declarations；155/155 root scoped，bare/important/has/ID/route-query-href/new token均0，maximum specificity=`0,4,1`。三档Card Soup从`15/15/1/depth1`降为`5/5/0/depth1`。
+
+Globals退役67 rules / 82 selectors / 172 declarations，Light OS退役19/35/33，Company Pilot与IA无变化。Management已退出`dashboard-panel-heading`和`panel-index`，但Team Projects/Review、Personal Today与DashboardPlanningBoard仍为真实consumer，最终状态为`SPLIT`。
+
+最终74 PNG / 6 computed；更新existing Management三档PNG，新增populated Management 390/1440两张；全部非Management snapshot diff0。Unit `152/152`、build PASS、browser `93/93`、visual连续两次`78 passed / 39 skipped`，supported #418/runtime/overflow为0。完整证据见`docs/PHASE5_MANAGEMENT_IMPLEMENTATION_REVIEW.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -490,11 +500,11 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5E均已关闭。Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`；Phase 5.6=`READY / NOT STARTED`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5E均已关闭。Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`；Phase 5.6=`IN PROGRESS`，5.6B Management=`COMPLETE / PASS`，5.6C Settings=`READY / NOT STARTED`，5.6D Auth=`NOT STARTED`。
 
-Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS + 5.5E SAFE REVIEW PRESENTATION HOOK RETIREMENT / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS + 5.5E SAFE REVIEW PRESENTATION HOOK RETIREMENT + 5.6B BOUNDED MANAGEMENT PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + ROOT-SCOPED MANAGEMENT OWNER + APPROVED PERSONAL/MANAGEMENT LEGACY RETIREMENT`。
 
 Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Projects 1024、expanded Task 390/1440、Edit Dialog 390/1440、closing 1440、done 390共7张；三份Personal computed contract新增有限Project/Task guards。全部untouched baseline diff 0。
 
@@ -502,6 +512,8 @@ Phase 5.5D Checkpoint B snapshot change：existing Content 390/1440、Runs 390/1
 
 Phase 5.5E snapshot change：`NONE`；72 PNG与6 computed contracts前后SHA-256 manifest一致，Team/Management/Settings/Login diff0。
 
-Verification：`npm test 151/151 PASS`；build PASS；browser `90/90 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+Phase 5.6B snapshot change：existing Management 390/1024/1440三张定向更新；新增populated Management 390/1440两张；三份existing Management computed只更新target object并增加一个`managementMain` guard。全部非Management baseline diff 0。
 
-Stop point：Phase 5.5E已`COMPLETE / PASS`，Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`。Phase 5.6=`READY / NOT STARTED`；未merge main、未部署阿里云。
+Verification：`npm test 152/152 PASS`；build PASS；browser `93/93 PASS`；visual连续两次`78 passed / 39 skipped`；74 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+
+Stop point：Phase 5.6B已`COMPLETE / PASS`。Phase 5.6=`IN PROGRESS`；5.6C Settings=`READY / NOT STARTED`，5.6D Auth=`NOT STARTED`。未merge main、未部署阿里云。
