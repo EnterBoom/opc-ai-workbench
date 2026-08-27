@@ -40,10 +40,10 @@ function TaskLinks({ tasks }) {
 
 function RiskPanel({ index, title, count, children }) {
   return (
-    <section className="card management-panel">
-      <div className="dashboard-panel-heading">
+    <section className="management-risk-group">
+      <div className="management-subsection-heading">
         <div>
-          <span className="panel-index">{index}</span>
+          <span className="management-section-index">{index}</span>
           <h3>{title}</h3>
         </div>
         <span>{count} 项</span>
@@ -91,7 +91,7 @@ export function ManagementDashboard({
           </Link>
         </section>
 
-        <section className="workspace-section" id="attention">
+        <section className="workspace-section management-attention" id="attention">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">00 · Attention</div>
@@ -150,7 +150,7 @@ export function ManagementDashboard({
           </Link>
         </section>
 
-        <section className="workspace-section" id="growth">
+        <section className="workspace-section management-growth-section" id="growth">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">角色成长</div>
@@ -163,7 +163,7 @@ export function ManagementDashboard({
           <div className="management-growth-list">
             {dashboard.growth.length ? (
               dashboard.growth.map((item) => (
-                <article className="growth-track-item" key={item.id}>
+                <article className="management-growth-evidence" key={item.id}>
                   <div>
                     <span>{item.date || "本期"}</span>
                     <h3>{item.name}</h3>
@@ -183,7 +183,7 @@ export function ManagementDashboard({
           </div>
         </section>
 
-        <section className="workspace-section" id="ai-insights">
+        <section className="workspace-section management-ai-section" id="ai-insights">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">00 · AI</div>
@@ -196,12 +196,12 @@ export function ManagementDashboard({
           <div className="management-insight-list">
             {managerInsights.map((insight) => (
               <article
-                className="card management-panel"
+                className="management-ai-insight"
                 key={`${insight.type}-${insight.content}`}
               >
-                <div className="dashboard-panel-heading">
+                <div className="management-subsection-heading">
                   <div>
-                    <span className="panel-index">AI</span>
+                    <span className="management-section-index">AI</span>
                     <h3>{insight.content}</h3>
                   </div>
                   <span>{insight.type}</span>
@@ -255,7 +255,7 @@ export function ManagementDashboard({
           </a>
         </section>
 
-        <section className="workspace-section" id="risks">
+        <section className="workspace-section management-risk-section" id="risks">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">01 · Risk</div>
@@ -321,7 +321,7 @@ export function ManagementDashboard({
           </div>
         </section>
 
-        <section className="workspace-section" id="projects">
+        <section className="workspace-section management-projects-section" id="projects">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">02 · Health</div>
@@ -334,7 +334,7 @@ export function ManagementDashboard({
           <div className="management-project-grid">
             {dashboard.projectHealth.length ? (
               dashboard.projectHealth.map((project) => (
-                <article className="card management-project" key={project.id}>
+                <article className="management-project" key={project.id}>
                   <header>
                     <div>
                       <span className={`status-pill status-${project.status}`}>
@@ -405,7 +405,7 @@ export function ManagementDashboard({
           <div className="management-project-grid">
             {dashboard.projectResults.length ? (
               dashboard.projectResults.map((project) => (
-                <article className="card management-project" key={project.id}>
+                <article className="management-project" key={project.id}>
                   <header>
                     <div>
                       <span className={`status-pill status-${project.status}`}>
@@ -457,7 +457,7 @@ export function ManagementDashboard({
           </div>
         </section>
 
-        <section className="workspace-section" id="members">
+        <section className="workspace-section management-members-section" id="members">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">03 · Scope</div>
@@ -470,7 +470,7 @@ export function ManagementDashboard({
           <div className="management-member-grid">
             {dashboard.members.length ? (
               dashboard.members.map((member) => (
-                <article className="card management-member" key={member.id}>
+                <article className="management-member" key={member.id}>
                   <header>
                     <span className="member-avatar" aria-hidden="true">
                       {member.name.slice(0, 1)}
@@ -510,7 +510,7 @@ export function ManagementDashboard({
           </div>
         </section>
 
-        <section className="workspace-section" id="reviews">
+        <section className="workspace-section management-review-section" id="reviews">
           <div className="section-heading workspace-page-heading">
             <div>
               <div className="eyebrow">04 · Review</div>
@@ -521,10 +521,10 @@ export function ManagementDashboard({
             </div>
           </div>
           <div className="management-review-grid">
-            <section className="card management-panel">
-              <div className="dashboard-panel-heading">
+            <section className="management-review-group management-candidate-group">
+              <div className="management-subsection-heading">
                 <div>
-                  <span className="panel-index">AI</span>
+                  <span className="management-section-index">AI</span>
                   <h3>Codex 候选产物待验收</h3>
                 </div>
                 <span>{risks.proposedRuns.length} 项</span>
@@ -545,10 +545,10 @@ export function ManagementDashboard({
                 <Empty>当前没有待验收候选产物。</Empty>
               )}
             </section>
-            <section className="card management-panel">
-              <div className="dashboard-panel-heading">
+            <section className="management-review-group management-retro-group">
+              <div className="management-subsection-heading">
                 <div>
-                  <span className="panel-index">复</span>
+                  <span className="management-section-index">复</span>
                   <h3>项目复盘</h3>
                 </div>
                 <span>{dashboard.retrospectives.length} 份</span>
@@ -574,10 +574,10 @@ export function ManagementDashboard({
               )}
             </section>
           </div>
-          <section className="card management-panel management-repeated">
-            <div className="dashboard-panel-heading">
+          <section className="management-review-group management-repeated">
+            <div className="management-subsection-heading">
               <div>
-                <span className="panel-index">!</span>
+                <span className="management-section-index">!</span>
                 <h3>反复问题</h3>
               </div>
               <span>{dashboard.repeatedIssues.length} 类</span>

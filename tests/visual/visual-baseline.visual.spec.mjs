@@ -554,6 +554,15 @@ test("Management Dashboard visual baseline", async ({ page }) => {
   await visualSnapshot(page, "management-dashboard.png");
 });
 
+test("Populated Management evidence visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "tablet-1024", "Populated Management evidence covers 390 and 1440");
+  await openAs(page, "token-owner-populated", `/management/${workspaceId}`);
+  await expect(page.locator(".management-attention .management-link-list > a").first()).toBeVisible();
+  await expect(page.locator(".management-candidate-group .management-link-list > a").first()).toBeVisible();
+  await expect(page.locator(".management-repeated")).toContainText("等待测试环境恢复");
+  await visualSnapshot(page, "management-dashboard-populated.png");
+});
+
 test("Personal and Management computed-style contract", async ({ page }) => {
   await openAs(page, "", `${personalBaseURL}/?view=today`);
   const contract = {
@@ -607,11 +616,14 @@ test("Personal and Management computed-style contract", async ({ page }) => {
   contract.managementMetricGrid = await computedStyle(page.locator(".management-metric-grid"), [
     "display", "width", "padding", "grid-template-columns", "overflow",
   ]);
-  contract.managementPanel = await computedStyle(page.locator(".management-panel").first(), [
+  contract.managementPanel = await computedStyle(page.locator(".management-project").first(), [
     "display", "width", "padding", "border-radius", "background-color", "overflow",
   ]);
   contract.managementReportCommand = await computedStyle(page.locator(".management-report-command"), [
     "display", "width", "padding", "grid-template-columns", "border-radius", "background-color",
+  ]);
+  contract.managementMain = await computedStyle(page.locator(".management-attention"), [
+    "display", "width", "padding", "border-radius", "background-color", "overflow",
   ]);
 
   expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchSnapshot("personal-management-computed-styles.json");

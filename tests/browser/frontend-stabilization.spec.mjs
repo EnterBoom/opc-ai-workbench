@@ -451,6 +451,81 @@ test("Team secondary views preserve utility, resource, trace, and boundary contr
   await expectNoOverflow(page, "Team Content should not overflow the viewport");
 });
 
+test("Management preserves evidence authority, read-only drill-down, role access, and V5 density", async ({ page }) => {
+  await openAs(page, "token-owner-populated", `/management/${workspaceId}`);
+  const management = page.locator("main.management-page");
+  await expect(management.getByRole("heading", { name: "浏览器回归团队 管理驾驶舱" })).toBeVisible();
+  for (const heading of [
+    /今天需要管理者介入的/,
+    "证据式成长轨迹",
+    "AI 管理洞察",
+    "需要管理者介入的事项",
+    "项目健康度",
+    "团队项目结果",
+    "成员任务范围",
+    "候选验收与项目复盘",
+  ]) await expect(management.getByRole("heading", { name: heading })).toBeVisible();
+
+  await expect(management.locator(".management-attention .management-link-list > a").first()).toHaveAttribute("href", /view=projects/);
+  await expect(management.locator(".management-risk-group .management-link-list > a").first()).toHaveAttribute("href", /view=projects/);
+  await expect(management.locator(".management-project .management-object-link").first()).toHaveAttribute("href", /view=projects/);
+  await expect(management.locator(".management-candidate-group")).toContainText("候选");
+  await expect(management.locator(".management-candidate-group .management-link-list > a").first()).toHaveAttribute("href", /view=runs/);
+  await expect(management.locator(".management-retro-group")).toContainText("已完成交付清单");
+  await expect(management.locator(".management-repeated")).toContainText("等待测试环境恢复");
+  await expect(management.locator(".workspace-shell form")).toHaveCount(0);
+
+  const cardSoup = await management.locator(".workspace-shell section, .workspace-shell article").evaluateAll((elements) => {
+    const positive = (value) => Number.parseFloat(value) > 0;
+    const outlined = (element) => {
+      const style = getComputedStyle(element);
+      return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].every(positive);
+    };
+    const counts = { visible: 0, fullOutline: 0, rounded: 0, shadow: 0, maxNesting: 0 };
+    for (const element of elements) {
+      if (!element.getClientRects().length) continue;
+      counts.visible += 1;
+      const style = getComputedStyle(element);
+      if (outlined(element)) counts.fullOutline += 1;
+      if ([style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].some(positive)) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      let depth = outlined(element) ? 1 : 0;
+      for (let parent = element.parentElement?.closest("section, article"); parent; parent = parent.parentElement?.closest("section, article")) {
+        if (outlined(parent)) depth += 1;
+      }
+      counts.maxNesting = Math.max(counts.maxNesting, depth);
+    }
+    return counts;
+  });
+  expect(cardSoup.fullOutline).toBeLessThanOrEqual(5);
+  expect(cardSoup.rounded).toBeLessThanOrEqual(5);
+  expect(cardSoup.shadow).toBe(0);
+  expect(cardSoup.maxNesting).toBeLessThanOrEqual(1);
+  await expectNoOverflow(page, "Management should not overflow the active viewport");
+
+  await management.locator(".management-attention .management-link-list > a").first().click();
+  await expect(page).toHaveURL(/view=projects/);
+  await expect(page.locator("main.team-workspace-app")).toBeVisible();
+
+  for (const token of ["token-owner", "token-admin", "token-boss", "token-manager"]) {
+    await openAs(page, token, `/management/${workspaceId}`);
+    await expect(page.locator("main.management-page")).toBeVisible();
+  }
+
+  await openAs(page, "token-boss", `/management/${workspaceId}`);
+  await expect(page.locator(".management-report-command").getByRole("link", { name: "工作协同规则" })).toHaveAttribute("href", `/settings/workflows?team=${workspaceId}`);
+
+  await openAs(page, "token-manager", `/management/${workspaceId}`);
+  await expect(page.locator(".management-report-command").getByRole("link", { name: "查看复盘记录" })).toHaveAttribute("href", `/?team=${workspaceId}&view=review`);
+  await expect(page.locator(".management-member")).toHaveCount(1);
+  await expect(page.locator(".management-member")).toContainText("回归成员");
+
+  await openAs(page, "token-member", `/management/${workspaceId}`);
+  await expect(page.locator("main.management-page")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "当前无法读取团队管理数据" })).toBeVisible();
+  await expect(page.getByText("当前角色无权查看管理驾驶舱")).toBeVisible();
+});
+
 test("owner member and settings pages render their core forms and dialogs", async ({ page }) => {
   await openAs(page, "token-owner", `/settings/members?team=${workspaceId}`);
   await expect(page.getByRole("heading", { name: "团队成员" })).toBeVisible();

@@ -162,7 +162,8 @@ test("Personal secondary views preserve business contracts and retire their old 
     }
   }
   assert.match(globals, /^\.dashboard-panel-heading/m);
-  assert.match(management, /className="dashboard-panel-heading"/);
+  assert.match(management, /className="management-subsection-heading"/);
+  assert.doesNotMatch(management, /className="dashboard-panel-heading"/);
 });
 
 test("browser Personal Projects fixture stays isolated from visual baseline provenance", async () => {

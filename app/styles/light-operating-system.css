@@ -149,11 +149,6 @@ button:active,
   border-color: #c5d1c9;
   box-shadow: var(--shadow-xs);
 }
-.management-panel,
-.management-project,
-.management-member {
-  padding: 18px;
-}
 .dashboard-panel-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid #e6eae5;
@@ -177,8 +172,7 @@ button:active,
   font-size: 13px;
 }
 
-.today-command-surface,
-.management-report-command {
+.today-command-surface {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.9fr);
   align-items: end;
@@ -194,13 +188,11 @@ button:active,
   justify-items: start;
   gap: 8px;
 }
-.today-command-copy h2,
-.management-report-command h2 {
+.today-command-copy h2 {
   font-size: clamp(24px, 3vw, 34px);
   line-height: 1.12;
 }
-.today-command-copy p,
-.management-report-command p {
+.today-command-copy p {
   max-width: 62ch;
   color: var(--subtle);
 }
@@ -315,71 +307,9 @@ button:active,
   font-weight: 700;
 }
 
-.management-hero {
-  padding: 6px 0 18px;
-}
-.management-hero h1 {
-  font-size: clamp(28px, 4vw, 40px);
-}
-.management-report-command {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr) auto;
-  margin: 8px 0 26px;
-}
-.management-metric-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-radius: 12px;
-}
-.management-metric-grid > a {
-  min-height: 104px;
-  padding: 18px;
-}
-.management-metric-grid > a:nth-child(3n) {
-  border-right: 0;
-}
-.management-risk-grid,
-.management-project-grid,
-.management-review-grid {
-  gap: 14px;
-}
-.management-member-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.management-result-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.management-growth-list,
 .growth-track-list {
   display: grid;
   gap: 10px;
-}
-.management-growth-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.growth-track-item {
-  display: grid;
-  gap: 8px;
-  padding: 16px 18px;
-  border: 1px solid #dce2dc;
-  border-radius: 10px;
-  background: #fff;
-}
-.growth-track-item > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.growth-track-item span,
-.growth-track-item small {
-  color: var(--subtle);
-  font-size: 12px;
-}
-.growth-track-item h3 {
-  font-size: 15px;
-}
-.growth-track-item p {
-  font-size: 14px;
 }
 
 input,
@@ -424,15 +354,9 @@ textarea {
     margin-left: 240px;
     margin-right: 20px;
   }
-  .today-command-surface,
-  .management-report-command {
+  .today-command-surface {
     grid-template-columns: 1fr;
     align-items: start;
-  }
-  .management-project-grid,
-  .management-risk-grid,
-  .management-review-grid {
-    grid-template-columns: 1fr;
   }
   .report-time-grid {
     grid-template-columns: 1fr;
@@ -446,8 +370,7 @@ textarea {
     padding-top: 18px;
   }
   .report-settings,
-  .report-action-grid,
-  .management-growth-list {
+  .report-action-grid {
     grid-template-columns: 1fr;
   }
   .member-detail-grid {
@@ -517,8 +440,7 @@ textarea {
   .scope-banner {
     padding: 14px;
   }
-  .today-command-surface,
-  .management-report-command {
+  .today-command-surface {
     padding: 20px 18px;
   }
   .quest-stat-strip {
@@ -533,16 +455,7 @@ textarea {
   .weekday-picker {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .management-metric-grid,
-  .management-member-grid,
   .member-detail-grid {
-    grid-template-columns: 1fr;
-  }
-  .management-metric-grid > a {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .management-result-grid {
     grid-template-columns: 1fr;
   }
   .section-heading h1,

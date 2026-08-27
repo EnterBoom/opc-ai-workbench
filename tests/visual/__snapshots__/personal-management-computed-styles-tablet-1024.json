@@ -92,33 +92,41 @@
     "overflow": "visible"
   },
   "managementShell": {
-    "display": "block",
+    "display": "grid",
     "width": "764px",
     "max-width": "1280px",
-    "padding": "28px 0px 72px",
+    "padding": "28px 0px 48px",
     "overflow-x": "visible"
   },
   "managementMetricGrid": {
     "display": "grid",
     "width": "764px",
     "padding": "0px",
-    "grid-template-columns": "254px 254px 254px",
+    "grid-template-columns": "254.656px 254.672px 254.672px",
     "overflow": "hidden"
   },
   "managementPanel": {
     "display": "block",
     "width": "764px",
-    "padding": "18px",
-    "border-radius": "12px",
-    "background-color": "rgb(252, 253, 249)",
+    "padding": "24px",
+    "border-radius": "10px",
+    "background-color": "rgb(255, 255, 255)",
     "overflow": "visible"
   },
   "managementReportCommand": {
     "display": "grid",
     "width": "764px",
-    "padding": "28px 30px",
-    "grid-template-columns": "702px",
-    "border-radius": "16px",
-    "background-color": "rgb(248, 251, 247)"
+    "padding": "24px 0px",
+    "grid-template-columns": "411.109px 328.891px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)"
+  },
+  "managementMain": {
+    "display": "block",
+    "width": "764px",
+    "padding": "48px 0px 32px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "overflow": "visible"
   }
 }

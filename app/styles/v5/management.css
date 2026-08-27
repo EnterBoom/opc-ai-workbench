@@ -1,0 +1,858 @@
+.management-page {
+  min-width: 0;
+  background: var(--v5-bg-app);
+  color: var(--v5-text-primary);
+}
+
+.management-page > .workspace-shell {
+  display: grid;
+  gap: 0;
+  padding-bottom: var(--v5-space-7);
+}
+
+.management-page .management-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--v5-space-5);
+  margin: 0;
+  padding: var(--v5-space-4) 0 var(--v5-space-5);
+  border-bottom: 1px solid var(--v5-border-strong);
+}
+
+.management-page .management-hero > div {
+  min-width: 0;
+}
+
+.management-page .management-hero .eyebrow {
+  margin-bottom: var(--v5-space-2);
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+}
+
+.management-page .management-hero h1 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h1-size);
+  font-weight: var(--v5-type-h1-weight);
+  line-height: var(--v5-type-h1-leading);
+}
+
+.management-page .management-hero p {
+  max-width: 72ch;
+  margin: var(--v5-space-2) 0 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.management-page .workspace-section {
+  margin: 0;
+  padding: var(--v5-space-6) 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .workspace-page-heading {
+  margin: 0 0 var(--v5-space-5);
+}
+
+.management-page .workspace-page-heading h2 {
+  margin: var(--v5-space-1) 0 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h2-size);
+  font-weight: var(--v5-type-h2-weight);
+  line-height: var(--v5-type-h2-leading);
+}
+
+.management-page .workspace-page-heading .eyebrow {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+}
+
+.management-page .workspace-page-heading .section-note {
+  margin-top: var(--v5-space-2);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-attention {
+  position: relative;
+  padding-top: var(--v5-space-7);
+  border-bottom-color: var(--v5-border-strong);
+}
+
+.management-page .management-attention::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 3px;
+  background: var(--v5-status-danger);
+  content: "";
+}
+
+.management-page .management-attention .workspace-page-heading h2 {
+  max-width: 24ch;
+  font-size: var(--v5-type-display-size);
+  font-weight: var(--v5-type-display-weight);
+  line-height: var(--v5-type-display-leading);
+}
+
+.management-page .management-link-list {
+  display: grid;
+}
+
+.management-page .management-link-list > a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+  padding: var(--v5-space-3) 0;
+  border-top: 1px solid var(--v5-border-subtle);
+  color: var(--v5-text-primary);
+}
+
+.management-page .management-link-list > a:last-child {
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-link-list > a:hover,
+.management-page .management-link-list > a:focus-visible {
+  background: var(--v5-bg-selected);
+}
+
+.management-page .management-link-list > a > span {
+  display: grid;
+  min-width: 0;
+  gap: var(--v5-space-1);
+}
+
+.management-page .management-link-list strong,
+.management-page .management-link-list small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.management-page .management-link-list strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+}
+
+.management-page .management-link-list small {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-link-list b {
+  flex: 0 0 auto;
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+.management-page .management-attention .management-link-list > a {
+  padding-left: var(--v5-space-4);
+  border-left: 3px solid var(--v5-status-danger);
+}
+
+.management-page .management-report-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr) auto;
+  align-items: center;
+  gap: var(--v5-space-5);
+  margin: 0;
+  padding: var(--v5-space-5) 0;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.management-page .management-report-command .quest-kicker {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+.management-page .management-report-command h2 {
+  margin: var(--v5-space-1) 0 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h2-size);
+  font-weight: var(--v5-type-h2-weight);
+  line-height: var(--v5-type-h2-leading);
+}
+
+.management-page .management-report-command p {
+  max-width: 62ch;
+  margin: var(--v5-space-2) 0 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-report-command .quest-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.management-page .management-report-command .quest-stat-strip > span {
+  display: grid;
+  gap: var(--v5-space-1);
+  min-width: 0;
+  padding: var(--v5-space-2) var(--v5-space-4);
+  border: 0;
+  border-left: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-report-command .quest-stat-strip small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.management-page .management-report-command .quest-stat-strip strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-metric-size);
+  font-weight: var(--v5-type-metric-weight);
+  line-height: var(--v5-type-metric-leading);
+}
+
+.management-page .management-growth-list {
+  display: grid;
+}
+
+.management-page .management-growth-evidence {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.28fr) minmax(220px, 0.72fr) minmax(180px, 0.5fr);
+  gap: var(--v5-space-4);
+  align-items: start;
+  padding: var(--v5-space-4) 0;
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-growth-evidence:last-child {
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-growth-evidence > div {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.management-page .management-growth-evidence span,
+.management-page .management-growth-evidence small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-growth-evidence h3,
+.management-page .management-growth-evidence p {
+  margin: 0;
+}
+
+.management-page .management-growth-evidence h3 {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.management-page .management-growth-evidence p {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.management-page .management-ai-section {
+  padding-block: var(--v5-space-5);
+  background: var(--v5-bg-subtle);
+}
+
+.management-page .management-ai-section > .workspace-page-heading,
+.management-page .management-ai-section > .management-insight-list {
+  margin-inline: var(--v5-space-5);
+}
+
+.management-page .management-insight-list {
+  display: grid;
+}
+
+.management-page .management-ai-insight {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-4) 0;
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.management-page .management-subsection-heading,
+.management-page .management-subsection-heading > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v5-space-2);
+}
+
+.management-page .management-subsection-heading {
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.management-page .management-subsection-heading h3 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.management-page .management-subsection-heading > span {
+  flex: 0 0 auto;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-section-index {
+  display: inline;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+}
+
+.management-page .management-ai-insight .management-subsection-heading h3 {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+}
+
+.management-page .management-ai-insight .management-definition {
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow: hidden;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-strong);
+  border-radius: 0;
+  background: var(--v5-bg-canvas);
+}
+
+.management-page .management-metric-grid > a {
+  display: grid;
+  min-width: 0;
+  gap: var(--v5-space-1);
+  min-height: 112px;
+  padding: var(--v5-space-4);
+  border: 0;
+  border-right: 1px solid var(--v5-border-subtle);
+  color: var(--v5-text-primary);
+}
+
+.management-page .management-metric-grid > a:last-child {
+  border-right: 0;
+}
+
+.management-page .management-metric-grid > a:hover,
+.management-page .management-metric-grid > a:focus-visible {
+  background: var(--v5-bg-selected);
+}
+
+.management-page .management-metric-grid span,
+.management-page .management-metric-grid small {
+  overflow: hidden;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.management-page .management-metric-grid strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-metric-size);
+  font-weight: var(--v5-type-metric-weight);
+  line-height: var(--v5-type-metric-leading);
+  font-variant-numeric: tabular-nums;
+}
+
+.management-page .management-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--v5-space-6);
+}
+
+.management-page .management-risk-group {
+  min-width: 0;
+  padding: var(--v5-space-4) 0 var(--v5-space-5);
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.management-page .management-risk-group .management-subsection-heading {
+  margin-bottom: var(--v5-space-3);
+}
+
+.management-page .management-empty {
+  min-height: 0;
+  margin: 0;
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+  text-align: left;
+}
+
+.management-page .management-attention .management-empty {
+  padding-left: var(--v5-space-4);
+  border-left: 3px solid var(--v5-status-success);
+}
+
+.management-page .management-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v5-space-4);
+}
+
+.management-page .management-project-grid > .management-empty,
+.management-page .management-member-grid > .management-empty {
+  grid-column: 1 / -1;
+}
+
+.management-page .management-projects-section > .workspace-page-heading:not(:first-child) {
+  margin-top: var(--v5-space-7);
+  padding-top: var(--v5-space-6);
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.management-page .management-project {
+  min-width: 0;
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-elevated);
+  box-shadow: none;
+}
+
+.management-page .management-project > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+}
+
+.management-page .management-project h3 {
+  margin: var(--v5-space-2) 0 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.management-page .management-project time {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+  white-space: nowrap;
+}
+
+.management-page .management-project > p {
+  min-height: 0;
+  margin: var(--v5-space-3) 0 var(--v5-space-4);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.management-page .management-result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+}
+
+.management-page .management-result-grid > span {
+  display: grid;
+  gap: var(--v5-space-1);
+  min-width: 0;
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border: 0;
+  border-left: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-result-grid > span:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.management-page .management-result-grid small,
+.management-page .management-result-grid em {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  font-style: normal;
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-result-grid strong {
+  overflow: hidden;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 650;
+  line-height: var(--v5-type-body-leading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.management-page .management-object-link {
+  display: inline-block;
+  margin-top: var(--v5-space-4);
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+.management-page .management-member-grid {
+  display: grid;
+}
+
+.management-page .management-member {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.45fr) minmax(300px, 0.85fr) minmax(160px, 0.4fr);
+  gap: var(--v5-space-5);
+  min-width: 0;
+  align-items: center;
+  padding: var(--v5-space-4) 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  background: transparent;
+  box-shadow: none;
+}
+
+.management-page .management-member:first-child {
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.management-page .management-member > header {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-space-3);
+}
+
+.management-page .management-member h3 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.management-page .management-member header small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.management-page .management-member-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 0;
+}
+
+.management-page .management-member-stats > span {
+  display: grid;
+  gap: var(--v5-space-1);
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border-left: 1px solid var(--v5-border-subtle);
+  text-align: left;
+}
+
+.management-page .management-member-stats strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+  font-variant-numeric: tabular-nums;
+}
+
+.management-page .management-member-stats small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.management-page .management-member details summary {
+  cursor: pointer;
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+.management-page .management-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v5-space-6);
+}
+
+.management-page .management-review-group {
+  min-width: 0;
+  padding: var(--v5-space-4) 0;
+  border-top: 1px solid var(--v5-border-strong);
+}
+
+.management-page .management-review-group .management-subsection-heading {
+  margin-bottom: var(--v5-space-3);
+}
+
+.management-page .management-candidate-group {
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-elevated);
+}
+
+.management-page .management-retro-list,
+.management-page .management-issue-list {
+  display: grid;
+}
+
+.management-page .management-retro-list article,
+.management-page .management-issue-list > article {
+  padding: var(--v5-space-3) 0;
+  border: 0;
+  border-top: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+}
+
+.management-page .management-retro-list h4 {
+  margin: 0 0 var(--v5-space-1);
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+}
+
+.management-page .management-retro-list p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 var(--v5-space-1);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.management-page .management-retro-list small,
+.management-page .management-definition {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.management-page .management-repeated {
+  margin-top: var(--v5-space-6);
+}
+
+.management-page .management-definition {
+  margin: 0 0 var(--v5-space-3);
+}
+
+.management-page .management-issue-list > article > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-3);
+}
+
+.management-page .management-issue-list > article > header span {
+  color: var(--v5-status-danger);
+  font-size: var(--v5-type-small-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+@media (max-width: 1100px) {
+  .management-page .management-report-command {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  }
+
+  .management-page .management-report-command > .button {
+    justify-self: start;
+  }
+
+  .management-page .management-metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .management-page .management-metric-grid > a:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .management-page .management-metric-grid > a:nth-child(-n + 3) {
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .management-page .management-growth-evidence {
+    grid-template-columns: minmax(130px, 0.35fr) minmax(0, 1fr);
+  }
+
+  .management-page .management-ai-insight {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .management-page .management-ai-insight .management-definition:last-child {
+    grid-column: 2;
+  }
+
+  .management-page .management-project-grid,
+  .management-page .management-risk-grid,
+  .management-page .management-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .management-page .management-member {
+    grid-template-columns: minmax(170px, 0.45fr) minmax(0, 1fr);
+  }
+
+  .management-page .management-member details {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .management-page > .workspace-shell {
+    padding-bottom: var(--v5-space-6);
+  }
+
+  .management-page .management-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-top: var(--v5-space-2);
+  }
+
+  .management-page .management-hero h1 {
+    font-size: var(--v5-type-h2-size);
+    line-height: var(--v5-type-h2-leading);
+  }
+
+  .management-page .workspace-section {
+    padding-block: var(--v5-space-5);
+  }
+
+  .management-page .management-attention {
+    padding-top: var(--v5-space-6);
+  }
+
+  .management-page .management-attention .workspace-page-heading h2 {
+    font-size: var(--v5-type-h1-size);
+    line-height: var(--v5-type-h1-leading);
+  }
+
+  .management-page .management-report-command {
+    grid-template-columns: 1fr;
+    gap: var(--v5-space-4);
+    padding: var(--v5-space-5) 0;
+  }
+
+  .management-page .management-report-command .quest-stat-strip > span:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .management-page .management-growth-evidence,
+  .management-page .management-ai-insight,
+  .management-page .management-member {
+    grid-template-columns: 1fr;
+  }
+
+  .management-page .management-ai-section > .workspace-page-heading,
+  .management-page .management-ai-section > .management-insight-list {
+    margin-inline: var(--v5-space-4);
+  }
+
+  .management-page .management-ai-insight .management-definition:last-child {
+    grid-column: auto;
+  }
+
+  .management-page .management-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .management-page .management-metric-grid > a:nth-child(3n) {
+    border-right: 1px solid var(--v5-border-subtle);
+  }
+
+  .management-page .management-metric-grid > a:nth-child(even) {
+    border-right: 0;
+  }
+
+  .management-page .management-metric-grid > a:nth-child(-n + 4) {
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .management-page .management-risk-grid,
+  .management-page .management-project-grid,
+  .management-page .management-review-grid {
+    gap: var(--v5-space-4);
+  }
+
+  .management-page .management-project {
+    padding: var(--v5-space-4);
+  }
+
+  .management-page .management-project > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .management-page .management-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .management-page .management-result-grid > span:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .management-page .management-result-grid > span:nth-child(n + 3) {
+    margin-top: var(--v5-space-3);
+    padding-top: var(--v5-space-3);
+    border-top: 1px solid var(--v5-border-subtle);
+  }
+
+  .management-page .management-member-stats > span:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .management-page .management-candidate-group {
+    padding: var(--v5-space-4);
+  }
+}
