@@ -1,5 +1,15 @@
 # Codex Execution Result
 
+## Phase 5.5D — Checkpoint A Final Gate / Personal Knowledge（2026-08-27）
+
+- CHECKPOINT A FINAL: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `5ab2db504c6f01fb0a1a9ea32583a4c12107863d`；Knowledge implementation commit: `c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`。Phase 5.5D仍`IN PROGRESS`；Checkpoint B=`READY / NOT STARTED`；Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。
+- Knowledge=`HUMAN-CONFIRMED KNOWLEDGE WORKBENCH`，Human > AI PASS。11 forms、5 FormDialog、11 action occurrences / 9 unique actions保持；AI Proposal、Intake、Question answer、Document revision与Distillation apply均保留显式human confirmation边界。Actions、lib business、database、Migration与冻结Personal secondary sources diff均NONE。
+- 新`personal-knowledge.css`实际为674 lines / 99 rules / 130 selectors / 343 declarations；130/130 root scoped，bare/important/has/route-href/new token均0。Card Soup：Overview、Organize/Distill、Document Review均`1/1/0`，maximum outlined nesting 1。
+- Globals最终退役99 rules / 119 selector entries / 304 declarations；Light OS split 1个mixed `.knowledge-grid` arm；Company Pilot/IA NONE。Knowledge legacy residue 0；app-wide foundation/Dialog/Form shared owners因真实消费者保留到对应surface migration。
+- Supported-product hydration contract在独立test-only commit `5ab2db5`关闭；11 routes、三档33/33 direct matrix、real Link、Today→Intakes、reload与pointer interaction PASS，React #418/pageerror/console/ReferenceError/overflow均0。Rapid hard-nav intermittent #418继续分类为`KNOWN NON-PRODUCT FRAMEWORK RELIABILITY DEBT`，不是产品Bug修复。
+- Snapshot modification in final gate: `0`。最终72 PNG / 6 computed；Projects family、Today/Task、Content/Runs/Review、Team、Management/Settings/Login全部diff0；visual run #1/#2均`76 passed / 38 skipped`；human review PASS。
+- Verification：`npm test 148/148 PASS`；`npm run build PASS`；`npm run test:browser 81/81 PASS`；runtime/overflow 0。Product source=`BOUNDED KNOWLEDGE PRESENTATION ONLY`；business semantics unchanged；temporary product layer/new tech debt=`NONE`。完整证据见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
+
 ## Phase 5.5D Checkpoint A Blocker — Personal Knowledge Browser Contract Decomposition（2026-08-27）
 
 - BROWSER CONTRACT VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `a90efb8ee5afd4db0304c39fed671dc0cbc8cff2`。Supported Product Hydration=`PASS`；Checkpoint A=`READY TO RESUME / NOT YET PASSED`；Checkpoint B/Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。

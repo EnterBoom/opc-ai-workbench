@@ -65,7 +65,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.5A  Personal Parity + Legacy Retirement Contract        COMPLETE / READY
 5.5B  Personal Shell + Today                              COMPLETE / PASS
 5.5C  Personal Projects + Task                            COMPLETE / PASS
-5.5D  Personal Knowledge + Secondary Views                NOT STARTED
+5.5D  Personal Knowledge + Secondary Views                IN PROGRESS / CHECKPOINT A PASS
 5.5E  Personal Closure                                    NOT STARTED
 5.6   Settings / Management / Login                       NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
@@ -352,7 +352,18 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 **PHASE 5.5C STATUS: `COMPLETE / PASS — PERSONAL PROJECT WORKSPACE READY`**。
 
-**PHASE 5.5D READY: `YES — SEPARATE APPROVAL REQUIRED / NOT STARTED`**。
+### Phase 5.5D Checkpoint A implementation closure
+
+- Personal Knowledge已成为`HUMAN-CONFIRMED KNOWLEDGE WORKBENCH`；11 forms、5 FormDialog与11 action occurrences / 9 unique actions保持，AI proposal/intake/revision均不等于confirmed truth。
+- `personal-knowledge.css`为674 lines / 99 rules / 130 selectors / 343 declarations，130/130 root scoped；bare/important/has/route-href/new token均0。
+- Overview、Organize/Distill与Document Review最终Card Soup均`1/1/0`，outlined nesting最大1；390 overflow 0。
+- Globals退役99 rules / 119 selectors / 304 declarations；Light OS split 1个mixed arm；Knowledge legacy residue 0。
+- 最终72 PNG / 6 computed；unit `148/148`、build PASS、browser `81/81`、visual连续两次`76 passed / 38 skipped`、全部diff0。
+- Supported-product hydration contract PASS；rapid hard-nav intermittent `#418`继续作为`KNOWN NON-PRODUCT FRAMEWORK RELIABILITY DEBT`记录，不视为产品修复。
+
+**PHASE 5.5D STATUS: `IN PROGRESS — CHECKPOINT A COMPLETE / PASS`**。
+
+**CHECKPOINT B: `READY / NOT STARTED — SEPARATE AUTHORIZATION REQUIRED`**。
 
 ## 9. Phase 5.6 — Support Surfaces
 
@@ -402,10 +413,10 @@ Implementation closure：新`app/styles/v5/team-projects.css`为100% Team-root s
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 143/143 PASS。
+- `npm test`: 148/148 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 36/36 PASS。
-- `npm run test:visual`: 连续两次72 passed / 30 skipped；68 PNG current diff 0；6 computed PASS。
+- `npm run test:browser`: 81/81 PASS。
+- `npm run test:visual`: 连续两次76 passed / 38 skipped；72 PNG current diff 0；6 computed PASS。
 - Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
@@ -414,7 +425,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B与5.5C已关闭；下一阶段为单独审批的5.5D Personal Knowledge + secondary views，implementation尚未开始。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B与5.5C已关闭。Phase 5.5D仍在进行，Checkpoint A Personal Knowledge已完成，Checkpoint B仅`READY / NOT STARTED`并等待单独授权。
 
 MAIN MERGE：`NOT EXECUTED`。
 

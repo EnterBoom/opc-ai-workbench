@@ -110,18 +110,18 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Phase 5.5A Personal Workspace V5 Parity + Legacy Retirement Contract Audit: `COMPLETE / PASS`.
 - Phase 5.5B Personal Shell + Today: `COMPLETE / PASS` at implementation commit `c893616600b4c630ff6c5884e7379732d1bbf03a`.
 - Phase 5.5C Personal Projects + Task: `COMPLETE / PASS` at implementation commit `8741844ead4dcbf3420dc5729e74b9426673c049`.
-- Personal now has additive `.personal-workspace-app` and root-scoped `personal-shell.css`, `personal-today.css` and `personal-projects.css`. Projects retains all four lifecycle scopes; the rich Personal Task remains native-details based and independent from Team Drawer. Knowledge/Content/Runs/Review remain frozen for later slices.
-- Phase 5.5D readiness: `YES — PERSONAL KNOWLEDGE + SECONDARY VIEWS / SEPARATE APPROVAL REQUIRED`; implementation has not started.
+- Personal now has additive `.personal-workspace-app` and root-scoped `personal-shell.css`, `personal-today.css`, `personal-projects.css` and `personal-knowledge.css`. Projects retains all four lifecycle scopes; the rich Personal Task remains native-details based and independent from Team Drawer. Knowledge is a human-confirmed workbench; Content/Runs/Review remain frozen.
+- Phase 5.5D: `IN PROGRESS`; Checkpoint A Personal Knowledge is `COMPLETE / PASS` at implementation commit `c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`. Checkpoint B is `READY / NOT STARTED` and requires separate authorization.
 - Current development regression baseline:
-  - `npm test`: `143/143 PASS`;
+  - `npm test`: `148/148 PASS`;
   - build: `PASS`;
-  - browser: `36/36 PASS`;
-  - visual: `72 passed / 30 skipped` on two consecutive full runs;
-  - PNG: `68`;
+  - browser: `81/81 PASS`;
+  - visual: `76 passed / 38 skipped` on two consecutive full runs;
+  - PNG: `72`;
   - computed contracts: `6`;
   - runtime errors: `0`.
 - Phase 5.5A re-verification: unit `138/138`, build PASS, browser `30/30`, visual `63 passed / 24 skipped`, all 59 PNG and 6 computed contracts diff 0; 42 Personal viewport × route/mode read-only runtime checks had 0 pageerror/console/ReferenceError/hydration/overflow.
-- Phase 5.5B–5.5C changed only approved Personal presentation owners/hooks, regression fixtures/tests and target snapshots. Product behavior, PersonalTaskCard source, data, actions, permissions, migrations and frozen non-Personal surfaces are unchanged.
+- Phase 5.5B–5.5D Checkpoint A changed only approved Personal presentation owners/hooks, regression fixtures/tests, target snapshots and safe legacy retirement. Product behavior, data, actions, permissions, migrations and frozen secondary/non-Personal surfaces are unchanged.
 - `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.
 
 ## Project-wide release rule

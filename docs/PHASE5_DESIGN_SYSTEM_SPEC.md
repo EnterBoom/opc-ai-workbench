@@ -431,6 +431,14 @@ PersonalProjectsView只增加`.personal-projects-workspace`与`.personal-project
 
 Globals精确退役41 rules / 49 selector entries / 130 declarations及1个`!important`。Timeline与generic Task base仍有Personal Today真实消费者，因此按`KEEP` / `SPLIT`处理，不做破坏性清理。新增独立Personal Projects deterministic fixture，不污染Today；新增7张PNG，最终68 PNG / 6 computed，连续两次visual full run diff0。完整证据见`docs/PHASE5_PERSONAL_PROJECTS_TASK_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.5D Checkpoint A implemented Personal Knowledge
+
+Personal Knowledge 已成为 `HUMAN-CONFIRMED KNOWLEDGE WORKBENCH`。Overview、Organize、Distill、Questions、Documents与Intakes继续保持原路由、表单、Action与human confirmation语义；11 forms、5 FormDialog、11 action occurrences / 9 unique actions保持。AI Proposal、Intake、Question answer与Document revision均不会自动取得confirmed authority。
+
+`app/styles/v5/personal-knowledge.css`为674 lines、99 rules、130 selector entries、343 declarations；130/130 root scoped，bare/`!important`/`:has()`/route-href selector/new token均0。Overview、Organize/Distill、Document Review最终均为`1/1/0` Card Soup，maximum outlined nesting 1。
+
+Globals最终退役99 rules / 119 selector entries / 304 declarations；Light OS仅split 1个mixed `.knowledge-grid` arm。Knowledge legacy residue为0；仍有真实消费者的app-wide foundation/Dialog/Form owner保留到对应surface migration。最终72 PNG / 6 computed，browser `81/81`，两轮visual均`76 passed / 38 skipped`、diff0。完整证据见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -464,14 +472,14 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5C均已关闭。Team main surfaces、Personal Shell + Today及Personal Projects + Task已完成当前V5 migration；5.5D只对Personal Knowledge + secondary views开放，且仍需独立批准。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5C均已关闭。Phase 5.5D仍在进行：Checkpoint A Personal Knowledge已`COMPLETE / PASS`，Checkpoint B仅`READY / NOT STARTED`并需独立批准。
 
-Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
 
 Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Projects 1024、expanded Task 390/1440、Edit Dialog 390/1440、closing 1440、done 390共7张；三份Personal computed contract新增有限Project/Task guards。全部untouched baseline diff 0。
 
-Verification：`npm test 143/143 PASS`；build PASS；browser `36/36 PASS`；visual连续两次`72 passed / 30 skipped`；68 PNG与6 computed contracts PASS；final runtime/console/ReferenceError/horizontal overflow均为0。
+Verification：`npm test 148/148 PASS`；build PASS；browser `81/81 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
 
-Stop point：Phase 5.5C已关闭；下一步是独立审批的5.5D Personal Knowledge + secondary views，尚未实施；未merge main、未部署阿里云。
+Stop point：Phase 5.5D Checkpoint A已完成；Phase 5.5D仍`IN PROGRESS`，Checkpoint B为`READY / NOT STARTED`。未merge main、未部署阿里云。
