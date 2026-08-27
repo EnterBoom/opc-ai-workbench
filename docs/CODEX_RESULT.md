@@ -1,5 +1,16 @@
 # Codex Execution Result
 
+## Visual Baseline Provenance + Personal Projects Family Repair（2026-08-27）
+
+- VISUAL BASELINE INTEGRITY VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `06a7a1f35c41262750a68e52bea5f022f9c45e67`。Root cause `C — stale/wrong stored baseline` confirmed；contributing gap `B — build provenance not enforced` resolved。Checkpoint A=`READY TO RETRY`；Checkpoint B/Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。
+- 新增repository-owned `scripts/ensure-visual-build.mjs`，以稳定排序的path+bytes覆盖package/lock、Next/config及`app/components/lib/public/src`，生成source/build-env/composite SHA-256；marker仅在成功build后写入`.next/.opc-visual-build-provenance.json`，不记录credential、git SHA或mtime。missing/corrupt/mismatch均rebuild，match才reuse。
+- `npm run test:visual`与`npm run test:browser`均受guard保护；canonical build/test环境显式覆盖本机`NEXT_PUBLIC_*`与secret/API-key输入，只使用非敏感fixture placeholders。由此消除clean worktree下Integrations对本机`.env.local`的隐性依赖；Integrations snapshots未修改、最终diff0。
+- 新增4 tests覆盖missing marker、matching reuse、source-byte mismatch与corrupt marker。临时fixture内完成stale-source proof，未修改产品源码。
+- Fresh canonical no-update gate严格为`64 passed / 30 skipped / 8 failed`：只命中Personal Projects family 8张；其他60 PNG diff0、6 computed PASS。人工逐一检查old/new/diff后仅更新failure manifest中的8张；PNG保持68，新增/删除0。
+- 8张变化仅为已提交final CSS的divider-led schedule advisory、compact Project edit button及其在Dialog遮罩下的自然显现。Product JSX/JS、CSS、Action、data/permission/business semantics、database/Migration modification=`NONE`。
+- Verification：`npm test 147/147 PASS`；`npm run build PASS`；`npm run test:browser 36/36 PASS`；最终fail-fast连续3轮`npm run test:visual`均`72 passed / 30 skipped`、68 PNG与6 computed diff0；390/1024/1440、390 Task Drawer pointer、pageerror/console/ReferenceError/overflow均PASS/0。
+- 一次中间attempt在390 computed contract的Today→Projects hard navigation捕获既有intermittent React `#418`；未retry/suppress/计为PASS，保留trace并重置连续计数。其后新的fail-fast三轮全绿；无因flake修改产品/test/snapshot/fixture。完整证据见`docs/PHASE5_VISUAL_BASELINE_REPAIR.md`。
+
 ## Phase 5.5C — Personal Projects + Personal Task V5 migration（2026-08-26）
 
 - PHASE 5.5C VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `8a1ae4b37bb4ae6ec2f496850f6656e0f19c8c91`；implementation commit: `8741844ead4dcbf3420dc5729e74b9426673c049`。未merge main、未部署阿里云、未开始5.5D。
