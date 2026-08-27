@@ -595,6 +595,11 @@ test("Personal and Management computed-style contract", async ({ page }) => {
     "display", "width", "padding", "grid-template-columns", "border-radius", "background-color", "overflow",
   ]);
 
+  await openAs(page, "", `${personalBaseURL}/?view=runs`);
+  contract.personalRunRow = await computedStyle(page.locator(".personal-runs-evidence .run-card").first(), [
+    "display", "width", "padding", "border-radius", "background-color", "font-size", "overflow",
+  ]);
+
   await openAs(page, "token-owner", `/management/${workspaceId}`);
   contract.managementShell = await computedStyle(page.locator(".workspace-shell"), [
     "display", "width", "max-width", "padding", "overflow-x",

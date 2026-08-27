@@ -82,6 +82,15 @@
     "background-color": "rgb(251, 252, 249)",
     "overflow": "hidden"
   },
+  "personalRunRow": {
+    "display": "grid",
+    "width": "764px",
+    "padding": "16px 0px",
+    "border-radius": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "14px",
+    "overflow": "visible"
+  },
   "managementShell": {
     "display": "block",
     "width": "764px",

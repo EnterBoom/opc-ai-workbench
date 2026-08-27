@@ -5,7 +5,7 @@ export function PersonalReviewView({ state }) {
   const weekly = buildWeeklyReview(state);
 
   return (
-    <section id="review" className="workspace-section">
+    <section id="review" className="workspace-section personal-review-workspace">
       <div className="section-heading">
         <div>
           <div className="eyebrow">工作证据</div>

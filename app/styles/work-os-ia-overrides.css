@@ -13,26 +13,6 @@
   gap: 12px;
 }
 
-.team-today-grid {
-  gap: 0 22px;
-  border-top: 1px solid #dce2dc;
-}
-
-.team-today-grid > .dashboard-focus-panel,
-.team-today-grid > .quest-lane {
-  padding: 20px 0 24px;
-  border: 0;
-  border-bottom: 1px solid #e3e7e3;
-  border-radius: 0;
-  background: transparent;
-}
-
-.team-today-grid > .dashboard-focus-panel:hover,
-.team-today-grid > .quest-lane:hover {
-  border-color: #d3dbd5;
-  box-shadow: none;
-}
-
 .workflow-rule-list,
 .workflow-binding-list {
   display: grid;

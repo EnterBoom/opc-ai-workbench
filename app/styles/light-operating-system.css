@@ -239,25 +239,13 @@ button:active,
   font-variant-numeric: tabular-nums;
 }
 
-.team-today-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-}
-.team-today-grid > .dashboard-focus-panel {
-  grid-column: span 6;
-}
-.team-today-grid > .quest-lane {
-  grid-column: span 4;
-}
 .ai-today-tip {
   margin: 18px 0 14px;
   padding: 18px 20px;
   border-left: 4px solid var(--accent);
   background: #f8fbf7;
 }
-.report-feed,
-.run-list {
+.report-feed {
   gap: 14px;
 }
 .team-collaboration-summary {
@@ -442,9 +430,6 @@ textarea {
     grid-template-columns: 1fr;
     align-items: start;
   }
-  .team-today-grid > .quest-lane {
-    grid-column: span 6;
-  }
   .management-project-grid,
   .management-risk-grid,
   .management-review-grid {
@@ -460,9 +445,6 @@ textarea {
     width: min(100% - 32px, 1280px);
     margin: 0 auto;
     padding-top: 18px;
-  }
-  .team-today-grid > .dashboard-focus-panel {
-    grid-column: 1 / -1;
   }
   .report-settings,
   .report-action-grid,

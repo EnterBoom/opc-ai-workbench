@@ -7,7 +7,7 @@ export function PersonalRunsView({ focusRunId, hidden, newTaskHref, runs, tasks,
   return (
     <section
       id="runs"
-      className="workspace-section"
+      className="workspace-section personal-runs-evidence"
       hidden={hidden}
     >
       <div className="section-heading workspace-page-heading">

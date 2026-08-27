@@ -1149,8 +1149,7 @@ summary:focus-visible {
 }
 
 .task-stack,
-.project-list,
-.run-list {
+.project-list {
   display: grid;
   gap: 10px;
 }
@@ -1530,23 +1529,20 @@ summary:focus-visible {
 
 .status-active,
 .status-in_progress,
-.status-proposed,
-.content-predicted {
+.status-proposed {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
 .status-review,
-.status-planned,
-.content-draft {
+.status-planned {
   background: #f5efe2;
   color: #7b5b25;
 }
 
 .status-done,
 .status-accepted,
-.status-promoted,
-.content-retro {
+.status-promoted {
   background: #e8f2eb;
   color: #286443;
 }
@@ -1556,12 +1552,6 @@ summary:focus-visible {
 .status-archived {
   background: #f6e9e7;
   color: #8c4037;
-}
-
-.content-shot,
-.content-published {
-  background: rgba(68, 105, 167, 0.13);
-  color: #365d9c;
 }
 
 .date-chip {
@@ -2416,11 +2406,6 @@ summary:focus-visible {
 .role-chip.role-member {
   background: #ecefed;
 }
-.team-today-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
-  gap: 10px;
-}
 .team-member-list {
   display: grid;
   gap: 4px;
@@ -3269,56 +3254,6 @@ summary:focus-visible {
   background: var(--accent);
 }
 
-.content-flow {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.flow-step {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 9px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: #ffffff;
-  font-size: 12px;
-}
-
-.flow-step span {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.content-grid {
-  display: grid;
-  gap: 8px;
-}
-
-.content-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.content-item {
-  display: grid;
-  gap: 6px;
-  padding: 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
-}
-
 .workspace-settings-shell {
   display: grid;
   gap: 14px;
@@ -3442,12 +3377,6 @@ summary:focus-visible {
   line-height: 1.7;
 }
 
-.run-card {
-  display: grid;
-  gap: 8px;
-  padding: 13px;
-}
-
 .form-dialog {
   width: min(560px, calc(100% - 28px));
   max-height: min(82vh, 760px);
@@ -3496,16 +3425,6 @@ summary:focus-visible {
   color: var(--subtle);
   font-size: 18px;
   cursor: pointer;
-}
-
-.run-card details {
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-
-.run-card summary {
-  cursor: pointer;
-  color: var(--accent-strong);
 }
 
 .setup-reminder {
@@ -4001,12 +3920,7 @@ summary:focus-visible {
   .grid-3,
   .grid-4,
   .interview-grid,
-  .project-layout,
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .team-today-grid {
+  .project-layout {
     grid-template-columns: 1fr;
   }
 
@@ -4016,10 +3930,6 @@ summary:focus-visible {
 
   .form-rail {
     position: static;
-  }
-
-  .content-flow {
-    grid-template-columns: 1fr;
   }
 
   .task-execution-grid {

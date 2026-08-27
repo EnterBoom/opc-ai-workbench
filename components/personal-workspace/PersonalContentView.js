@@ -5,7 +5,7 @@ export function PersonalContentView({ content, hidden, itemTaskHrefs, newTaskHre
   return (
     <section
       id="content"
-      className="workspace-section"
+      className="workspace-section personal-content-workflow"
       hidden={hidden}
     >
       <div className="section-heading workspace-page-heading">

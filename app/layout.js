@@ -13,6 +13,7 @@ import "./styles/v5/personal-shell.css";
 import "./styles/v5/personal-today.css";
 import "./styles/v5/personal-projects.css";
 import "./styles/v5/personal-knowledge.css";
+import "./styles/v5/personal-secondary.css";
 import "./styles/v5/task-overlay.css";
 
 export const metadata = {

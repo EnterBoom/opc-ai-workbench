@@ -6,14 +6,15 @@ const personalPort = 3311;
 const personalProjectsPort = 3312;
 const personalKnowledgePort = 3313;
 const personalKnowledgeTodayPort = 3314;
+const personalSecondaryPort = 3315;
 const mockPort = 54329;
 const baseURL = `http://127.0.0.1:${appPort}`;
 const personalBaseURL = `http://127.0.0.1:${personalPort}`;
 const personalProjectsBaseURL = `http://127.0.0.1:${personalProjectsPort}`;
 const personalKnowledgeBaseURL = `http://127.0.0.1:${personalKnowledgePort}`;
 const personalKnowledgeTodayBaseURL = `http://127.0.0.1:${personalKnowledgeTodayPort}`;
+const personalSecondaryBaseURL = `http://127.0.0.1:${personalSecondaryPort}`;
 const personalFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal", import.meta.url));
-const personalProjectsFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal-projects", import.meta.url));
 const personalKnowledgeFixtureRoot = fileURLToPath(new URL("./tests/browser/fixtures/personal-knowledge", import.meta.url));
 const personalKnowledgeTodayFixtureRoot = fileURLToPath(new URL("./tests/browser/fixtures/personal-knowledge-today", import.meta.url));
 
@@ -74,17 +75,10 @@ export default defineConfig({
       },
     },
     {
-      command: `npm run start -- -H 127.0.0.1 -p ${personalProjectsPort}`,
+      command: `node tests/browser/start-personal-projects.mjs ${personalProjectsPort}`,
       url: personalProjectsBaseURL,
       reuseExistingServer: false,
       timeout: 30_000,
-      env: {
-        ...process.env,
-        OPC_DATA_BACKEND: "json",
-        OPC_PROJECT_ROOT: personalProjectsFixtureRoot,
-        OPC_DATA_DIR: personalProjectsFixtureRoot,
-        OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
-      },
     },
     {
       command: `npm run start -- -H 127.0.0.1 -p ${personalKnowledgePort}`,
@@ -111,6 +105,12 @@ export default defineConfig({
         OPC_DATA_DIR: personalKnowledgeTodayFixtureRoot,
         OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
       },
+    },
+    {
+      command: `node tests/browser/start-personal-secondary.mjs ${personalSecondaryPort}`,
+      url: personalSecondaryBaseURL,
+      reuseExistingServer: false,
+      timeout: 30_000,
     },
   ],
 });
