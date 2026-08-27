@@ -64,7 +64,7 @@ export function PersonalKnowledgeView({
   return (
     <section
       id="knowledge"
-      className="workspace-section"
+      className="workspace-section personal-knowledge-workbench"
       hidden={hidden}
     >
       <div className="section-heading workspace-page-heading">
@@ -84,7 +84,7 @@ export function PersonalKnowledgeView({
       </div>
 
       {knowledge.available && knowledgeMode === "overview" ? (
-        <section className="knowledge-overview">
+        <section className="knowledge-overview personal-knowledge-overview">
           <div className="knowledge-action-grid">
             <article className="card knowledge-action-card">
               <span>待提交</span><strong>{pendingIntakeItems.length}</strong><p>仍在珠峰 AI Work OS 内，尚未进入知识库。</p>
@@ -111,7 +111,7 @@ export function PersonalKnowledgeView({
       ) : null}
 
       {knowledge.available && knowledgeMode === "organize" && !workspaceId ? (
-        <section className="card distillation-workspace">
+        <section className="card distillation-workspace personal-knowledge-organize">
           <div className="knowledge-review-heading">
             <div><div className="eyebrow">人工蒸馏整理</div><h3>从真实待整理目录生成提案</h3><p className="muted">先选素材；Codex 只生成预览，确认后才一次写入正式模块。</p></div>
             <Link className="button ghost" href={knowledgeHrefs.overview}>返回总览</Link>
@@ -152,7 +152,7 @@ export function PersonalKnowledgeView({
       ) : null}
 
       {knowledge.available && knowledgeMode === "distill" && !workspaceId ? (
-        <section className="card knowledge-capture-panel">
+        <section className="card knowledge-capture-panel personal-knowledge-distill">
           <div><div className="eyebrow">持续补充</div><h3>先记录真实判断，不直接改正式知识</h3><p className="muted">提交后进入“待提交”，你确认送入知识库后才成为“待蒸馏”。</p></div>
           <form action={createOpcIntakeAction} className="stack-form">
             <input name="title" placeholder="这条思考的标题" required />
@@ -164,7 +164,7 @@ export function PersonalKnowledgeView({
       ) : null}
 
       {knowledge.available && knowledgeMode === "review" ? (
-        <section className="card knowledge-review">
+        <section className="card knowledge-review personal-knowledge-review">
           <div className="knowledge-review-heading">
             <div>
               <div className="eyebrow">需要你判断</div>
@@ -488,4 +488,3 @@ export function PersonalKnowledgeView({
     </section>
   );
 }
-

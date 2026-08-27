@@ -49,11 +49,13 @@ test("Team secondary views keep their frozen product contracts", async () => {
   assert.match(content, /回到本地个人工作台/);
 });
 
-test("Team secondary CSS has one scoped owner and retires only Team Tools legacy", async () => {
-  const [css, light, company] = await Promise.all([
+test("Team secondary CSS keeps its scoped owner while migrated Personal knowledge retires shared legacy", async () => {
+  const [css, personalKnowledge, light, company, globals] = await Promise.all([
     read("app/styles/v5/team-secondary.css"),
+    read("app/styles/v5/personal-knowledge.css"),
     read("app/styles/light-operating-system.css"),
     read("app/styles/company-pilot.css"),
+    read("app/globals.css"),
   ]);
   const root = postcss.parse(css);
   const selectors = [];
@@ -74,5 +76,7 @@ test("Team secondary CSS has one scoped owner and retires only Team Tools legacy
   assert.doesNotMatch(company, /\.tool-library-card|\.tool-project-links/);
   assert.match(company, /\.tool-kicker/);
   assert.match(light, /\.run-list/);
-  assert.match(light, /\.knowledge-grid/);
+  assert.match(personalKnowledge, /\.personal-workspace-app \.personal-knowledge-workbench \.knowledge-grid/);
+  assert.doesNotMatch(light, /\.knowledge-grid/);
+  assert.doesNotMatch(globals, /^\.knowledge-grid(?:\s|,|\{)/m);
 });

@@ -257,8 +257,7 @@ button:active,
   background: #f8fbf7;
 }
 .report-feed,
-.run-list,
-.knowledge-grid {
+.run-list {
   gap: 14px;
 }
 .team-collaboration-summary {

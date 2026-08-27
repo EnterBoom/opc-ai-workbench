@@ -68,12 +68,12 @@ test("visual clock preload fails fast for an invalid instant", () => {
 });
 
 test("visual config fixes only the Team and deterministic Personal Next servers", () => {
-  assert.equal(visualConfig.webServer.length, 4);
-  const [mock, team, personal, personalProjects] = visualConfig.webServer;
+  assert.equal(visualConfig.webServer.length, 5);
+  const [mock, team, personal, personalProjects, personalKnowledge] = visualConfig.webServer;
   assert.equal(mock.env?.OPC_VISUAL_TEST_NOW, undefined);
   assert.equal(mock.env.OPC_VISUAL_FIXTURE_DATE, "2026-08-24");
   assert.doesNotMatch(mock.env.NODE_OPTIONS || "", /fixed-time\.cjs/);
-  for (const server of [team, personal, personalProjects]) {
+  for (const server of [team, personal, personalProjects, personalKnowledge]) {
     assert.equal(server.env.OPC_VISUAL_TEST_NOW, VISUAL_TEST_NOW);
     assert.equal(server.env.TZ, "Asia/Shanghai");
     assert.match(server.env.NODE_OPTIONS, new RegExp(VISUAL_TIME_PRELOAD.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -81,7 +81,9 @@ test("visual config fixes only the Team and deterministic Personal Next servers"
   assert.equal(team.env.OPC_DATA_BACKEND, "supabase");
   assert.equal(personal.env.OPC_DATA_BACKEND, "json");
   assert.equal(personalProjects.env.OPC_DATA_BACKEND, "json");
+  assert.equal(personalKnowledge.env.OPC_DATA_BACKEND, "json");
   assert.notEqual(personalProjects.env.OPC_PROJECT_ROOT, personal.env.OPC_PROJECT_ROOT);
+  assert.notEqual(personalKnowledge.env.OPC_PROJECT_ROOT, personal.env.OPC_PROJECT_ROOT);
 });
 
 test("normal browser config remains on the real clock", () => {

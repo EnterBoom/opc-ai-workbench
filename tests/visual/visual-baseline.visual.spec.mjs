@@ -5,6 +5,7 @@ const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 const personalBaseURL = "http://127.0.0.1:3311";
 const personalProjectsBaseURL = "http://127.0.0.1:3312";
+const personalKnowledgeBaseURL = "http://127.0.0.1:3313";
 const runtimeErrors = new WeakMap();
 
 test.beforeEach(async ({ page }) => {
@@ -47,6 +48,7 @@ async function openAs(page, token, path) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     const replacements = [
+      [/.*[\\/]tests[\\/]visual[\\/]fixtures[\\/]personal-knowledge[\\/]/g, "tests/visual/fixtures/personal-knowledge/"],
       [/.*[\\/]tests[\\/]visual[\\/]fixtures[\\/]personal[\\/]/g, "tests/visual/fixtures/personal/"],
       [/20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}/g, "2026-08-24"],
       [/20\d{2}年\d{1,2}月\d{1,2}日/g, "2026年8月24日"],
@@ -404,7 +406,11 @@ for (const [name, view, selector] of [
 ]) {
   test(`${name} visual baseline`, async ({ page }, testInfo) => {
     test.skip(view !== "projects" && !desktopOrMobile(testInfo), `${name} risk matrix covers 390 and 1440`);
-    const baseURL = view === "projects" ? personalProjectsBaseURL : personalBaseURL;
+    const baseURL = view === "projects"
+      ? personalProjectsBaseURL
+      : view === "knowledge"
+        ? personalKnowledgeBaseURL
+        : personalBaseURL;
     await openAs(page, "", `${baseURL}/?view=${view}`);
     await expect(page.locator(selector)).toBeVisible();
     if (view === "projects") {
@@ -458,6 +464,41 @@ for (const [name, view, selector] of [
     }
   });
 }
+
+test("Personal Knowledge organize visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Knowledge organize baseline is desktop-only");
+  await openAs(page, "", `${personalBaseURL}/?view=knowledge&knowledge=organize`);
+  await expect(page.locator(".personal-knowledge-organize")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "从真实待整理目录生成提案", exact: true })).toBeVisible();
+  await expect(page.getByText("真实待整理目录当前为空。", { exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-knowledge-organize.png");
+});
+
+test("Personal Knowledge distill visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "Knowledge distill baseline is mobile-only");
+  await openAs(page, "", `${personalKnowledgeBaseURL}/?view=knowledge&knowledge=distill`);
+  await expect(page.locator(".personal-knowledge-distill")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "先记录真实判断，不直接改正式知识", exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-knowledge-distill.png");
+});
+
+test("Personal Knowledge document review visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Knowledge document review baseline is desktop-only");
+  await openAs(page, "", `${personalKnowledgeBaseURL}/?view=knowledge&review=documents&doc=review`);
+  await expect(page.locator(".personal-knowledge-review")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "待复核的交付案例", exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-knowledge-document-review.png");
+});
+
+test("Personal Knowledge document review dialog visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "Knowledge document dialog baseline is mobile-only");
+  await openAs(page, "", `${personalKnowledgeBaseURL}/?view=knowledge&review=documents&doc=review`);
+  await page.getByRole("button", { name: "复核文档", exact: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: "复核：待复核的交付案例", exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("待复核原文节选", { exact: true })).toBeVisible();
+  await visualSnapshot(page, "personal-knowledge-document-dialog.png", { fullPage: false });
+});
 
 test("Personal expanded structured Task visual baseline", async ({ page }, testInfo) => {
   test.skip(!desktopOrMobile(testInfo), "Expanded Personal Task risk matrix covers 390 and 1440");
@@ -547,6 +588,11 @@ test("Personal and Management computed-style contract", async ({ page }) => {
   ]);
   contract.personalTaskObject = await computedStyle(page.locator(".personal-projects-workspace .task-card:not(.task-card-compact)").first(), [
     "display", "width", "padding", "border-radius", "background-color", "font-size", "overflow",
+  ]);
+
+  await openAs(page, "", `${personalKnowledgeBaseURL}/?view=knowledge&review=documents&doc=review`);
+  contract.personalKnowledgeMain = await computedStyle(page.locator(".personal-knowledge-review"), [
+    "display", "width", "padding", "grid-template-columns", "border-radius", "background-color", "overflow",
   ]);
 
   await openAs(page, "token-owner", `/management/${workspaceId}`);

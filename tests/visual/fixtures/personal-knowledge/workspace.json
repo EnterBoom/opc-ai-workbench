@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 3,
+  "workspace": {
+    "id": "visual-personal-knowledge",
+    "name": "视觉回归个人知识工作台",
+    "role": "个人经营者 / 知识确认者",
+    "primaryGoal": "保护人工确认知识流程",
+    "createdAt": "2026-08-24T01:00:00.000Z",
+    "updatedAt": "2026-08-24T01:00:00.000Z"
+  },
+  "projects": [
+    {
+      "id": "knowledge-project-active",
+      "name": "知识工作台稳定性计划",
+      "goal": "保护来源、证据与人工确认边界",
+      "workflow": "operations",
+      "status": "active",
+      "currentStage": "人工复核",
+      "nextAction": "确认待复核文档",
+      "startDate": "2026-08-24",
+      "deadline": "2099-08-31",
+      "ownerId": "knowledge-owner",
+      "createdAt": "2026-08-24T01:10:00.000Z",
+      "updatedAt": "2026-08-24T01:10:00.000Z"
+    }
+  ],
+  "tasks": [],
+  "runs": [],
+  "intakeDrafts": [
+    {
+      "id": "knowledge-intake-pending-1",
+      "kind": "knowledge_intake",
+      "projectId": "knowledge-project-active",
+      "status": "pending",
+      "title": "真实判断：先核验证据再确认",
+      "content": "AI 产出的整理建议仍需人工核验来源，不能直接成为正式知识。",
+      "createdAt": "2026-08-24T02:00:00.000Z",
+      "updatedAt": "2026-08-24T02:00:00.000Z"
+    },
+    {
+      "id": "knowledge-intake-pending-2",
+      "kind": "knowledge_intake",
+      "projectId": "",
+      "status": "pending",
+      "title": "真实判断：保留原始上下文",
+      "content": "进入待蒸馏区之前，保留原始说法、适用场景和不确定性。",
+      "createdAt": "2026-08-24T02:10:00.000Z",
+      "updatedAt": "2026-08-24T02:10:00.000Z"
+    }
+  ],
+  "distillationBatches": [
+    {
+      "id": "knowledge-batch-running",
+      "sourcePaths": ["10_原始素材收件箱/待整理/running-source.md"],
+      "status": "running",
+      "proposals": [],
+      "error": "",
+      "createdAt": "2026-08-24T03:00:00.000Z",
+      "updatedAt": "2026-08-24T03:00:00.000Z"
+    },
+    {
+      "id": "knowledge-batch-ready",
+      "sourcePaths": ["10_原始素材收件箱/待整理/ready-source.md"],
+      "status": "ready",
+      "proposals": [
+        {
+          "id": "knowledge-proposal-1",
+          "sourcePath": "10_原始素材收件箱/待整理/ready-source.md",
+          "targetPath": "03_产品体系库/人工确认知识工作台.md",
+          "operation": "create",
+          "markdown": "# 人工确认知识工作台\n\n来源和证据先于 AI 提案，人工决定后才进入正式知识。",
+          "summary": "把人工确认边界整理为候选知识文档。",
+          "evidenceLevel": "medium",
+          "decision": "pending",
+          "rejectionReason": ""
+        }
+      ],
+      "error": "",
+      "createdAt": "2026-08-24T03:10:00.000Z",
+      "updatedAt": "2026-08-24T03:10:00.000Z"
+    },
+    {
+      "id": "knowledge-batch-failed",
+      "sourcePaths": ["10_原始素材收件箱/待整理/failed-source.md"],
+      "status": "failed",
+      "proposals": [],
+      "error": "确定性测试：提案生成失败，正式知识未发生修改。",
+      "createdAt": "2026-08-24T03:20:00.000Z",
+      "updatedAt": "2026-08-24T03:20:00.000Z"
+    }
+  ],
+  "members": [
+    { "id": "knowledge-owner", "name": "知识确认者", "email": "knowledge@example.test", "role": "owner" }
+  ],
+  "taskDependencies": [],
+  "comments": [],
+  "notifications": [],
+  "workEvents": [],
+  "workResults": [],
+  "departments": [],
+  "projectMembers": [],
+  "projectMilestones": [],
+  "projectRisks": [],
+  "projectDecisions": [],
+  "integrations": {
+    "feishu": {
+      "boundOpenId": "",
+      "chatId": "",
+      "processedMessageIds": [],
+      "lastPushDate": "",
+      "connectionStatus": "disabled",
+      "lastConnectedAt": "",
+      "lastError": ""
+    }
+  }
+}

@@ -1,0 +1,674 @@
+.personal-workspace-app .personal-knowledge-workbench {
+  display: grid;
+  gap: var(--v5-space-4);
+  min-width: 0;
+}
+
+.personal-workspace-app .personal-knowledge-workbench[hidden] {
+  display: none;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .workspace-page-heading {
+  margin-bottom: 0;
+}
+
+.personal-workspace-app .personal-knowledge-overview,
+.personal-workspace-app .personal-knowledge-organize,
+.personal-workspace-app .personal-knowledge-distill,
+.personal-workspace-app .personal-knowledge-review {
+  min-width: 0;
+  margin: 0;
+}
+
+.personal-workspace-app .personal-knowledge-overview {
+  display: grid;
+  gap: var(--v5-space-4);
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card {
+  display: grid;
+  gap: var(--v5-space-1);
+  min-width: 0;
+  padding: var(--v5-space-4);
+  border: 0;
+  border-right: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card:last-child {
+  border-right: 0;
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card:hover {
+  border-color: var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card > span,
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card p {
+  margin: 0;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card > strong {
+  overflow-wrap: anywhere;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h2-size);
+  line-height: var(--v5-type-h2-leading);
+  letter-spacing: -0.02em;
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-action-card.priority > strong {
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-primary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-overview .knowledge-primary-actions:hover {
+  border-color: var(--v5-border-strong);
+  background: var(--v5-bg-subtle);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-organize,
+.personal-workspace-app .personal-knowledge-distill,
+.personal-workspace-app .personal-knowledge-review {
+  overflow: hidden;
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-organize:hover,
+.personal-workspace-app .personal-knowledge-distill:hover,
+.personal-workspace-app .personal-knowledge-review:hover {
+  border-color: var(--v5-border-strong);
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-organize {
+  display: grid;
+  gap: 0;
+  padding: 0;
+}
+
+.personal-workspace-app .personal-knowledge-organize .knowledge-review-heading,
+.personal-workspace-app .personal-knowledge-review .knowledge-review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-5);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-organize .knowledge-review-heading h3,
+.personal-workspace-app .personal-knowledge-review .knowledge-review-heading h3 {
+  margin: var(--v5-space-1) 0 0;
+  font-size: var(--v5-type-h2-size);
+  line-height: var(--v5-type-h2-leading);
+}
+
+.personal-workspace-app .personal-knowledge-organize .distillation-batch,
+.personal-workspace-app .personal-knowledge-organize .intake-selector {
+  display: grid;
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-5);
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-knowledge-organize .intake-selector:last-child {
+  border-bottom: 0;
+}
+
+.personal-workspace-app .personal-knowledge-organize .distillation-batch.status-running {
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-organize .distillation-batch.status-ready {
+  border-left: 3px solid var(--v5-accent);
+}
+
+.personal-workspace-app .personal-knowledge-organize .distillation-batch.status-failed {
+  border-left: 3px solid var(--v5-status-danger);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-organize .proposal-list {
+  display: grid;
+  gap: var(--v5-space-4);
+}
+
+.personal-workspace-app .personal-knowledge-organize .proposal-card {
+  display: grid;
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-knowledge-organize .proposal-card h4,
+.personal-workspace-app .personal-knowledge-organize .proposal-card p {
+  margin: 0;
+}
+
+.personal-workspace-app .personal-knowledge-organize .intake-select-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.personal-workspace-app .personal-knowledge-organize .intake-select-row input {
+  width: 16px;
+}
+
+.personal-workspace-app .personal-knowledge-organize .intake-select-row > span {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.personal-workspace-app .personal-knowledge-organize .intake-select-row small {
+  overflow: hidden;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-workspace-app .personal-knowledge-distill {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: var(--v5-space-6);
+  padding: var(--v5-space-6);
+}
+
+.personal-workspace-app .personal-knowledge-distill .stack-form {
+  padding-left: var(--v5-space-5);
+  border-left: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-review {
+  padding: 0;
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v5-space-2);
+  padding: var(--v5-space-3) var(--v5-space-5);
+  border-right: 1px solid var(--v5-border-subtle);
+  color: var(--v5-text-secondary);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a:last-child {
+  border-right: 0;
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a:hover,
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a.active {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a.active {
+  box-shadow: inset 0 -2px 0 var(--v5-accent);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats strong {
+  font-size: var(--v5-type-h2-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-stats span {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .document-review-filters {
+  display: flex;
+  gap: var(--v5-space-1);
+  padding: var(--v5-space-2) var(--v5-space-5);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  background: var(--v5-bg-canvas);
+}
+
+.personal-workspace-app .personal-knowledge-review .document-review-filters a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--v5-space-2);
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border-radius: var(--v5-radius-control);
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .document-review-filters a:hover,
+.personal-workspace-app .personal-knowledge-review .document-review-filters a.active {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-3) var(--v5-space-5);
+  border-bottom: 1px solid var(--v5-border-subtle);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-batch-bar > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-batch-bar strong,
+.personal-workspace-app .personal-knowledge-review .knowledge-batch-bar span {
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-batch-bar span {
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-list {
+  max-height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-4) var(--v5-space-5);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-review .knowledge-review-item:last-child {
+  border-bottom: 0;
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-main {
+  min-width: 0;
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-main h3 {
+  margin: var(--v5-space-2) 0 var(--v5-space-1);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-main > p {
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-actions {
+  display: grid;
+  flex: 0 0 min(360px, 42%);
+  gap: var(--v5-space-2);
+  justify-items: end;
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-actions .notice {
+  margin: 0;
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-space-2);
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-reason {
+  display: inline-flex;
+  padding: 2px var(--v5-space-2);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-subtle);
+  color: var(--v5-text-secondary);
+  font-weight: 650;
+}
+
+.personal-workspace-app .personal-knowledge-review .reason-review,
+.personal-workspace-app .personal-knowledge-review .reason-intake {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.personal-workspace-app .personal-knowledge-review .reason-document,
+.personal-workspace-app .personal-knowledge-review .reason-draft,
+.personal-workspace-app .personal-knowledge-review .reason-gaps {
+  background: var(--v5-bg-subtle);
+  color: var(--v5-text-secondary);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-source {
+  margin-top: var(--v5-space-2);
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-review .review-source summary {
+  cursor: pointer;
+}
+
+.personal-workspace-app .personal-knowledge-review .intake-empty-guide {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.4fr);
+  gap: var(--v5-space-6);
+  padding: var(--v5-space-5);
+}
+
+.personal-workspace-app .personal-knowledge-review .intake-empty-guide ol {
+  display: grid;
+  gap: var(--v5-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.personal-workspace-app .personal-knowledge-review .intake-empty-guide li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-2) 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-inventory {
+  margin: 0;
+  padding: var(--v5-space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--v5-border-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-inventory-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--v5-space-3);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-inventory-heading h3,
+.personal-workspace-app .personal-knowledge-workbench .knowledge-inventory-heading span {
+  margin: 0;
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-inventory-heading span {
+  color: var(--v5-text-tertiary);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--v5-space-3);
+  min-width: 0;
+  padding: var(--v5-space-3) var(--v5-space-4);
+  border: 0;
+  border-right: 1px solid var(--v5-border-subtle);
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-card:nth-child(4n) {
+  border-right: 0;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-card > span {
+  color: var(--v5-accent);
+  font-size: var(--v5-type-h2-size);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-card h3 {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--v5-type-small-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-card p {
+  margin: 0;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+  margin: 0;
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .knowledge-action-copy {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-preview-list {
+  display: grid;
+  gap: var(--v5-space-1);
+  margin: 0;
+  padding: var(--v5-space-3) var(--v5-space-3) var(--v5-space-3) var(--v5-space-6);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-subtle);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-document-selector {
+  display: grid;
+  max-height: 320px;
+  overflow-y: auto;
+  border-block: 1px solid var(--v5-border-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-document-selector label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--v5-space-2);
+  padding: var(--v5-space-3) 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  cursor: pointer;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-document-selector label:last-child {
+  border-bottom: 0;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-document-selector span {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .batch-document-selector small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .review-dialog-guide,
+.personal-workspace-app .personal-knowledge-workbench .review-document-preview {
+  display: grid;
+  gap: var(--v5-space-2);
+  margin-bottom: var(--v5-space-3);
+  padding: var(--v5-space-3);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-subtle);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .review-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-3);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .review-preview-heading a {
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+}
+
+.personal-workspace-app .personal-knowledge-workbench .review-document-preview pre {
+  max-height: 210px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: var(--v5-text-secondary);
+  font: inherit;
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .form-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-space-2);
+  margin: var(--v5-space-3) 0;
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+}
+
+.personal-workspace-app .personal-knowledge-workbench .form-divider::before,
+.personal-workspace-app .personal-knowledge-workbench .form-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--v5-border-subtle);
+  content: "";
+}
+
+@media (max-width: 960px) {
+  .personal-workspace-app .personal-knowledge-overview .knowledge-action-grid,
+  .personal-workspace-app .personal-knowledge-workbench .knowledge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .personal-workspace-app .personal-knowledge-overview .knowledge-action-card:nth-child(2n),
+  .personal-workspace-app .personal-knowledge-workbench .knowledge-card:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .personal-workspace-app .personal-knowledge-distill {
+    grid-template-columns: 1fr;
+  }
+
+  .personal-workspace-app .personal-knowledge-distill .stack-form {
+    padding-top: var(--v5-space-5);
+    padding-left: 0;
+    border-top: 1px solid var(--v5-border-subtle);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .personal-workspace-app .personal-knowledge-overview .knowledge-action-grid,
+  .personal-workspace-app .personal-knowledge-review .knowledge-review-stats,
+  .personal-workspace-app .personal-knowledge-workbench .knowledge-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .personal-workspace-app .personal-knowledge-overview .knowledge-action-card,
+  .personal-workspace-app .personal-knowledge-workbench .knowledge-card {
+    border-right: 0;
+  }
+
+  .personal-workspace-app .personal-knowledge-overview .knowledge-primary-actions,
+  .personal-workspace-app .personal-knowledge-organize .knowledge-review-heading,
+  .personal-workspace-app .personal-knowledge-review .knowledge-review-heading,
+  .personal-workspace-app .personal-knowledge-review .knowledge-review-item,
+  .personal-workspace-app .personal-knowledge-review .knowledge-batch-bar,
+  .personal-workspace-app .personal-knowledge-workbench .knowledge-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .personal-workspace-app .personal-knowledge-review .knowledge-review-stats > a {
+    border-right: 0;
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .personal-workspace-app .personal-knowledge-review .review-item-actions {
+    width: 100%;
+    justify-items: start;
+  }
+
+  .personal-workspace-app .personal-knowledge-review .intake-empty-guide {
+    grid-template-columns: 1fr;
+  }
+}

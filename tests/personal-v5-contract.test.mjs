@@ -15,7 +15,7 @@ function selectorEntries(css) {
 }
 
 test("Personal V5 owners are fully root scoped and do not create a second token system", async () => {
-  for (const path of ["app/styles/v5/personal-shell.css", "app/styles/v5/personal-today.css", "app/styles/v5/personal-projects.css"]) {
+  for (const path of ["app/styles/v5/personal-shell.css", "app/styles/v5/personal-today.css", "app/styles/v5/personal-projects.css", "app/styles/v5/personal-knowledge.css"]) {
     const css = await read(path);
     const selectors = selectorEntries(css);
     assert.ok(selectors.length > 0, `${path} should contain selectors`);
@@ -35,10 +35,32 @@ test("Personal semantic root and V5 stylesheet order stay additive and bounded",
     'import "./styles/v5/personal-shell.css";',
     'import "./styles/v5/personal-today.css";',
     'import "./styles/v5/personal-projects.css";',
+    'import "./styles/v5/personal-knowledge.css";',
     'import "./styles/v5/task-overlay.css";',
   ].map((entry) => layout.indexOf(entry));
   assert.equal(order.every((position) => position >= 0), true);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
+});
+
+test("Personal Knowledge V5 preserves explicit human authority and retires legacy owners", async () => {
+  const [knowledge, globals] = await Promise.all([
+    read("components/personal-workspace/PersonalKnowledgeView.js"),
+    read("app/globals.css"),
+  ]);
+  assert.match(knowledge, /className="workspace-section personal-knowledge-workbench"/);
+  assert.equal((knowledge.match(/<form\b/g) || []).length, 11);
+  assert.equal((knowledge.match(/<FormDialog\b/g) || []).length, 5);
+  for (const action of [
+    "applyOpcDistillationBatchAction", "confirmKnowledgeDocumentAction", "confirmKnowledgeDocumentsAction",
+    "createOpcIntakeAction", "promoteAllOpcIntakesAction", "promoteOpcIntakeAction",
+    "reviseKnowledgeDocumentAction", "startOpcDistillationBatchAction", "updateWorkspaceKnowledgeAction",
+  ]) assert.match(knowledge, new RegExp(action));
+  for (const key of ["knowledgeHrefs.overview", "knowledgeHrefs.organize", "knowledgeHrefs.distill", "knowledgeHrefs.chat", "knowledgeHrefs.review.questions", "knowledgeHrefs.review.documents", "knowledgeHrefs.review.intakes", "knowledgeHrefs.documentGroup.review", "knowledgeHrefs.documentGroup.draft", "knowledgeHrefs.documentGroup.gaps", "knowledgeHrefs.documentByPath"]) {
+    assert.match(knowledge, new RegExp(key.replaceAll(".", "\\.")));
+  }
+  for (const selector of ["knowledge-grid", "knowledge-card", "knowledge-review", "knowledge-action-grid", "distillation-workspace", "proposal-card", "intake-select-row", "intake-list", "intake-item"]) {
+    assert.equal(new RegExp(`^\\.${selector}(?:\\s|,|\\{|:)`, "m").test(globals), false, selector);
+  }
 });
 
 test("Personal Projects V5 keeps its bounded presentation and rich Task contract", async () => {

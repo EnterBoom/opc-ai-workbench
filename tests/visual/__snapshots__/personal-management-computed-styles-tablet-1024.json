@@ -73,6 +73,15 @@
     "font-size": "14px",
     "overflow": "visible"
   },
+  "personalKnowledgeMain": {
+    "display": "block",
+    "width": "764px",
+    "padding": "0px",
+    "grid-template-columns": "none",
+    "border-radius": "12px",
+    "background-color": "rgb(251, 252, 249)",
+    "overflow": "hidden"
+  },
   "managementShell": {
     "display": "block",
     "width": "764px",
