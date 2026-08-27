@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.6 IN PROGRESS / 5.6B MANAGEMENT COMPLETE`
+状态：`PHASE 5.6 IN PROGRESS / 5.6B MANAGEMENT COMPLETE / 5.6C SETTINGS COMPLETE`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -500,11 +500,11 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5E均已关闭。Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`；Phase 5.6=`IN PROGRESS`，5.6B Management=`COMPLETE / PASS`，5.6C Settings=`READY / NOT STARTED`，5.6D Auth=`NOT STARTED`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5E均已关闭。Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`；Phase 5.6=`IN PROGRESS`，5.6B Management=`COMPLETE / PASS`，5.6C Settings=`COMPLETE / PASS`，5.6D Auth=`READY / NOT STARTED`。
 
-Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS + 5.5E SAFE REVIEW PRESENTATION HOOK RETIREMENT + 5.6B BOUNDED MANAGEMENT PRESENTATION HOOKS / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS + 5.5E SAFE REVIEW PRESENTATION HOOK RETIREMENT + 5.6B BOUNDED MANAGEMENT PRESENTATION HOOKS + 5.6C ONE SETTINGS SEMANTIC ROOT PER PAGE / BUSINESS CONTRACT UNCHANGED`。
 
-CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + ROOT-SCOPED MANAGEMENT OWNER + APPROVED PERSONAL/MANAGEMENT LEGACY RETIREMENT`。
+CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + ROOT-SCOPED MANAGEMENT OWNER + ROOT-SCOPED SETTINGS OWNER + APPROVED PERSONAL/MANAGEMENT/SETTINGS LEGACY RETIREMENT`。
 
 Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Projects 1024、expanded Task 390/1440、Edit Dialog 390/1440、closing 1440、done 390共7张；三份Personal computed contract新增有限Project/Task guards。全部untouched baseline diff 0。
 
@@ -514,6 +514,10 @@ Phase 5.5E snapshot change：`NONE`；72 PNG与6 computed contracts前后SHA-256
 
 Phase 5.6B snapshot change：existing Management 390/1024/1440三张定向更新；新增populated Management 390/1440两张；三份existing Management computed只更新target object并增加一个`managementMain` guard。全部非Management baseline diff 0。
 
-Verification：`npm test 152/152 PASS`；build PASS；browser `93/93 PASS`；visual连续两次`78 passed / 39 skipped`；74 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+Phase 5.6C snapshot change：existing Members、Workflow Settings、Integrations 390/1440共6张定向更新；新增Workflow Settings 1024、Local Workspaces 390/1440、Local Workspaces danger 390共4张。Computed contract未修改；全部非Settings baseline diff 0。
 
-Stop point：Phase 5.6B已`COMPLETE / PASS`。Phase 5.6=`IN PROGRESS`；5.6C Settings=`READY / NOT STARTED`，5.6D Auth=`NOT STARTED`。未merge main、未部署阿里云。
+Settings owner contract：`app/styles/v5/settings.css`为933 lines / 22,638 bytes / 146 rules / 197 selector entries / 424 declarations；197/197 selector以`.settings-page`开头，bare/`!important`/`:has()`/ID/route-href/new token均为0，max specificity=`0,4,0`。四页分别保持People/Role Administration、Rule Configuration、Connection Truth + Configuration与Local Workspace Lifecycle Administration。
+
+Verification：`npm test 153/153 PASS`；build PASS；browser `96/96 PASS`；visual连续两次`82 passed / 44 skipped`；78 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+
+Stop point：Phase 5.6B与5.6C均已`COMPLETE / PASS`。Phase 5.6=`IN PROGRESS`；Settings现已FROZEN，5.6D Auth=`READY / NOT STARTED`。未merge main、未部署阿里云。

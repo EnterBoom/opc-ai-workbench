@@ -113,18 +113,19 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Personal now has additive `.personal-workspace-app` and root-scoped `personal-shell.css`, `personal-today.css`, `personal-projects.css`, `personal-knowledge.css` and `personal-secondary.css`. Projects retains all four lifecycle scopes; the rich Personal Task remains native-details based and independent from Team Drawer. Knowledge is a human-confirmed workbench；Content、Runs与Review分别保持Personal workflow、explicit candidate acceptance与read-only evidence review语义。
 - Phase 5.5D: `COMPLETE / PASS`。Checkpoint A Personal Knowledge implementation为`c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`；Checkpoint B Personal Content/Runs/Review implementation为`03bcbc96b7120f8a611714a49222f17704092feb`。
 - Phase 5.5E Personal Workspace Closure: `COMPLETE / PASS`，implementation commit为`715f53c36feecd2ae882158e2fc03d446018019f`。Personal五个V5 owner共`483/483` selectors root scoped，harmful dual presentation owner与temporary product layer均为0；72 PNG与6 computed未修改。`PERSONAL WORKSPACE V5 = CLOSED`，`PHASE 5.5 = COMPLETE`。
-- Phase 5.6: `IN PROGRESS`。Phase 5.6B Management Evidence-Based Control Room=`COMPLETE / PASS`，implementation commit为`2e2d42ed1cd27c71cd57b1bd41801581c94510be`。Management保持read-only和Observed Evidence > Derived Summary > AI Recommendation authority；三档Card Soup从`15/15/1/depth1`降为`5/5/0/depth1`。5.6C Settings=`READY / NOT STARTED`；5.6D Auth=`NOT STARTED`。
+- Phase 5.6: `IN PROGRESS`。Phase 5.6B Management Evidence-Based Control Room=`COMPLETE / PASS`，implementation commit为`2e2d42ed1cd27c71cd57b1bd41801581c94510be`。Phase 5.6C Settings Configuration Workbench=`COMPLETE / PASS`，implementation commit为`e8d4797e5cc9ee08fa8c2a945170ec053e9d8e61`；四页使用同一`.settings-page`边界但保持People/Role、Rule、Connection Truth与Local Lifecycle四种独立语法。5.6D Auth=`READY / NOT STARTED`。
 - Current development regression baseline:
-  - `npm test`: `152/152 PASS`;
+  - `npm test`: `153/153 PASS`;
   - build: `PASS`;
-  - browser: `93/93 PASS`;
-  - visual: `78 passed / 39 skipped` on two consecutive full runs;
-  - PNG: `74`;
+  - browser: `96/96 PASS`;
+  - visual: `82 passed / 44 skipped` on two consecutive full runs;
+  - PNG: `78`;
   - computed contracts: `6`;
   - runtime errors: `0`.
 - Phase 5.5A re-verification: unit `138/138`, build PASS, browser `30/30`, visual `63 passed / 24 skipped`, all 59 PNG and 6 computed contracts diff 0; 42 Personal viewport × route/mode read-only runtime checks had 0 pageerror/console/ReferenceError/hydration/overflow.
 - Phase 5.5B–5.5E changed only approved Personal presentation owners/hooks, regression fixtures/tests, target snapshots and safe legacy retirement. Product behavior, data, actions, permissions and migrations are unchanged；5.5E两轮visual中Personal及Team/Management/Settings/Login全部diff 0。
 - Phase 5.6B只修改bounded Management presentation hooks、新root-scoped `management.css`、safe legacy retirement及test-only regression evidence。Management route/backend/actions、Team、Personal、Settings、Auth、business/data/permission/database/Migration均未改变；全部非Management visual baseline diff 0。完整证据见`docs/PHASE5_MANAGEMENT_IMPLEMENTATION_REVIEW.md`。
+- Phase 5.6C只为四个Settings `<main>`增加`.settings-page`、新增root-scoped `settings.css`、安全退休Settings-exclusive legacy owners并补充test-only fixtures/contracts。Server authority、actions、business/data/permission/database/Migration、Management、Team、Personal、Auth均未改变；全部非Settings visual baseline diff 0。完整证据见`docs/PHASE5_SETTINGS_IMPLEMENTATION_REVIEW.md`。
 - `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.
 
 ## Project-wide release rule

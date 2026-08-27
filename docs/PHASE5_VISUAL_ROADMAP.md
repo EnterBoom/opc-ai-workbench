@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.6 IN PROGRESS / 5.6B MANAGEMENT COMPLETE`
+状态：`PHASE 5.6 IN PROGRESS / 5.6B MANAGEMENT COMPLETE / 5.6C SETTINGS COMPLETE`
 
 Primary direction：`Precision Work OS`
 
@@ -69,7 +69,7 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.5E  Personal Closure                                    COMPLETE / PASS
 5.6   Settings / Management / Login                       IN PROGRESS
 5.6B  Management Evidence-Based Control Room              COMPLETE / PASS
-5.6C  Settings                                             READY / NOT STARTED
+5.6C  Settings Configuration Workbench                    COMPLETE / PASS
 5.6D  Auth                                                 NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
 ```
@@ -393,7 +393,7 @@ Checkpoint B subsequently received separate authorization and is closed below.
 
 **PHASE 5.5 STATUS: `COMPLETE`；PERSONAL WORKSPACE V5: `CLOSED`**。
 
-**PHASE 5.6: `IN PROGRESS`；5.6B Management=`COMPLETE / PASS`；5.6C Settings=`READY / NOT STARTED`；5.6D Auth=`NOT STARTED`**。
+**PHASE 5.6: `IN PROGRESS`；5.6B Management=`COMPLETE / PASS`；5.6C Settings=`COMPLETE / PASS`；5.6D Auth=`READY / NOT STARTED`**。
 
 ## 9. Phase 5.6 — Support Surfaces
 
@@ -413,7 +413,19 @@ Checkpoint B subsequently received separate authorization and is closed below.
 
 **PHASE 5.6B STATUS: `COMPLETE / PASS — MANAGEMENT CONTROL ROOM READY`**。
 
-Phase 5.6继续`IN PROGRESS`；下一授权点为5.6C Settings。5.6D Auth未开始。
+Phase 5.6继续`IN PROGRESS`；5.6C Settings现已完成并冻结，下一授权点为5.6D Auth。
+
+### Phase 5.6C Settings implementation closure
+
+- 四页共同语法=`CONFIGURATION WORKBENCH`；Members=`PEOPLE / ROLE ADMINISTRATION`，Workflows=`RULE CONFIGURATION`，Integrations=`CONNECTION TRUTH + CONFIGURATION`，Workspaces=`LOCAL WORKSPACE LIFECYCLE ADMINISTRATION`。
+- 每个Settings `<main>`仅增加`.settings-page`，唯一owner为`app/styles/v5/settings.css`；197/197 selector root scoped，bare/`!important`/`:has()`/ID/route-href/new token均为0。
+- Card Soup三档：Members维持`2/2/0/depth1`，Workflows维持`0/0/0/depth0`，Integrations从`8/8/0/depth1`降到`2/2/0/depth1`，Workspaces维持`3/3/0/depth1`。
+- Snapshot最终78 PNG / 6 computed：定向更新6张existing Settings PNG，新增Workflow 1024、Workspaces 390/1440和danger 390共4张；computed未修改；全部非Settings baseline diff0。
+- Unit `153/153`、build PASS、browser `96/96`、visual连续两次`82 passed / 44 skipped`；supported #418/runtime/overflow为0。
+
+**PHASE 5.6C STATUS: `COMPLETE / PASS — SETTINGS CONFIGURATION WORKBENCH FROZEN`**。
+
+Phase 5.6继续`IN PROGRESS`；下一授权点为5.6D Auth。Management与Settings在5.6D均冻结，除非release blocker。
 
 ## 10. Phase 5.7 — Visual Closure
 
@@ -456,10 +468,10 @@ Phase 5.6继续`IN PROGRESS`；下一授权点为5.6C Settings。5.6D Auth未开
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 152/152 PASS。
+- `npm test`: 153/153 PASS。
 - `npm run build`: PASS。
-- `npm run test:browser`: 93/93 PASS。
-- `npm run test:visual`: 连续两次78 passed / 39 skipped；74 PNG current diff 0；6 computed PASS。
+- `npm run test:browser`: 96/96 PASS。
+- `npm run test:visual`: 连续两次82 passed / 44 skipped；78 PNG current diff 0；6 computed PASS。
 - Phase 5.4C snapshot change：定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1；三份Team computed增加secondary guards；其他52张existing PNG与non-Team computed diff 0。
 - 390px Today/Projects Task Drawer与Result Dialog真实pointer click：PASS。
 - Runtime/console/ReferenceError/hydration #418 recurrence/horizontal overflow：0。
@@ -468,7 +480,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A–5.5E均已关闭；Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`。Phase 5.6=`IN PROGRESS`，5.6B Management=`COMPLETE / PASS`；5.6C Settings=`READY / NOT STARTED`，5.6D Auth=`NOT STARTED`，均需单独授权。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A–5.5E均已关闭；Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`。Phase 5.6=`IN PROGRESS`，5.6B Management=`COMPLETE / PASS`；5.6C Settings=`COMPLETE / PASS`，5.6D Auth=`READY / NOT STARTED`，需单独授权。
 
 MAIN MERGE：`NOT EXECUTED`。
 

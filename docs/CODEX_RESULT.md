@@ -1,5 +1,7 @@
 # Codex Execution Result
 
+Current Phase 5.6 status：`IN PROGRESS`；5.6B Management=`COMPLETE / PASS`；5.6C Settings=`COMPLETE / PASS`；5.6D Auth=`READY / NOT STARTED`。Latest implementation commit：`e8d4797e5cc9ee08fa8c2a945170ec053e9d8e61`。
+
 ## Phase 5.6B — Management Evidence-Based Control Room V5（2026-08-27）
 
 - PHASE 5.6 STATUS: `IN PROGRESS`；5.6B Management=`COMPLETE / PASS`；5.6C Settings=`READY / NOT STARTED`；5.6D Auth=`NOT STARTED`。Branch/base=`codex/opc-visual-system-v5` / `9c506aeff82964e5756f6fd2bf415f053be12ab7`；implementation commit=`2e2d42ed1cd27c71cd57b1bd41801581c94510be`。未merge main、未部署阿里云、未开始5.6C/5.6D/5.7。
@@ -1281,3 +1283,38 @@ for this acceptance was the only account deleted.
 - 5.6A为docs-only audit，未执行implementation gate或snapshot update。
 - Main merge：`NOT EXECUTED`。
 - Alibaba deploy：`NOT EXECUTED`。
+
+## Phase 5.6C — Settings / Configuration Workbench V5
+
+### Scope and result
+
+- Branch：`codex/opc-visual-system-v5`。
+- Base：`9416c021679449a4855b9730d3b1a9c12c2bce6b`。
+- Implementation commit：`e8d4797e5cc9ee08fa8c2a945170ec053e9d8e61`。
+- Verdict：`COMPLETE / PASS`。
+- Phase 5.6：`IN PROGRESS`；5.6B Management=`COMPLETE / PASS`；5.6C Settings=`COMPLETE / PASS`；5.6D Auth=`READY / NOT STARTED`。
+
+### Implementation facts
+
+- Four Settings pages now share the additive `.settings-page` semantic root and one bounded `app/styles/v5/settings.css` owner. Existing inner roots, DOM order, form/action wiring, hidden values, permissions, redirects, connection state, default workspace protection and destructive confirmation semantics are unchanged.
+- Grammar remains distinct: Members=`PEOPLE / ROLE ADMINISTRATION`; Workflows=`RULE CONFIGURATION`; Integrations=`CONNECTION TRUTH + CONFIGURATION`; Workspaces=`LOCAL WORKSPACE LIFECYCLE ADMINISTRATION`.
+- `settings.css`: 933 lines / 22,638 bytes / 146 rules / 197 selectors / 424 declarations；197/197 root scoped；max specificity `0,4,0`；bare/`!important`/`:has()`/ID/route-href/new token均为0。
+- Integrations Card Soup三档从`8/8/0/depth1`降为`2/2/0/depth1`；Members维持`2/2/0/depth1`；Workflows维持`0/0/0/depth0`；Workspaces维持`3/3/0/depth1`。
+- Safe legacy retirement relative to `9416c02`: Globals `-56 rules / -73 selectors / -148 declarations`; Light OS `-13/-15/-31`; Company Pilot `0/0/0`; IA `-31/-41/-58`; `!important` delta均0。
+- Snapshot：定向更新existing Settings 6张；新增Workflow 1024、Workspaces 390/1440、Workspaces danger 390共4张；最终78 PNG / 6 computed。Computed文件未修改；Management/Team/Personal/Auth diff0。
+- Human review：四页三档PASS；Workspaces danger disclosure 390通过Playwright CLI真实pointer click；未执行 destructive submit。
+
+### Verification
+
+- `npm test`: `153/153 PASS`。
+- `npm run build`: `PASS`；只有冻结范围内既有`personal-secondary.css` autoprefixer warning。
+- `npm run test:browser`: `96/96 PASS`。
+- Target Settings visual read-only rerun：`10 PASS / 8 SKIP`, diff0。
+- Full visual run #1：`82 PASS / 44 SKIP`, diff0。
+- Full visual run #2：`82 PASS / 44 SKIP`, diff0。
+- Supported hydration #418 / runtime pageerror / console error / ReferenceError / horizontal overflow：`0 / 0 / 0 / 0 / 0`。
+- Product source：`BOUNDED SETTINGS PRESENTATION ONLY`。
+- Business/data/permission/actions/database/Migration：`UNCHANGED`。
+- Temporary product layer：`NONE`。
+- Main merge：`NOT EXECUTED`。
+- Alibaba deployment：`NOT EXECUTED`。
