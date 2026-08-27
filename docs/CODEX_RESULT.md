@@ -1,5 +1,16 @@
 # Codex Execution Result
 
+## Phase 5.5D Checkpoint A Blocker — Personal Knowledge Browser Contract Decomposition（2026-08-27）
+
+- BROWSER CONTRACT VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `a90efb8ee5afd4db0304c39fed671dc0cbc8cff2`。Supported Product Hydration=`PASS`；Checkpoint A=`READY TO RESUME / NOT YET PASSED`；Checkpoint B/Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。
+- 原单页11次rapid `page.goto` mega case已从release browser contract删除。11个Knowledge state改为fresh Playwright page/test lifecycle的direct route matrix；390/1024/1440均覆盖visible body、业务控制、无提交client interaction、pageerror/console/ReferenceError/overflow fail-fast。
+- 新增真实产品路径：Overview→Questions→Documents→Intakes全部使用现有Next Link；Today通过真实`知识待确认`metric Link进入Intakes；Documents gaps通过真实Link进入Intakes；Direct Intakes reload后仍可pointer打开/关闭batch FormDialog。
+- 新增browser-owned deterministic route/Today fixtures：route fixture为保留中Knowledge fixture的byte-identical测试副本；Today复用现有Personal knowledge root，只提供2条pending intakes，使真实metric自然指向`review=intakes`；未修改产品routing、data semantics或visual fixture。首次supported-flow运行的3个失败为选用了同时含Questions的完整Knowledge fixture而得到正确的`review=questions`，不是runtime/hydration错误；修正fixture ownership后三档3/3 PASS。
+- Reliability：Direct matrix `33/33 PASS`；Today→Intakes tablet独立进程`10/10 PASS`；Direct Intakes+Dialog tablet独立进程`10/10 PASS`；full browser连续三轮均`81/81 PASS`。Supported contract内React `#418=0`，pageerror/console/ReferenceError/overflow均0，retries/sleep/suppression均0。
+- 历史rapid hard-document replacement下的intermittent React #418保留为`KNOWN NON-PRODUCT FRAMEWORK RELIABILITY DEBT`，未写成FIXED或SUPPRESSED。Next 15.5.21内部`__NEXT_HYDRATED`实验因focused run 7仍出现#418而未保留；无test-mode env、helper或experimental fingerprint进入仓库。
+- Verification：`npm test 148/148 PASS`；普通`npm run build PASS`；`npm run test:browser`连续3轮各`81/81 PASS`，且post-build/browser-owned fixture最终复跑`81/81 PASS`。本轮按合同未运行visual；72 PNG modification=`NONE`。
+- Product JSX/JS、PersonalKnowledgeView、FormDialog、PendingSubmitButton、CSS、Actions、business/data/permission/Migration modification均`NONE`；Knowledge product WIP source hash保持。完整证据见`docs/PHASE5_HYDRATION_TEST_CONTRACT.md`。
+
 ## Visual Baseline Provenance + Personal Projects Family Repair（2026-08-27）
 
 - VISUAL BASELINE INTEGRITY VERDICT: `PASS`。Branch/base: `codex/opc-visual-system-v5` / `06a7a1f35c41262750a68e52bea5f022f9c45e67`。Root cause `C — stale/wrong stored baseline` confirmed；contributing gap `B — build provenance not enforced` resolved。Checkpoint A=`READY TO RETRY`；Checkpoint B/Phase 5.5E=`NOT STARTED`；未merge main、未部署阿里云。
