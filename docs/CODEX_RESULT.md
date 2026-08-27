@@ -1241,3 +1241,32 @@ for this acceptance was the only account deleted.
 - Product source / CSS / tests / snapshots / fixtures / actions / data / permissions / migrations: `NONE`.
 - Main merge: `NOT EXECUTED`.
 - Alibaba deployment: `NOT EXECUTED`.
+
+## Phase 5.6A — Management / Settings / Login support contract audit
+
+### Scope and verdict
+
+- Branch：`codex/opc-visual-system-v5`。
+- Audited base/HEAD：`ff0dd86fe614f317d6ccf9463ca284f15cd0ee35`。
+- Verdict：`PASS — 5.6B / 5.6C / 5.6D READY`。
+- Audit report：`docs/PHASE5_MANAGEMENT_SETTINGS_AUTH_AUDIT.md`。
+- Product source / CSS / tests / fixtures / snapshots / actions / permissions / data / migrations：`NONE`。
+- Snapshot modification：`0`。
+
+### Contract result
+
+- Management真实IA已还原为Attention、Daily report compliance、Evidence-based growth、AI insights、Execution metrics、Risk、Project health/results、Member task scope、candidate acceptance/retrospectives和Repeated issues；authority保持`Observed Evidence > Derived Summary > AI Recommendation`。
+- Management三档deterministic baseline Card Soup均为`15 full-outline / 15 rounded / 1 shadow / depth 1`；目标grammar冻结为`EVIDENCE-BASED MANAGEMENT CONTROL ROOM`，不采用Dashboard Card Grid。
+- Settings四页保持不同job：Members people/role administration、Workflows rule configuration、Integrations connection truth/configuration、local Workspaces lifecycle administration；UI visibility不替代Server Action/RLS/RPC authority。
+- Login/Account目标冻结为`QUIET SYSTEM ENTRY`；Feishu、email/password、OTP、controlled signup、forced password、workspace selection与redirect行为不得改变；setup/onboarding不并入auth migration。
+- 推荐最小owners为`management.css`、`settings.css`、`auth.css`；Management复用现有`.management-page`，Settings/Auth使用additive semantic root隔离；不创建UniversalCard、generic admin framework或temporary product layer。
+- `dashboard-panel-heading/panel-index`可在5.6B完成Management transfer和winner proof后退休bare legacy owner；`workspace-shell`、section typography、button/form/dialog/empty/status/mobile nav继续作为foundation。
+- Current canonical仍为72 PNG + 6 computed；5.6A没有新增、删除或更新snapshot。完整5.6B/C/D snapshot/browser计划已记录在audit。
+- 5.6B PASS后freeze Management；5.6C不得修改Management。5.6C PASS后freeze Settings；5.6D不得修改Management/Settings，除非release regression。
+
+### Verification baseline
+
+- Last accepted Phase 5.5E baseline：unit `151/151 PASS`、build `PASS`、browser `90/90 PASS`、visual `76 passed / 38 skipped`、72 PNG + 6 computed diff `0`。
+- 5.6A为docs-only audit，未执行implementation gate或snapshot update。
+- Main merge：`NOT EXECUTED`。
+- Alibaba deploy：`NOT EXECUTED`。
