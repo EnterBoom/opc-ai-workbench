@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.5C COMPLETE / PERSONAL PROJECTS + TASK V5 PASS`
+状态：`PHASE 5.5 COMPLETE / PERSONAL WORKSPACE V5 CLOSED`
 
 本文件定义Phase 5目标语义，不是最终CSS值清单，不授权修改产品、DOM、className或业务行为。
 
@@ -449,6 +449,14 @@ Content、Runs与Review分别落实为`PERSONAL CONTENT WORKFLOW`、`EXECUTION E
 
 已有Content 2、Runs 2、Review 3张PNG定向更新，PNG仍72且新增0；三份既有computed JSON只增加`personalRunRow`，computed仍6。Browser新增9个三档supported cases并把Projects browser fixture隔离到test-only copy；`90/90` PASS，supported `#418`/runtime/overflow均0。完整证据仍见`docs/PHASE5_PERSONAL_KNOWLEDGE_SECONDARY_IMPLEMENTATION_REVIEW.md`。
 
+### Phase 5.5E Personal ownership closure
+
+Personal Workspace最终形成one-owner-per-surface：Shell=`personal-shell.css`，Today=`personal-today.css`，Projects + rich Personal Task=`personal-projects.css`，Knowledge=`personal-knowledge.css`，Content/Runs/Review=`personal-secondary.css`。`task-overlay.css`严格为Team Task overlay owner；Personal FormDialog继续使用shared native dialog foundation，不复制overlay系统。
+
+五个Personal owner共483 selector entries，483/483 root scoped；harmful dual presentation owner、temporary product layer、new token definitions、`!important`、ID、`:has()`与route/href/query selector均为0。Personal Review退休四组old Team/dashboard/card presentation hooks；Globals额外退休2 rules / 5 selectors / 3 declarations，Light OS split 1个Management mixed arm。`workspace-shell`、section typography、Task/status/form/dialog继续作为shared foundation；Management/Settings/Login真实presentation residue明确`KEEP UNTIL 5.6`。
+
+普通Personal browser fixture现使用test-only output副本；72 PNG与6 computed前后hash一致、snapshot modification 0。Unit `151/151`、build PASS、browser `90/90`、visual两轮均`76 passed / 38 skipped`且diff0。完整consumer graph、A/B/C/D classification、collision/specificity与deferred table见`docs/PHASE5_PERSONAL_CLOSURE_AUDIT.md`。
+
 定向更新Tools 390/1440两张PNG，新增Knowledge 2、Runs 2、Content mobile 1，共59张PNG；其他52张existing PNG diff0。三份Team computed增加6组secondary guards，既有Review及Core V5 guards diff0。完整implementation evidence见`docs/PHASE5_SECONDARY_TEAM_IMPLEMENTATION_REVIEW.md`。
 
 ### No cascade war rules
@@ -482,9 +490,9 @@ Phase 5不得为了视觉降噪删除：visible focus、accessible name、semant
 
 ## 13. Implementation Gate
 
-`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4、Phase 5.5A–5.5C与Phase 5.5D均已关闭。Phase 5.5D Checkpoint A/B均为`COMPLETE / PASS`；Phase 5.5E为`READY / NOT STARTED`。
+`Phase 5.0.5 — Repository-owned deterministic visual clock`、Phase 5.1–5.4与Phase 5.5A–5.5E均已关闭。Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`；Phase 5.6=`READY / NOT STARTED`。
 
-Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS / BUSINESS CONTRACT UNCHANGED`。
+Product source modification：`5.5B PERSONAL ROOT/TODAY HOOKS + 5.5C TWO BOUNDED PROJECT PRESENTATION HOOKS + 5.5D CHECKPOINT A FIVE BOUNDED KNOWLEDGE PRESENTATION HOOKS + CHECKPOINT B THREE BOUNDED SECONDARY ROOT HOOKS + 5.5E SAFE REVIEW PRESENTATION HOOK RETIREMENT / BUSINESS CONTRACT UNCHANGED`。
 
 CSS modification：`ROOT-SCOPED PERSONAL SHELL/TODAY/PROJECTS/KNOWLEDGE/SECONDARY OWNERS + APPROVED PERSONAL LEGACY RETIREMENT`。
 
@@ -492,6 +500,8 @@ Phase 5.5C snapshot change：existing Projects 390/1440定向更新；新增Proj
 
 Phase 5.5D Checkpoint B snapshot change：existing Content 390/1440、Runs 390/1440、Review 390/1024/1440共7张定向更新；新增PNG 0；三份existing Personal computed只增加`personalRunRow`。全部untouched baseline diff 0。
 
-Verification：`npm test 150/150 PASS`；build PASS；browser `90/90 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+Phase 5.5E snapshot change：`NONE`；72 PNG与6 computed contracts前后SHA-256 manifest一致，Team/Management/Settings/Login diff0。
 
-Stop point：Phase 5.5D已`COMPLETE / PASS`；Phase 5.5E为`READY / NOT STARTED`。未merge main、未部署阿里云。
+Verification：`npm test 151/151 PASS`；build PASS；browser `90/90 PASS`；visual连续两次`76 passed / 38 skipped`；72 PNG与6 computed contracts PASS；supported-product hydration、final runtime/console/ReferenceError/horizontal overflow均为0。
+
+Stop point：Phase 5.5E已`COMPLETE / PASS`，Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`。Phase 5.6=`READY / NOT STARTED`；未merge main、未部署阿里云。

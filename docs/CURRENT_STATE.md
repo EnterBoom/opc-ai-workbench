@@ -111,9 +111,10 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
 - Phase 5.5B Personal Shell + Today: `COMPLETE / PASS` at implementation commit `c893616600b4c630ff6c5884e7379732d1bbf03a`.
 - Phase 5.5C Personal Projects + Task: `COMPLETE / PASS` at implementation commit `8741844ead4dcbf3420dc5729e74b9426673c049`.
 - Personal now has additive `.personal-workspace-app` and root-scoped `personal-shell.css`, `personal-today.css`, `personal-projects.css`, `personal-knowledge.css` and `personal-secondary.css`. Projects retains all four lifecycle scopes; the rich Personal Task remains native-details based and independent from Team Drawer. Knowledge is a human-confirmed workbench；Content、Runs与Review分别保持Personal workflow、explicit candidate acceptance与read-only evidence review语义。
-- Phase 5.5D: `COMPLETE / PASS`。Checkpoint A Personal Knowledge implementation为`c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`；Checkpoint B Personal Content/Runs/Review implementation为`03bcbc96b7120f8a611714a49222f17704092feb`。Phase 5.5E为`READY / NOT STARTED`。
+- Phase 5.5D: `COMPLETE / PASS`。Checkpoint A Personal Knowledge implementation为`c7c4841e9a0a2c834b24cc6de31e2fa0436ace67`；Checkpoint B Personal Content/Runs/Review implementation为`03bcbc96b7120f8a611714a49222f17704092feb`。
+- Phase 5.5E Personal Workspace Closure: `COMPLETE / PASS`，implementation commit为`715f53c36feecd2ae882158e2fc03d446018019f`。Personal五个V5 owner共`483/483` selectors root scoped，harmful dual presentation owner与temporary product layer均为0；72 PNG与6 computed未修改。`PERSONAL WORKSPACE V5 = CLOSED`，`PHASE 5.5 = COMPLETE`，Phase 5.6为`READY / NOT STARTED`。
 - Current development regression baseline:
-  - `npm test`: `150/150 PASS`;
+  - `npm test`: `151/151 PASS`;
   - build: `PASS`;
   - browser: `90/90 PASS`;
   - visual: `76 passed / 38 skipped` on two consecutive full runs;
@@ -121,7 +122,7 @@ as separate enabled systemd services. The Mac Feishu Worker remains disabled.
   - computed contracts: `6`;
   - runtime errors: `0`.
 - Phase 5.5A re-verification: unit `138/138`, build PASS, browser `30/30`, visual `63 passed / 24 skipped`, all 59 PNG and 6 computed contracts diff 0; 42 Personal viewport × route/mode read-only runtime checks had 0 pageerror/console/ReferenceError/hydration/overflow.
-- Phase 5.5B–5.5D changed only approved Personal presentation owners/hooks, regression fixtures/tests, target snapshots and safe legacy retirement. Product behavior, data, actions, permissions and migrations are unchanged；所有untouched Personal/Team/Management/Settings/Login visual baselines diff 0。
+- Phase 5.5B–5.5E changed only approved Personal presentation owners/hooks, regression fixtures/tests, target snapshots and safe legacy retirement. Product behavior, data, actions, permissions and migrations are unchanged；5.5E两轮visual中Personal及Team/Management/Settings/Login全部diff 0。
 - `docs/exec-plans/active/V2.2.md` is a completed historical plan. It remains in place for project history, but it is not current Phase 5 authority and cannot override `docs/PROJECT_CONSTITUTION.md`.
 
 ## Project-wide release rule

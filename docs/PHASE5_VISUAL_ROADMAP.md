@@ -2,7 +2,7 @@
 
 日期：2026-08-25
 
-状态：`PHASE 5.5C COMPLETE / PERSONAL PROJECTS + TASK V5 PASS`
+状态：`PHASE 5.5 COMPLETE / PERSONAL WORKSPACE V5 CLOSED`
 
 Primary direction：`Precision Work OS`
 
@@ -66,8 +66,8 @@ Phase 5解决视觉系统与bounded interaction presentation，不重新定义�
 5.5B  Personal Shell + Today                              COMPLETE / PASS
 5.5C  Personal Projects + Task                            COMPLETE / PASS
 5.5D  Personal Knowledge + Secondary Views                COMPLETE / PASS
-5.5E  Personal Closure                                    READY / NOT STARTED
-5.6   Settings / Management / Login                       NOT STARTED
+5.5E  Personal Closure                                    COMPLETE / PASS
+5.6   Settings / Management / Login                       READY / NOT STARTED
 5.7   Visual Closure Audit                                NOT STARTED
 ```
 
@@ -377,7 +377,20 @@ Checkpoint B subsequently received separate authorization and is closed below.
 
 **PHASE 5.5D STATUS: `COMPLETE / PASS — ALL PERSONAL MAIN SURFACES V5`**。
 
-**PHASE 5.5E: `READY / NOT STARTED`**。
+### Phase 5.5E ownership closure
+
+- 五个Personal V5 owner合计`483/483` selector entries以`.personal-workspace-app`root限定；`!important`、ID、`:has()`、route/href/query selector与new token definitions均为0。
+- Personal Review退休旧`.team-today-grid`、dashboard/card/index presentation hooks，并由bounded `.personal-review-*` hooks承接同值presentation；390/1024/1440 computed diff均0。
+- Globals额外退休2 rules / 5 selector entries / 3 declarations；Light OS split 1个Management mixed selector arm；Company Pilot与IA无变更。Personal `.project-layout`/`.project-list`旧global owners已退出。
+- Harmful dual presentation owner=0，temporary product layer=0。`workspace-shell`、section typography、Task/status/form/dialog primitives按shared foundation保留；Management/Settings/Login真实consumer明确延后到5.6。
+- 普通Personal browser fixture改用`output/playwright`副本，tracked visual fixture writeback为0；72 PNG与6 computed SHA-256 manifest前后完全一致。
+- Unit `151/151`、build PASS、browser `90/90`、visual连续两次`76 passed / 38 skipped`、diff0；supported `#418`/runtime/overflow均0。完整证据见`docs/PHASE5_PERSONAL_CLOSURE_AUDIT.md`。
+
+**PHASE 5.5E STATUS: `COMPLETE / PASS — PERSONAL OWNERSHIP CLOSED`**。
+
+**PHASE 5.5 STATUS: `COMPLETE`；PERSONAL WORKSPACE V5: `CLOSED`**。
+
+**PHASE 5.6: `READY / NOT STARTED`**。
 
 ## 9. Phase 5.6 — Support Surfaces
 
@@ -427,7 +440,7 @@ Checkpoint B subsequently received separate authorization and is closed below.
 
 ## 13. Current Verification Baseline
 
-- `npm test`: 150/150 PASS。
+- `npm test`: 151/151 PASS。
 - `npm run build`: PASS。
 - `npm run test:browser`: 90/90 PASS。
 - `npm run test:visual`: 连续两次76 passed / 38 skipped；72 PNG current diff 0；6 computed PASS。
@@ -439,7 +452,7 @@ Phase 5.4A audit baseline：unit `134/134`、build、browser `24/24`均PASS。Vi
 
 ## 14. Stop Point
 
-Phase 5.4已关闭，不创建5.4D。Phase 5.5A、5.5B、5.5C与5.5D均已关闭；5.5D Checkpoint A/B均`COMPLETE / PASS`。Phase 5.5E为`READY / NOT STARTED`。
+Phase 5.4已关闭，不创建5.4D。Phase 5.5A–5.5E均已关闭；Personal Workspace V5=`CLOSED`，Phase 5.5=`COMPLETE`。Phase 5.6为`READY / NOT STARTED`，需单独授权。
 
 MAIN MERGE：`NOT EXECUTED`。
 

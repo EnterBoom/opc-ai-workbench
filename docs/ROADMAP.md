@@ -20,7 +20,11 @@ Current status:
 - Phase 5.4: `CLOSED`; no Phase 5.4D;
 - Phase 5.5A Personal parity contract: `COMPLETE / PASS`;
 - Phase 5.5B Personal Shell + Today: `COMPLETE / PASS`;
-- next: separately approved Phase 5.5C Personal Projects + Task, followed by Knowledge/secondary, support surfaces and visual closure.
+- Phase 5.5C Personal Projects + Task: `COMPLETE / PASS`;
+- Phase 5.5D Personal Knowledge + secondary views: `COMPLETE / PASS`;
+- Phase 5.5E Personal ownership closure: `COMPLETE / PASS`;
+- Phase 5.5: `CLOSED`; Personal Workspace V5 has one owner per surface, no harmful dual presentation owner and no temporary product layer;
+- next: separately approved Phase 5.6 Settings / Management / Login; `READY / NOT STARTED`.
 
 Phase 5 must close through legacy retirement, dead-code cleanup and ownership closure. It must not permanently add another presentation layer.
 
