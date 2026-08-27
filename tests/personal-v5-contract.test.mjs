@@ -86,6 +86,8 @@ test("Personal Projects V5 keeps its bounded presentation and rich Task contract
     "排期与依赖", "评论", "任务状态", "生成候选产物草稿",
   ]) assert.match(task, new RegExp(capability));
   assert.equal(globals.includes(".personal-projects-workspace"), false);
+  assert.equal(/^\.project-layout(?:\s|\{|,)/m.test(globals), false);
+  assert.equal(/^\.project-list(?:\s|\{|,)/m.test(globals), false);
 });
 
 test("Personal Today keeps its navigation, data, planning, and New Task wiring", async () => {
@@ -143,6 +145,12 @@ test("Personal secondary views preserve business contracts and retire their old 
   assert.equal((runs.match(/<details\b/g) || []).length, 2);
 
   assert.match(review, /className="workspace-section personal-review-workspace"/);
+  for (const selector of ["personal-review-grid", "personal-review-panel", "personal-review-heading", "personal-review-index"]) {
+    assert.match(review, new RegExp(`className="${selector}"`));
+  }
+  for (const legacySelector of ["team-today-grid", "dashboard-focus-panel", "dashboard-panel-heading", "panel-index", 'className="card']) {
+    assert.equal(review.includes(legacySelector), false, `Personal Review must retire ${legacySelector}`);
+  }
   assert.match(review, /buildDailyReview\(state\)/);
   assert.match(review, /buildWeeklyReview\(state\)/);
   for (const contract of ["daily.summary", "daily.blockers", "daily.nextActions", "daily.evidence", "weekly.summary", "weekly.completed", "weekly.recurringBlockers", "weekly.evidenceCount"]) assert.match(review, new RegExp(contract.replace(".", "\\.")));
@@ -166,5 +174,17 @@ test("browser Personal Projects fixture stays isolated from visual baseline prov
   assert.match(config, /node tests\/browser\/start-personal-projects\.mjs/);
   assert.match(launcher, /tests\/visual\/fixtures\/personal-projects/);
   assert.match(launcher, /output\/playwright\/personal-projects-fixture/);
+  assert.match(launcher, /await cp\(sourceRoot, fixtureRoot/);
+});
+
+test("browser Personal fixture stays isolated from the tracked visual baseline", async () => {
+  const [config, launcher] = await Promise.all([
+    read("playwright.config.mjs"),
+    read("tests/browser/start-personal.mjs"),
+  ]);
+
+  assert.match(config, /node tests\/browser\/start-personal\.mjs/);
+  assert.match(launcher, /tests\/visual\/fixtures\/personal/);
+  assert.match(launcher, /output\/playwright\/personal-fixture/);
   assert.match(launcher, /await cp\(sourceRoot, fixtureRoot/);
 });

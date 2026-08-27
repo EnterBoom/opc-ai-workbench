@@ -149,7 +149,6 @@ button:active,
   border-color: #c5d1c9;
   box-shadow: var(--shadow-xs);
 }
-.dashboard-focus-panel,
 .management-panel,
 .management-project,
 .management-member {

@@ -201,14 +201,15 @@
   box-shadow: none;
 }
 
-.personal-workspace-app .personal-projects-workspace .project-layout,
-.personal-workspace-app .personal-projects-workspace .project-list {
+.personal-workspace-app .personal-projects-workspace .project-layout {
+  display: block;
   min-width: 0;
 }
 
 .personal-workspace-app .personal-projects-workspace .project-list {
   display: grid;
   gap: var(--v5-space-4);
+  min-width: 0;
 }
 
 .personal-workspace-app .personal-projects-workspace .personal-project-object {

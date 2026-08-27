@@ -563,7 +563,7 @@ test("Personal and Management computed-style contract", async ({ page }) => {
     personalHero: await computedStyle(page.locator(".opc-hero"), [
       "display", "width", "max-width", "padding", "border-radius", "background-color",
     ]),
-    personalCard: await computedStyle(page.locator(".dashboard-focus-panel"), [
+    personalCard: await computedStyle(page.locator(".personal-today-home .dashboard-focus-panel"), [
       "display", "width", "padding", "border-radius", "background-color", "overflow",
     ]),
     personalPrimaryButton: await computedStyle(page.getByRole("button", { name: "＋ 新建任务" }), [

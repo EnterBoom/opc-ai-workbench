@@ -1148,17 +1148,11 @@ summary:focus-visible {
   min-height: 100%;
 }
 
-.task-stack,
-.project-list {
+.task-stack {
   display: grid;
   gap: 10px;
 }
 
-.dashboard-focus-panel,
-.dashboard-attention-panel {
-  min-width: 0;
-  padding: 12px;
-}
 .dashboard-focus-panel .dashboard-panel-heading,
 .dashboard-attention-panel .dashboard-panel-heading {
   margin-bottom: 10px;
@@ -1642,10 +1636,6 @@ summary:focus-visible {
 
 .empty-state .button {
   margin-top: 10px;
-}
-
-.project-layout {
-  display: block;
 }
 
 .timeline-board {
@@ -3919,8 +3909,7 @@ summary:focus-visible {
   .grid-2,
   .grid-3,
   .grid-4,
-  .interview-grid,
-  .project-layout {
+  .interview-grid {
     grid-template-columns: 1fr;
   }
 

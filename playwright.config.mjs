@@ -62,17 +62,10 @@ export default defineConfig({
       },
     },
     {
-      command: `npm run start -- -H 127.0.0.1 -p ${personalPort}`,
+      command: `node tests/browser/start-personal.mjs ${personalPort}`,
       url: personalBaseURL,
       reuseExistingServer: false,
       timeout: 30_000,
-      env: {
-        ...process.env,
-        OPC_DATA_BACKEND: "json",
-        OPC_PROJECT_ROOT: personalFixtureRoot,
-        OPC_DATA_DIR: personalFixtureRoot,
-        OPC_KNOWLEDGE_ROOT: `${personalFixtureRoot}/knowledge-base`,
-      },
     },
     {
       command: `node tests/browser/start-personal-projects.mjs ${personalProjectsPort}`,

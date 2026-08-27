@@ -13,11 +13,11 @@ export function PersonalReviewView({ state }) {
           <p className="section-note">根据个人工作的任务、事件和结果生成，只读复盘，不修改实际任务与项目状态。</p>
         </div>
       </div>
-      <div className="team-today-grid">
-        <section className="card dashboard-focus-panel">
-          <div className="dashboard-panel-heading">
+      <div className="personal-review-grid">
+        <section className="personal-review-panel">
+          <div className="personal-review-heading">
             <div>
-              <span className="panel-index">日</span>
+              <span className="personal-review-index">日</span>
               <h2>今日复盘 · {daily.date}</h2>
             </div>
             <span>{daily.evidence.length} 条依据</span>
@@ -33,10 +33,10 @@ export function PersonalReviewView({ state }) {
             ) : <p className="empty-state">今天还没有可复盘的工作记录。</p>}
           </div>
         </section>
-        <section className="card dashboard-focus-panel">
-          <div className="dashboard-panel-heading">
+        <section className="personal-review-panel">
+          <div className="personal-review-heading">
             <div>
-              <span className="panel-index">周</span>
+              <span className="personal-review-index">周</span>
               <h2>本周复盘 · {weekly.range}</h2>
             </div>
             <span>{weekly.evidenceCount} 条事件</span>
