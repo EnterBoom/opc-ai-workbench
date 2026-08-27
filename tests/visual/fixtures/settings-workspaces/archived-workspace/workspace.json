@@ -1,0 +1,33 @@
+{
+  "workspace": {
+    "id": "archived-workspace",
+    "name": "历史交付工作台",
+    "role": "项目负责人",
+    "industry": "教育",
+    "primaryGoal": "保存历史交付记录",
+    "accountType": "personal",
+    "targetTask": "保留归档证据",
+    "level": "L2",
+    "onboarding": {
+      "status": "ready",
+      "distilledOnce": true
+    },
+    "archivedAt": "2026-08-23T03:00:00.000Z",
+    "createdAt": "2026-08-10T01:00:00.000Z",
+    "updatedAt": "2026-08-23T03:00:00.000Z"
+  },
+  "knowledgeItems": [],
+  "gaps": [],
+  "conversations": [],
+  "exportPackages": [],
+  "pendingDraftItemIds": [],
+  "startProject": {
+    "name": "",
+    "goal": "",
+    "currentStage": "",
+    "expectedOutput": "",
+    "blocker": "",
+    "deadline": ""
+  },
+  "taskProposals": []
+}

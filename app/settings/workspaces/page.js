@@ -71,7 +71,7 @@ export default async function WorkspaceSettingsPage({ searchParams }) {
   const archived = workspaces.filter((workspace) => workspace.archivedAt);
 
   return (
-    <main className="page-shell">
+    <main className="page-shell settings-page">
       <TopNav currentPath="/settings/workspaces" />
       <div className="shell shell-narrow workspace-settings-shell">
         {NOTICES[params?.notice] ? <p className="action-feedback" role="status">{NOTICES[params.notice]}</p> : null}

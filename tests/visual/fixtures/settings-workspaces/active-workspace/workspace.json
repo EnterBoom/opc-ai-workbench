@@ -1,0 +1,33 @@
+{
+  "workspace": {
+    "id": "active-workspace",
+    "name": "内容运营工作台",
+    "role": "内容负责人",
+    "industry": "教育",
+    "primaryGoal": "稳定完成内容交付",
+    "accountType": "personal",
+    "targetTask": "完成本周内容计划",
+    "level": "L2",
+    "onboarding": {
+      "status": "ready",
+      "distilledOnce": true
+    },
+    "archivedAt": "",
+    "createdAt": "2026-08-18T01:00:00.000Z",
+    "updatedAt": "2026-08-24T03:00:00.000Z"
+  },
+  "knowledgeItems": [],
+  "gaps": [],
+  "conversations": [],
+  "exportPackages": [],
+  "pendingDraftItemIds": [],
+  "startProject": {
+    "name": "",
+    "goal": "",
+    "currentStage": "",
+    "expectedOutput": "",
+    "blocker": "",
+    "deadline": ""
+  },
+  "taskProposals": []
+}

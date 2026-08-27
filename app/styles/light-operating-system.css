@@ -267,46 +267,6 @@ button:active,
   grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
   gap: 14px;
 }
-.weekday-picker {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.weekday-picker legend {
-  margin-bottom: 8px;
-  color: var(--subtle);
-  font-size: 12px;
-  font-weight: 650;
-}
-.weekday-picker {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-.weekday-picker label {
-  position: relative;
-}
-.weekday-picker input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.weekday-picker span {
-  display: grid;
-  min-height: 42px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-}
-.weekday-picker input:checked + span {
-  border-color: #93b2a1;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-weight: 700;
-}
-
 .growth-track-list {
   display: grid;
   gap: 10px;
@@ -336,18 +296,6 @@ textarea {
 .auth-card h1 {
   font-size: clamp(28px, 5vw, 36px);
 }
-.account-settings-shell,
-.members-settings-shell,
-.workspace-settings-shell {
-  width: min(1120px, calc(100% - 32px));
-}
-.account-member-row {
-  padding: 18px;
-}
-.member-detail-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 @media (max-width: 1100px) {
   .workspace-shell {
     width: calc(100% - 260px);
@@ -372,9 +320,6 @@ textarea {
   .report-settings,
   .report-action-grid {
     grid-template-columns: 1fr;
-  }
-  .member-detail-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -451,12 +396,6 @@ textarea {
   }
   .quest-stat-strip > span:nth-child(-n + 2) {
     border-bottom: 1px solid #e2e7e2;
-  }
-  .weekday-picker {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .member-detail-grid {
-    grid-template-columns: 1fr;
   }
   .section-heading h1,
   .section-heading h2 {

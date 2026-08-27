@@ -214,6 +214,32 @@ for (const [name, path, heading] of [
   });
 }
 
+test("Workflow Settings tablet visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "tablet-1024", "Workflow Settings adds one approved 1024 baseline");
+  await openAs(page, "token-owner", `/settings/workflows?team=${workspaceId}`);
+  await expect(page.locator("main.settings-page .settings-workflow-shell")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "工作协同规则", exact: true })).toBeVisible();
+  await visualSnapshot(page, "workflow-settings.png");
+});
+
+test("Local Workspace Settings visual baseline", async ({ page }, testInfo) => {
+  test.skip(!desktopOrMobile(testInfo), "Local Workspace Settings covers the approved 390 and 1440 states");
+  await openAs(page, "", "/settings/workspaces");
+  await expect(page.locator("main.settings-page .workspace-settings-shell")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "管理工作台", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "已归档", exact: true })).toBeVisible();
+  await visualSnapshot(page, "workspace-settings.png");
+});
+
+test("Local Workspace danger disclosure visual baseline", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "Danger disclosure adds one approved 390 baseline");
+  await openAs(page, "", "/settings/workspaces");
+  const workspace = page.locator(".workspace-management-row").filter({ hasText: "内容运营工作台" });
+  await workspace.getByText("永久删除", { exact: true }).click();
+  await expect(workspace.getByLabel("输入“内容运营工作台”确认")).toBeVisible();
+  await visualSnapshot(page, "workspace-settings-danger.png");
+});
+
 async function computedStyle(locator, properties) {
   return locator.evaluate((element, names) => {
     const style = getComputedStyle(element);

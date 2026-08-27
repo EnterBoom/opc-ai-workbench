@@ -123,7 +123,7 @@ export default async function WorkflowSettingsPage({ searchParams }) {
     const boundIds = new Set(bindings.filter((item) => item.bound).map((item) => item.userId));
     const workspaces = workspaceRows.map(normalizeTeamWorkspace).filter(Boolean);
     return (
-      <main className="page-shell workspace-app">
+      <main className="page-shell workspace-app settings-page">
         <TopNav currentPath="/settings/workflows" currentView="tools" teamWorkspaceId={workspaceId} teamWorkspace={state.workspace} teamWorkspaces={workspaces} canViewManagement sidebar />
         <div className="shell workspace-shell settings-workflow-shell">
           {NOTICES[params?.notice] ? <p className="action-feedback" role="status">{NOTICES[params.notice]}</p> : null}

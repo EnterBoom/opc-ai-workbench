@@ -5,6 +5,7 @@ const ownerTaskId = "66666666-6666-4666-8666-666666666666";
 const baseHost = "127.0.0.1";
 const personalBaseURL = "http://127.0.0.1:3311";
 const personalProjectsBaseURL = "http://127.0.0.1:3312";
+const settingsUnavailableBaseURL = "http://127.0.0.1:3316";
 
 const runtimeErrors = new WeakMap();
 
@@ -48,6 +49,31 @@ async function expectNoOverflow(page, context) {
     document.documentElement.scrollWidth - document.documentElement.clientWidth
   );
   expect(overflow, context).toBeLessThanOrEqual(1);
+}
+
+async function settingsCardSoup(root) {
+  return root.locator("section, article, details").evaluateAll((elements) => {
+    const positive = (value) => Number.parseFloat(value) > 0;
+    const outlined = (element) => {
+      const style = getComputedStyle(element);
+      return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].every(positive);
+    };
+    const counts = { visible: 0, fullOutline: 0, rounded: 0, shadow: 0, maxNesting: 0 };
+    for (const element of elements) {
+      if (!element.getClientRects().length) continue;
+      counts.visible += 1;
+      const style = getComputedStyle(element);
+      if (outlined(element)) counts.fullOutline += 1;
+      if ([style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].some(positive)) counts.rounded += 1;
+      if (style.boxShadow !== "none") counts.shadow += 1;
+      let depth = outlined(element) ? 1 : 0;
+      for (let parent = element.parentElement?.closest("section, article, details"); parent; parent = parent.parentElement?.closest("section, article, details")) {
+        if (outlined(parent)) depth += 1;
+      }
+      counts.maxNesting = Math.max(counts.maxNesting, depth);
+    }
+    return counts;
+  });
 }
 
 test("login renders and exposes both existing authentication entries", async ({ page }) => {
@@ -564,4 +590,98 @@ test("role-dependent surfaces stay visible for owner and hidden for member", asy
   await openAs(page, "token-member", `/settings/workflows?team=${workspaceId}`);
   await expect(page).toHaveURL(new RegExp(`team=${workspaceId}.*view=today.*notice=permission-denied`));
   await expect(page.getByText("当前角色无权执行这项操作，服务端已拒绝。")).toBeVisible();
+});
+
+test("Settings workbench preserves role authority, connection truth, rule disclosure, and local lifecycle safety", async ({ page }) => {
+  await openAs(page, "token-owner", `/settings/members?team=${workspaceId}`);
+  const members = page.locator("main.settings-page .members-settings-shell");
+  await expect(members.getByRole("heading", { name: "团队成员", exact: true })).toBeVisible();
+  await expect(members.locator(".account-member-row")).toHaveCount(2);
+  const managedMember = members.locator(".account-member-row").filter({
+    has: page.locator('select[name="role"]'),
+  });
+  await expect(managedMember.locator(".member-detail-grid strong").first()).toHaveText("回归成员");
+  await expect(managedMember.getByLabel("角色")).toBeVisible();
+  await expect(managedMember.getByLabel("业务身份")).toBeVisible();
+  await managedMember.getByRole("button", { name: "配置组织" }).click();
+  const orgDialog = page.getByRole("dialog", { name: "组织配置：回归成员" });
+  await expect(orgDialog.getByLabel("岗位")).toBeVisible();
+  await orgDialog.getByRole("button", { name: "关闭组织配置：回归成员" }).click();
+  await managedMember.getByText("移出团队", { exact: true }).click();
+  await expect(managedMember.getByRole("button", { name: "确认移出当前团队" })).toBeVisible();
+  await managedMember.getByText("移出团队", { exact: true }).click();
+  expect(await settingsCardSoup(members)).toMatchObject({ fullOutline: 2, rounded: 2, shadow: 0, maxNesting: 1 });
+
+  await openAs(page, "token-admin", `/settings/members?team=${workspaceId}`);
+  const protectedOwner = page.locator(".account-member-row").first();
+  await expect(protectedOwner.locator(".member-detail-grid strong").first()).toContainText("回归负责人");
+  await expect(protectedOwner.getByRole("button", { name: "配置组织" })).toHaveCount(0);
+  await expect(protectedOwner.getByText("移出团队", { exact: true })).toHaveCount(0);
+
+  await openAs(page, "token-owner", `${settingsUnavailableBaseURL}/settings/members?team=${workspaceId}`);
+  await expect(page.getByText("未配置服务端账号创建能力。请在服务器配置 SUPABASE_SERVICE_ROLE_KEY。")).toBeVisible();
+  await page.getByRole("button", { name: "＋ 添加成员" }).click();
+  await expect(page.getByRole("button", { name: "未配置服务端账号创建能力" })).toBeDisabled();
+  await page.getByRole("dialog", { name: "添加员工" }).getByRole("button", { name: "关闭添加员工" }).click();
+
+  await openAs(page, "token-owner", `/settings/workflows?team=${workspaceId}`);
+  const workflows = page.locator("main.settings-page .settings-workflow-shell");
+  await expect(workflows.getByText("现有规则", { exact: true })).toBeVisible();
+  await expect(workflows.getByText("已绑定飞书", { exact: true })).toBeVisible();
+  const currentRule = workflows.locator("details.workflow-rule").first();
+  await expect(currentRule).toHaveAttribute("open", "");
+  for (const label of ["规则名称", "类型", "可见范围", "首次询问", "再次提醒", "截止时间", "周报截止星期", "适用成员", "汇总接收人"]) {
+    await expect(currentRule.getByLabel(label)).toBeVisible();
+  }
+  const newRule = workflows.locator("details.workflow-rule-new");
+  await newRule.locator("summary").click();
+  await expect(newRule.getByRole("button", { name: "创建协同规则" })).toBeVisible();
+  await newRule.locator("summary").click();
+  expect(await settingsCardSoup(workflows)).toMatchObject({ fullOutline: 0, rounded: 0, shadow: 0, maxNesting: 0 });
+
+  await openAs(page, "token-boss", `/settings/workflows?team=${workspaceId}`);
+  await expect(page.locator("main.settings-page")).toBeVisible();
+  await openAs(page, "token-manager", `/settings/workflows?team=${workspaceId}`);
+  await expect(page).toHaveURL(new RegExp(`team=${workspaceId}.*view=today.*notice=permission-denied`));
+
+  await openAs(page, "token-owner", `/settings/integrations?team=${workspaceId}`);
+  const integrations = page.locator("main.settings-page .account-settings-shell");
+  await expect(integrations.getByRole("heading", { name: "账号与集成", exact: true })).toBeVisible();
+  await expect(integrations.locator(".integration-grid > article")).toHaveCount(3);
+  await expect(integrations.getByText("凭据已齐全，仍需启动并在线验收", { exact: true })).toBeVisible();
+  await expect(integrations.getByText("状态 未在线验收", { exact: true })).toBeVisible();
+  await integrations.getByRole("button", { name: "＋ 创建团队工作台" }).click();
+  const workspaceDialog = page.getByRole("dialog", { name: "创建团队工作台" });
+  await expect(workspaceDialog.getByLabel("工作台名称")).toBeVisible();
+  await workspaceDialog.getByRole("button", { name: "关闭创建团队工作台" }).click();
+  await integrations.getByRole("button", { name: "＋ 新建部门" }).click();
+  const departmentDialog = page.getByRole("dialog", { name: "新建部门" });
+  await expect(departmentDialog.getByLabel("部门名称")).toBeVisible();
+  await departmentDialog.getByRole("button", { name: "关闭新建部门" }).click();
+  await expect(integrations.locator(".ai-provider-settings")).toBeVisible();
+  expect(await settingsCardSoup(integrations)).toMatchObject({ fullOutline: 2, rounded: 2, shadow: 0, maxNesting: 1 });
+
+  await openAs(page, "token-member", `/settings/integrations?team=${workspaceId}`);
+  await expect(page.getByRole("link", { name: "查看我的组织信息" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "＋ 新建部门" })).toHaveCount(0);
+  await expect(page.locator(".ai-provider-settings")).toHaveCount(0);
+
+  await openAs(page, "", "/settings/workspaces");
+  const localWorkspaces = page.locator("main.settings-page .workspace-settings-shell");
+  await expect(localWorkspaces.getByRole("heading", { name: "管理工作台", exact: true })).toBeVisible();
+  await expect(localWorkspaces.getByRole("heading", { name: "使用中", exact: true })).toBeVisible();
+  await expect(localWorkspaces.getByRole("heading", { name: "已归档", exact: true })).toBeVisible();
+  const defaultWorkspace = localWorkspaces.locator(".workspace-default-row");
+  await expect(defaultWorkspace).toContainText("主工作台不可删除");
+  await expect(defaultWorkspace.locator("form, details")).toHaveCount(0);
+  const activeWorkspace = localWorkspaces.locator(".workspace-management-row").filter({ hasText: "内容运营工作台" });
+  await expect(activeWorkspace.getByLabel("工作台名称")).toHaveValue("内容运营工作台");
+  await expect(activeWorkspace.getByRole("button", { name: "归档工作台" })).toBeVisible();
+  await activeWorkspace.getByText("永久删除", { exact: true }).click();
+  await expect(activeWorkspace.getByLabel("输入“内容运营工作台”确认")).toBeVisible();
+  await expect(activeWorkspace.getByRole("button", { name: "永久删除这个工作台" })).toBeVisible();
+  const archivedWorkspace = localWorkspaces.locator(".workspace-management-row").filter({ hasText: "历史交付工作台" });
+  await expect(archivedWorkspace.getByRole("button", { name: "恢复到切换菜单" })).toBeVisible();
+  expect(await settingsCardSoup(localWorkspaces)).toMatchObject({ fullOutline: 3, rounded: 3, shadow: 0, maxNesting: 1 });
+  await expectNoOverflow(page, "Settings Workspaces should not overflow the viewport");
 });

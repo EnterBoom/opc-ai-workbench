@@ -41,7 +41,7 @@ export default async function MembersPage({ searchParams }) {
   const canManage = ["owner", "admin"].includes(state.role);
   const visibleMembers = canManage ? state.members : state.members.filter((member) => member.id === state.userId);
   const serviceRole = serviceRoleStatus();
-  return <main className="page-shell">
+  return <main className="page-shell settings-page">
     <TopNav currentPath="/settings/members" teamWorkspaceId={state.workspaceId} teamWorkspace={workspaces.find((item) => item.id === state.workspaceId)} teamWorkspaces={workspaces} />
     <div className="shell account-settings-shell members-settings-shell">
       {NOTICES[params?.notice] ? <p className="action-feedback" role="status">{NOTICES[params.notice]}</p> : null}

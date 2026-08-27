@@ -7,6 +7,7 @@ const personalProjectsPort = 3312;
 const personalKnowledgePort = 3313;
 const personalKnowledgeTodayPort = 3314;
 const personalSecondaryPort = 3315;
+const settingsUnavailablePort = 3316;
 const mockPort = 54329;
 const baseURL = `http://127.0.0.1:${appPort}`;
 const personalBaseURL = `http://127.0.0.1:${personalPort}`;
@@ -17,6 +18,7 @@ const personalSecondaryBaseURL = `http://127.0.0.1:${personalSecondaryPort}`;
 const personalFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/personal", import.meta.url));
 const personalKnowledgeFixtureRoot = fileURLToPath(new URL("./tests/browser/fixtures/personal-knowledge", import.meta.url));
 const personalKnowledgeTodayFixtureRoot = fileURLToPath(new URL("./tests/browser/fixtures/personal-knowledge-today", import.meta.url));
+const settingsWorkspacesFixtureRoot = fileURLToPath(new URL("./tests/visual/fixtures/settings-workspaces", import.meta.url));
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -59,6 +61,24 @@ export default defineConfig({
         SUPABASE_SERVICE_ROLE_KEY: "browser-regression-service-role",
         SALES_ASSISTANT_URL: "",
         SALES_ASSISTANT_SIGNING_SECRET: "",
+        OPC_WORKSPACES_DIR: settingsWorkspacesFixtureRoot,
+      },
+    },
+    {
+      command: `npm run start -- -H 127.0.0.1 -p ${settingsUnavailablePort}`,
+      url: `http://127.0.0.1:${settingsUnavailablePort}/login`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        ...process.env,
+        OPC_DATA_BACKEND: "supabase",
+        OPC_ALLOW_SELF_SIGNUP: "false",
+        NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${mockPort}`,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "browser-regression-anon",
+        SUPABASE_SERVICE_ROLE_KEY: "",
+        SALES_ASSISTANT_URL: "",
+        SALES_ASSISTANT_SIGNING_SECRET: "",
+        OPC_WORKSPACES_DIR: settingsWorkspacesFixtureRoot,
       },
     },
     {

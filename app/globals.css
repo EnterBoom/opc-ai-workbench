@@ -2235,49 +2235,6 @@ summary:focus-visible {
   margin-left: 7px;
   background: #7d9486;
 }
-.integration-command {
-  margin-top: 10px;
-  color: var(--accent-strong);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-}
-.feishu-setup {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
-  gap: 24px;
-  margin-top: 14px;
-  padding: 22px;
-}
-.feishu-setup h2 {
-  margin: 5px 0 8px;
-}
-.feishu-setup p {
-  max-width: 62ch;
-  color: var(--muted);
-  line-height: 1.7;
-}
-.feishu-setup ol {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 20px;
-  font-size: 12px;
-}
-.feishu-command-list {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.feishu-command-list code {
-  padding: 6px 9px;
-  border-radius: 5px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 12px;
-}
 .dashboard-gantt {
   min-width: 0;
 }
@@ -2483,167 +2440,6 @@ summary:focus-visible {
   margin: 8px 0;
 }
 
-.account-settings-shell {
-  display: grid;
-  gap: 16px;
-}
-.account-current-card,
-.account-admin-heading,
-.account-member-summary,
-.account-member-actions,
-.account-workspaces-card .subsection-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.account-current-card h2,
-.account-current-card p,
-.account-admin-heading h2,
-.account-admin-heading p {
-  margin: 4px 0 0;
-}
-.account-workspace-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-.account-workspace-list a {
-  display: grid;
-  gap: 3px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: inherit;
-  text-decoration: none;
-}
-.account-workspace-list a.current {
-  border-color: var(--ink);
-  background: var(--panel-strong);
-}
-.account-workspace-list small,
-.account-member-summary small,
-.account-member-summary span {
-  color: var(--subtle);
-}
-.account-admin-heading {
-  padding-top: 8px;
-}
-.account-member-list {
-  display: grid;
-  gap: 10px;
-}
-.account-member-row {
-  display: grid;
-  gap: 12px;
-}
-.account-member-summary {
-  justify-content: flex-start;
-}
-.account-member-summary > div {
-  display: grid;
-  gap: 3px;
-  flex: 1;
-  min-width: 0;
-}
-.account-member-actions {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-}
-.inline-setting-form {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.inline-setting-form .field-label {
-  min-width: 120px;
-}
-.temporary-password-card {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--accent);
-  border-radius: 12px;
-  background: var(--panel-strong);
-}
-.temporary-password-card code {
-  overflow-wrap: anywhere;
-  font-size: 1rem;
-}
-.temporary-password-card h3,
-.temporary-password-card dl,
-.temporary-password-card p {
-  margin: 0;
-}
-.temporary-password-card dl {
-  display: grid;
-  gap: 8px;
-}
-.temporary-password-card dl div {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 12px;
-}
-.temporary-password-card dt {
-  color: var(--subtle);
-}
-.temporary-password-card dd {
-  margin: 0;
-}
-.members-settings-shell {
-  max-width: 1180px;
-}
-.member-detail-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 1.5fr repeat(5, minmax(110px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-.member-detail-grid div {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.member-detail-grid span {
-  color: var(--subtle);
-  font-size: 12px;
-}
-.member-detail-grid strong {
-  overflow-wrap: anywhere;
-  font-size: 13px;
-}
-.member-active-status {
-  color: var(--accent);
-}
-@media (max-width: 1100px) {
-  .member-detail-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
-  .account-current-card,
-  .account-admin-heading,
-  .account-member-summary,
-  .account-workspaces-card .subsection-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .account-member-actions,
-  .inline-setting-form {
-    align-items: stretch;
-    width: 100%;
-  }
-  .inline-setting-form {
-    flex-direction: column;
-  }
-  .member-detail-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 
 .member-picker > summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -2966,16 +2762,6 @@ summary:focus-visible {
   background: var(--accent);
 }
 
-.workspace-settings-shell {
-  display: grid;
-  gap: 14px;
-}
-
-.workspace-management-list {
-  display: grid;
-  gap: 8px;
-}
-
 .subsection-heading {
   display: flex;
   align-items: baseline;
@@ -2992,72 +2778,6 @@ summary:focus-visible {
   font-size: 12px;
 }
 
-.workspace-management-row {
-  display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr) auto;
-  align-items: end;
-  gap: 14px;
-  padding: 13px;
-}
-
-.workspace-default-row {
-  grid-template-columns: 1fr;
-}
-
-.workspace-management-meta {
-  display: grid;
-  justify-items: start;
-  gap: 5px;
-}
-
-.workspace-management-meta small {
-  color: var(--subtle);
-  font-size: 12px;
-}
-
-.workspace-rename-form {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.workspace-rename-form label {
-  flex: 1;
-}
-
-.workspace-management-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.workspace-danger-zone {
-  position: relative;
-}
-
-.workspace-danger-zone > summary {
-  color: #9b3d32;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.workspace-danger-zone[open] > form {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: 0;
-  width: min(320px, 80vw);
-  padding: 12px;
-  border: 1px solid #e1b8b2;
-  border-radius: 9px;
-  background: white;
-  box-shadow: var(--shadow-md);
-}
-
-.workspace-danger-zone p {
-  color: #7a423b;
-  font-size: 12px;
-}
 
 .document-shell {
   padding-top: 24px;
@@ -3667,15 +3387,6 @@ summary:focus-visible {
     flex-direction: column;
   }
 
-  .workspace-management-row {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-  }
-
-  .workspace-management-actions {
-    justify-content: space-between;
-  }
-
   .shell {
     width: min(100% - 24px, 1180px);
   }
@@ -3776,17 +3487,9 @@ summary:focus-visible {
     flex-direction: column;
   }
 
-  .subsection-heading,
-  .workspace-rename-form,
-  .workspace-management-actions {
+  .subsection-heading {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .workspace-danger-zone[open] > form {
-    position: static;
-    width: 100%;
-    margin-top: 8px;
   }
 
   .inline-form {

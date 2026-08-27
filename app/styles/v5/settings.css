@@ -1,0 +1,933 @@
+/* Phase 5.6C: bounded Settings presentation owner. */
+
+.settings-page {
+  min-height: 100dvh;
+  background: var(--v5-bg-app);
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.settings-page > .shell,
+.settings-page .settings-workflow-shell {
+  padding-bottom: var(--v5-space-7);
+}
+
+.settings-page .section-heading {
+  align-items: flex-end;
+  gap: var(--v5-space-5);
+  margin: 0;
+  padding: 0 0 var(--v5-space-5);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .section-heading > div:first-child {
+  display: grid;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .section-heading h1 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h1-size);
+  font-weight: var(--v5-type-h1-weight);
+  line-height: var(--v5-type-h1-leading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.settings-page .section-heading .eyebrow {
+  color: var(--v5-accent);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+  letter-spacing: 0.04em;
+}
+
+.settings-page .section-note {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+  text-wrap: pretty;
+}
+
+.settings-page .subsection-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--v5-space-4);
+}
+
+.settings-page .subsection-heading h2 {
+  margin: 0;
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.settings-page .subsection-heading span {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .field-label {
+  gap: var(--v5-space-2);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+  line-height: var(--v5-type-label-leading);
+}
+
+.settings-page .action-feedback,
+.settings-page .notice {
+  border-radius: var(--v5-radius-control);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .dialog-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--v5-space-2);
+}
+
+/* Members — People / Role Administration. */
+
+.settings-page .account-settings-shell {
+  display: grid;
+  gap: var(--v5-space-5);
+}
+
+.settings-page .members-settings-shell {
+  width: min(1180px, calc(100% - var(--v5-space-6)));
+  max-width: 1180px;
+}
+
+.settings-page .members-settings-shell .section-heading {
+  margin-bottom: var(--v5-space-2);
+}
+
+.settings-page .account-workspace-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--v5-space-2);
+  margin: 0;
+}
+
+.settings-page .account-workspace-list a {
+  display: grid;
+  gap: var(--v5-space-1);
+  padding: var(--v5-space-3) var(--v5-space-4);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--v5-motion-fast),
+    background-color var(--v5-motion-fast);
+}
+
+.settings-page .account-workspace-list a:hover,
+.settings-page .account-workspace-list a:focus-visible {
+  border-color: var(--v5-border-strong);
+  background: var(--v5-bg-subtle);
+}
+
+.settings-page .account-workspace-list a.current {
+  border-color: var(--v5-accent);
+  background: var(--v5-bg-selected);
+}
+
+.settings-page .account-workspace-list small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .account-member-list {
+  display: grid;
+  gap: var(--v5-space-3);
+}
+
+.settings-page .account-member-row {
+  display: grid;
+  gap: var(--v5-space-4);
+  padding: var(--v5-space-4);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.settings-page .member-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v5-space-4) var(--v5-space-5);
+  align-items: start;
+}
+
+.settings-page .member-detail-grid > div {
+  display: grid;
+  gap: var(--v5-space-1);
+  min-width: 0;
+}
+
+.settings-page .member-detail-grid span {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .member-detail-grid strong {
+  overflow-wrap: anywhere;
+  color: var(--v5-text-primary);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.settings-page .member-active-status {
+  color: var(--v5-status-success);
+}
+
+.settings-page .account-member-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--v5-space-3);
+  padding-top: var(--v5-space-4);
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .inline-setting-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .inline-setting-form .field-label {
+  min-width: 120px;
+}
+
+.settings-page .account-admin-card {
+  display: grid;
+  gap: var(--v5-space-4);
+}
+
+.settings-page .temporary-password-card {
+  display: grid;
+  gap: var(--v5-space-3);
+  padding: var(--v5-space-4);
+  border: 1px solid var(--v5-accent);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-accent-soft);
+}
+
+.settings-page .temporary-password-card h3,
+.settings-page .temporary-password-card dl,
+.settings-page .temporary-password-card p {
+  margin: 0;
+}
+
+.settings-page .temporary-password-card dl {
+  display: grid;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .temporary-password-card dl > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: var(--v5-space-3);
+}
+
+.settings-page .temporary-password-card dt {
+  color: var(--v5-text-tertiary);
+}
+
+.settings-page .temporary-password-card dd {
+  margin: 0;
+}
+
+.settings-page .temporary-password-card code {
+  overflow-wrap: anywhere;
+  color: var(--v5-text-primary);
+  font-size: 1rem;
+}
+
+/* Workflows — Rule Configuration. */
+
+.settings-page .settings-workflow-shell {
+  max-width: 1120px;
+}
+
+.settings-page .settings-workflow-shell .section-heading {
+  margin-bottom: 0;
+}
+
+.settings-page .workflow-status-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 150px)) minmax(260px, 1fr);
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 var(--v5-space-5);
+  border-block: 1px solid var(--v5-border-subtle);
+  background: transparent;
+}
+
+.settings-page .workflow-status-strip > div {
+  display: grid;
+  align-content: center;
+  gap: var(--v5-space-1);
+  padding: var(--v5-space-4);
+  border-right: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .workflow-status-strip small,
+.settings-page .workflow-status-strip p {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .workflow-status-strip strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-metric-size);
+  font-weight: var(--v5-type-metric-weight);
+  line-height: var(--v5-type-metric-leading);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-page .workflow-status-strip p {
+  align-self: center;
+  margin: 0;
+  padding: var(--v5-space-4);
+}
+
+.settings-page .workflow-rule-list,
+.settings-page .workflow-binding-list {
+  display: grid;
+  gap: 0;
+}
+
+.settings-page .workflow-rule {
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-page .workflow-rule > summary,
+.settings-page .workflow-binding-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-3);
+}
+
+.settings-page .workflow-rule > summary {
+  min-height: 72px;
+  padding: var(--v5-space-3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-page .workflow-rule > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-page .workflow-rule > summary > span:first-child {
+  display: grid;
+  gap: var(--v5-space-1);
+}
+
+.settings-page .workflow-rule > summary strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 680;
+}
+
+.settings-page .workflow-rule > summary small,
+.settings-page .workflow-rule > summary > span:last-child {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .workflow-rule-new > summary {
+  color: var(--v5-accent);
+}
+
+.settings-page .workflow-policy-form {
+  display: grid;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-2) 0 var(--v5-space-6);
+}
+
+.settings-page .workflow-policy-main,
+.settings-page .workflow-time-row,
+.settings-page .workflow-audience-grid {
+  display: grid;
+  gap: var(--v5-space-3);
+}
+
+.settings-page .workflow-policy-main {
+  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.7fr) minmax(160px, 0.8fr);
+}
+
+.settings-page .workflow-time-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.settings-page .workflow-audience-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-page .weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--v5-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-page .weekday-picker legend {
+  margin-bottom: var(--v5-space-2);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-label-size);
+  font-weight: var(--v5-type-label-weight);
+}
+
+.settings-page .weekday-picker label {
+  position: relative;
+}
+
+.settings-page .weekday-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.settings-page .weekday-picker span {
+  display: grid;
+  min-height: 42px;
+  place-items: center;
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-elevated);
+  color: var(--v5-text-secondary);
+  cursor: pointer;
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+  transition:
+    border-color var(--v5-motion-fast),
+    background-color var(--v5-motion-fast),
+    color var(--v5-motion-fast);
+}
+
+.settings-page .weekday-picker input:focus-visible + span {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: 2px;
+}
+
+.settings-page .weekday-picker input:checked + span {
+  border-color: var(--v5-accent);
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+}
+
+.settings-page .workflow-policy-form > .button {
+  justify-self: start;
+}
+
+.settings-page .workflow-binding-list {
+  margin-top: var(--v5-space-6);
+}
+
+.settings-page .workflow-binding-list .subsection-heading {
+  margin-bottom: var(--v5-space-2);
+}
+
+.settings-page .workflow-binding-list > div:not(.subsection-heading) {
+  min-height: 52px;
+  padding: var(--v5-space-3) 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+/* Integrations — Connection Truth + Configuration. */
+
+.settings-page .account-current-card,
+.settings-page .account-admin-heading,
+.settings-page .account-workspaces-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-page .account-current-card h2,
+.settings-page .account-current-card p,
+.settings-page .account-admin-heading h2,
+.settings-page .account-admin-heading p {
+  margin: var(--v5-space-1) 0 0;
+}
+
+.settings-page .account-current-card h2,
+.settings-page .account-admin-heading h2 {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+}
+
+.settings-page .account-current-card p,
+.settings-page .account-admin-heading p {
+  color: var(--v5-text-secondary);
+}
+
+.settings-page .account-workspaces-card {
+  display: grid;
+  align-items: stretch;
+}
+
+.settings-page .account-workspaces-card .subsection-heading {
+  align-items: center;
+}
+
+.settings-page .account-admin-heading {
+  align-items: flex-end;
+}
+
+.settings-page .integration-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding-block: var(--v5-space-2);
+  border-block: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .integration-grid > article {
+  display: grid;
+  align-content: start;
+  gap: var(--v5-space-2);
+  min-width: 0;
+  padding: var(--v5-space-4);
+  border: 0;
+  border-right: 1px solid var(--v5-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-page .integration-grid > article:last-child {
+  border-right: 0;
+}
+
+.settings-page .integration-grid h2,
+.settings-page .integration-grid p,
+.settings-page .integration-grid small {
+  margin: 0;
+}
+
+.settings-page .integration-grid h2 {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h3-size);
+  font-weight: var(--v5-type-h3-weight);
+  line-height: var(--v5-type-h3-leading);
+}
+
+.settings-page .integration-grid p,
+.settings-page .integration-grid small {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .integration-grid .status-pill {
+  justify-self: start;
+}
+
+.settings-page .integration-command {
+  padding: var(--v5-space-2) var(--v5-space-3);
+  border-radius: var(--v5-radius-control);
+  background: var(--v5-bg-subtle);
+  color: var(--v5-accent);
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.settings-page .feishu-setup,
+.settings-page .ai-provider-settings {
+  display: grid;
+  gap: var(--v5-space-5);
+  padding: var(--v5-space-5);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-panel);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.settings-page .feishu-setup {
+  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.1fr);
+}
+
+.settings-page .feishu-setup > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .feishu-setup h2,
+.settings-page .feishu-setup p,
+.settings-page .feishu-setup ol {
+  margin: 0;
+}
+
+.settings-page .feishu-setup h2 {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-h2-size);
+  font-weight: var(--v5-type-h2-weight);
+  line-height: var(--v5-type-h2-leading);
+}
+
+.settings-page .feishu-setup p,
+.settings-page .feishu-setup li {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-body-size);
+  line-height: var(--v5-type-body-leading);
+}
+
+.settings-page .feishu-setup ol {
+  display: grid;
+  align-content: start;
+  gap: var(--v5-space-2);
+  padding-left: 20px;
+}
+
+.settings-page .feishu-setup > .stack-form,
+.settings-page .feishu-command-list {
+  grid-column: 1 / -1;
+}
+
+.settings-page .feishu-command-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-space-2);
+  padding-top: var(--v5-space-4);
+  border-top: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .feishu-command-list code {
+  padding: 5px var(--v5-space-2);
+  border-radius: 6px;
+  background: var(--v5-bg-subtle);
+  color: var(--v5-accent);
+  font-size: var(--v5-type-small-size);
+}
+
+.settings-page .ai-provider-settings {
+  gap: var(--v5-space-4);
+}
+
+.settings-page .ai-provider-settings .stack-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(240px, 1.2fr) auto;
+  align-items: end;
+  gap: var(--v5-space-3);
+}
+
+/* Workspaces — Local Workspace Lifecycle Administration. */
+
+.settings-page .workspace-settings-shell {
+  display: grid;
+  gap: var(--v5-space-6);
+}
+
+.settings-page .workspace-settings-shell .section-heading {
+  align-items: baseline;
+}
+
+.settings-page .workspace-management-list {
+  display: grid;
+  gap: var(--v5-space-3);
+}
+
+.settings-page .workspace-management-list > .subsection-heading {
+  padding-bottom: var(--v5-space-2);
+  border-bottom: 1px solid var(--v5-border-subtle);
+}
+
+.settings-page .workspace-management-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr) auto;
+  align-items: end;
+  gap: var(--v5-space-4);
+  padding: var(--v5-space-4);
+  border: 1px solid var(--v5-border-subtle);
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-canvas);
+  box-shadow: none;
+}
+
+.settings-page .workspace-default-row {
+  grid-template-columns: 1fr;
+  border-style: dashed;
+  background: transparent;
+}
+
+.settings-page .workspace-management-meta {
+  display: grid;
+  justify-items: start;
+  gap: var(--v5-space-1);
+}
+
+.settings-page .workspace-management-meta strong {
+  color: var(--v5-text-primary);
+  font-size: var(--v5-type-body-size);
+  font-weight: 680;
+}
+
+.settings-page .workspace-management-meta small {
+  color: var(--v5-text-tertiary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+.settings-page .workspace-rename-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .workspace-rename-form .field-label {
+  flex: 1;
+}
+
+.settings-page .workspace-management-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--v5-space-2);
+}
+
+.settings-page .workspace-danger-zone {
+  position: relative;
+}
+
+.settings-page .workspace-danger-zone > summary {
+  color: var(--v5-status-danger);
+  cursor: pointer;
+  font-size: var(--v5-type-small-size);
+  font-weight: 650;
+  list-style-position: inside;
+}
+
+.settings-page .workspace-danger-zone[open] > form {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + var(--v5-space-2));
+  right: 0;
+  width: min(340px, 80vw);
+  padding: var(--v5-space-4);
+  border: 1px solid color-mix(in srgb, var(--v5-status-danger) 35%, var(--v5-border-subtle));
+  border-radius: var(--v5-radius-card);
+  background: var(--v5-bg-elevated);
+  box-shadow: var(--v5-shadow-popover);
+}
+
+.settings-page .workspace-danger-zone p {
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-type-small-size);
+  line-height: var(--v5-type-small-leading);
+}
+
+@media (max-width: 1100px) {
+  .settings-page .member-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-page .workflow-status-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-page .workflow-status-strip p {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--v5-border-subtle);
+  }
+
+  .settings-page .workflow-policy-main,
+  .settings-page .workflow-time-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-page .ai-provider-settings .stack-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-page .ai-provider-settings .stack-form > .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 960px) {
+  .settings-page .settings-workflow-shell {
+    width: min(calc(100% - var(--v5-space-6)), 1120px);
+    margin-inline: auto;
+    padding-top: var(--v5-space-5);
+  }
+
+  .settings-page .workspace-management-row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .settings-page .workspace-management-actions {
+    justify-content: space-between;
+  }
+
+  .settings-page .integration-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-page .integration-grid > article,
+  .settings-page .integration-grid > article:last-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .settings-page .integration-grid > article:last-child {
+    border-bottom: 0;
+  }
+
+  .settings-page .feishu-setup {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .settings-page > .shell,
+  .settings-page .settings-workflow-shell,
+  .settings-page .members-settings-shell {
+    width: calc(100% - var(--v5-space-6));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .settings-page .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--v5-space-4);
+    padding-bottom: var(--v5-space-4);
+  }
+
+  .settings-page .section-heading h1 {
+    font-size: 28px;
+  }
+
+  .settings-page .section-heading .dialog-actions,
+  .settings-page .section-heading .dialog-actions > * {
+    width: 100%;
+  }
+
+  .settings-page .account-current-card,
+  .settings-page .account-admin-heading,
+  .settings-page .account-workspaces-card .subsection-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-page .account-current-card form,
+  .settings-page .account-current-card .button,
+  .settings-page .account-admin-heading .dialog-actions,
+  .settings-page .account-admin-heading .dialog-actions > * {
+    width: 100%;
+  }
+
+  .settings-page .member-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-page .account-member-actions,
+  .settings-page .inline-setting-form {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .settings-page .inline-setting-form {
+    flex-direction: column;
+  }
+
+  .settings-page .inline-setting-form .field-label,
+  .settings-page .inline-setting-form .button,
+  .settings-page .account-member-actions > .button,
+  .settings-page .account-member-actions > details {
+    width: 100%;
+  }
+
+  .settings-page .workflow-rule > summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-page .workflow-status-strip,
+  .settings-page .workflow-policy-main,
+  .settings-page .workflow-time-row,
+  .settings-page .workflow-audience-grid,
+  .settings-page .ai-provider-settings .stack-form {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-page .workflow-status-strip > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--v5-border-subtle);
+  }
+
+  .settings-page .weekday-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .settings-page .workflow-policy-form > .button,
+  .settings-page .ai-provider-settings .stack-form > .button {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .settings-page .feishu-setup,
+  .settings-page .ai-provider-settings,
+  .settings-page .workspace-management-row {
+    padding: var(--v5-space-4);
+  }
+
+  .settings-page .workspace-rename-form,
+  .settings-page .workspace-management-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .settings-page .workspace-rename-form .button,
+  .settings-page .workspace-management-actions form,
+  .settings-page .workspace-management-actions .button,
+  .settings-page .workspace-management-actions details {
+    width: 100%;
+  }
+
+  .settings-page .workspace-danger-zone[open] > form {
+    position: static;
+    width: 100%;
+    margin-top: var(--v5-space-3);
+    box-shadow: none;
+  }
+}
