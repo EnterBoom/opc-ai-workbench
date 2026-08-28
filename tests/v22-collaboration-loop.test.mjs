@@ -115,14 +115,18 @@ test("V2.2 management page feeds raw state into manager insights", async () => {
   assert.doesNotMatch(component, /buildManagerInsights\(dashboard\)/);
 });
 
-test("team navigation exposes the role-work-loop modules", async () => {
+test("primary navigation exposes only Today and Projects plus the permission-aware Team entry", async () => {
   const source = await fs.readFile(path.join(process.cwd(), "components", "TopNav.js"), "utf8");
-  assert.match(source, /label: "我的工作"/);
+  assert.match(source, /label: "今天"/);
   assert.match(source, /label: "项目"/);
-  assert.match(source, /label: "复盘"/);
-  assert.match(source, /label: "更多"/);
-  assert.match(source, /label: "管理态势"/);
+  assert.match(source, /className="team-entry"/);
+  assert.match(source, /团队成员 \/ 我的组织信息/);
+  assert.match(source, /canViewManagement \? \([\s\S]*管理态势/);
+  assert.match(source, /canManageWorkflows \? \([\s\S]*协作规则/);
+  assert.doesNotMatch(source, /label: "复盘"/);
+  assert.doesNotMatch(source, /label: "更多"/);
+  assert.doesNotMatch(source, /label: "管理态势"/);
   assert.doesNotMatch(source, /label: "每日结算"/);
   assert.doesNotMatch(source, /label: "AI 教练"/);
-  assert.match(source, /if \(teamWorkspaceId\)/);
+  assert.match(source, /currentTeamWorkspace\?\.kind === "team"/);
 });

@@ -71,6 +71,7 @@ export function ManagementDashboard({
         teamWorkspace={workspace}
         teamWorkspaces={teamWorkspaces}
         canViewManagement
+        canManageWorkflows={canManageWorkflows}
         sidebar
       />
       <div className="shell workspace-shell">

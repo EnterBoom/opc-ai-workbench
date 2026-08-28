@@ -6,47 +6,12 @@ import { normalizeTeamWorkspace } from "@/lib/team-collaboration.mjs";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { SidebarToggle } from "@/components/SidebarToggle";
 
-function buildNavItems(workspaceId, teamWorkspaceId, canViewManagement = false) {
+function buildNavItems(workspaceId, teamWorkspaceId) {
   const suffix = teamWorkspaceId
     ? `team=${teamWorkspaceId}&`
     : workspaceId
       ? `workspace=${workspaceId}&`
       : "";
-  if (teamWorkspaceId) {
-    const items = [
-      {
-        href: `/?${suffix}view=today`,
-        view: "today",
-        label: "我的工作",
-        icon: "⌂",
-      },
-      {
-        href: `/?${suffix}view=projects`,
-        view: "projects",
-        label: "项目",
-        icon: "▦",
-      },
-      {
-        href: `/?${suffix}view=review`,
-        view: "review",
-        label: "复盘",
-        icon: "↺",
-      },
-      {
-        href: `/?${suffix}view=tools`,
-        view: "tools",
-        label: "更多",
-        icon: "＋",
-      },
-    ];
-    if (canViewManagement) items.push({
-        href: `/management/${teamWorkspaceId}`,
-        view: "management",
-        label: "管理态势",
-        icon: "◎",
-      });
-    return items;
-  }
   return [
     { href: `/?${suffix}view=today`, view: "today", label: "今天", icon: "⌂" },
     {
@@ -54,30 +19,6 @@ function buildNavItems(workspaceId, teamWorkspaceId, canViewManagement = false) 
       view: "projects",
       label: "项目",
       icon: "▦",
-    },
-    {
-      href: `/?${suffix}view=review`,
-      view: "review",
-      label: "复盘",
-      icon: "↺",
-    },
-    {
-      href: `/?${suffix}view=knowledge`,
-      view: "knowledge",
-      label: "AI 助手",
-      icon: "◇",
-    },
-    {
-      href: `/?${suffix}view=content`,
-      view: "content",
-      label: "内容运营",
-      icon: "✎",
-    },
-    {
-      href: `/?${suffix}view=runs`,
-      view: "runs",
-      label: "执行记录",
-      icon: "▷",
     },
   ];
 }
@@ -109,6 +50,7 @@ export async function TopNav({
   currentView = "today",
   knowledgeReviewCount = 0,
   canViewManagement = false,
+  canManageWorkflows = false,
   setupMissingCount = 0,
   setupMode = false,
   sidebar = false,
@@ -140,15 +82,19 @@ export async function TopNav({
       }
     }
   }
-  const currentTeamWorkspace =
-    teamWorkspace ||
-    accessibleTeamWorkspaces.find((item) => item.id === teamWorkspaceId);
+  const listedTeamWorkspace = accessibleTeamWorkspaces.find(
+    (item) => item.id === teamWorkspaceId,
+  );
+  const currentTeamWorkspace = teamWorkspace || listedTeamWorkspace;
+  const isTeamScope =
+    currentTeamWorkspace?.kind === "team" ||
+    listedTeamWorkspace?.kind === "team";
   const navItems =
     isStart && !workspaceId
       ? [{ href: "/start", label: "01 基础资料" }]
       : isOnboarding
         ? onboardingItems(workspaceId)
-        : buildNavItems(workspaceId, teamWorkspaceId, canViewManagement);
+        : buildNavItems(workspaceId, teamWorkspaceId);
 
   return (
     <div className={`top-nav-wrap${sidebar ? " workspace-nav" : ""}`}>
@@ -167,7 +113,7 @@ export async function TopNav({
             <span className="brand-mark">AI</span>
             <span className="brand-copy">
               <strong>珠峰 AI Work OS</strong>
-              <small>{teamWorkspaceId ? "团队协作" : "个人工作"}</small>
+              <small>{isTeamScope ? "团队协作" : "个人工作"}</small>
             </span>
           </Link>
           {sidebar ? <SidebarToggle /> : null}
@@ -179,9 +125,7 @@ export async function TopNav({
             const itemPath = item.href.split("?")[0];
             const isHome = itemPath === "/";
             const isActive = item.view
-              ? item.view === currentView ||
-                (item.view === "tools" &&
-                  ["content", "knowledge", "runs"].includes(currentView))
+              ? item.view === currentView
               : isHome
                 ? currentPath === itemPath
                 : currentPath === itemPath ||
@@ -218,13 +162,31 @@ export async function TopNav({
               </Link>
             );
           })}
-          {!isOnboarding && workspaceId && setupMissingCount > 0 ? (
-            <Link
-              className="nav-link setup-reminder"
-              href={`/chat/${workspaceId}`}
-            >
-              设置待补 {setupMissingCount}
-            </Link>
+          {!isOnboarding && isTeamScope ? (
+            <details className="team-entry">
+              <summary
+                className={`nav-link${currentView === "review" ? " active" : ""}`}
+                aria-label="团队"
+              >
+                <span className="nav-icon" aria-hidden="true">◎</span>
+                <span className="nav-title">团队</span>
+              </summary>
+              <div className="workspace-menu team-entry-menu">
+                <span className="workspace-menu-label">团队范围</span>
+                <Link href={`/settings/members?team=${teamWorkspaceId}`}>
+                  团队成员 / 我的组织信息
+                </Link>
+                <Link href={`/?team=${teamWorkspaceId}&view=review`}>复盘</Link>
+                {canViewManagement ? (
+                  <Link href={`/management/${teamWorkspaceId}`}>管理态势</Link>
+                ) : null}
+                {canManageWorkflows ? (
+                  <Link href={`/settings/workflows?team=${teamWorkspaceId}`}>
+                    协作规则
+                  </Link>
+                ) : null}
+              </div>
+            </details>
           ) : null}
           <WorkspaceSwitcher
             summary={
@@ -274,6 +236,11 @@ export async function TopNav({
               </Link>
             ))}
             <div className="workspace-menu-divider" />
+            {workspaceId && setupMissingCount > 0 ? (
+              <Link href={`/chat/${workspaceId}`}>
+                设置待补 {setupMissingCount}
+              </Link>
+            ) : null}
             {workspaceId ? (
               <Link href={`/start?workspace=${workspaceId}`}>编辑基础资料</Link>
             ) : null}
@@ -286,6 +253,14 @@ export async function TopNav({
             {!isDemo && teamWorkspaceId ? (
               <Link href={`/settings/members?team=${teamWorkspaceId}`}>
                 团队成员
+              </Link>
+            ) : null}
+            {!isDemo && isTeamScope && canViewManagement ? (
+              <Link href={`/management/${teamWorkspaceId}`}>管理工作台</Link>
+            ) : null}
+            {!isDemo && isTeamScope && canManageWorkflows ? (
+              <Link href={`/settings/workflows?team=${teamWorkspaceId}`}>
+                协作规则
               </Link>
             ) : null}
             {!isDemo ? (

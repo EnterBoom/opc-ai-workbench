@@ -41,6 +41,7 @@ async function openAs(page, token, path) {
   const response = await page.goto(path);
   expect(response?.status(), `GET ${path}`).toBeLessThan(400);
   await expect(page.locator("main")).toBeVisible();
+  await page.waitForLoadState("networkidle");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addStyleTag({
     content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}",
@@ -262,9 +263,6 @@ test("critical computed-style contract", async ({ page }) => {
       "display", "position", "grid-template-columns", "overflow-x", "gap", "height",
     ]),
     primaryButton: await computedStyle(page.locator(".button").filter({ hasText: "加入今天" }), [
-      "display", "padding", "border-radius", "background-color", "font-size",
-    ]),
-    ghostButton: await computedStyle(page.locator(".button.ghost").first(), [
       "display", "padding", "border-radius", "background-color", "font-size",
     ]),
     todayPageHeader: await computedStyle(page.locator(".today-page-header"), [

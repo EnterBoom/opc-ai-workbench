@@ -20,7 +20,7 @@
   "navLinks": {
     "display": "grid",
     "position": "static",
-    "grid-template-columns": "73.1875px 73.2031px 73.2031px 73.2031px 73.1875px",
+    "grid-template-columns": "123.328px 123.328px 123.344px",
     "overflow-x": "visible",
     "gap": "2px",
     "height": "59px"
@@ -31,13 +31,6 @@
     "border-radius": "8px",
     "background-color": "rgb(45, 106, 82)",
     "font-size": "14px"
-  },
-  "ghostButton": {
-    "display": "flex",
-    "padding": "6px 8px",
-    "border-radius": "8px",
-    "background-color": "rgba(0, 0, 0, 0)",
-    "font-size": "12px"
   },
   "todayPageHeader": {
     "display": "flex",

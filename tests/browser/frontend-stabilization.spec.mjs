@@ -340,20 +340,43 @@ test("read-only member can inspect a searched Project task without receiving edi
   expect(closedURL.hash).toBe(`#team-task-${ownerTaskId}`);
 });
 
-test("TopNav reaches every primary team view and each view has a visible body", async ({ page }) => {
+test("primary navigation is reduced by scope and Team remains a permission-aware menu", async ({ page }, testInfo) => {
   await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
-  const views = [
-    ["项目", "团队项目推进", "projects"],
-    ["复盘", "复盘与成长轨迹", "review"],
-    ["更多", "需要时再调用", "tools"],
-    ["我的工作", "我的工作", "today"],
-  ];
-  for (const [linkName, heading, view] of views) {
-    await page.getByRole("link", { name: linkName, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`view=${view}`));
-    await expect(page.getByRole("heading", { name: heading, exact: true }).first()).toBeVisible();
-    await expect(page.locator(".workspace-section").first()).toBeVisible();
+  const teamPrimary = page.locator(".workspace-nav .nav-links > .nav-link");
+  await expect(teamPrimary).toHaveCount(2);
+  await expect(teamPrimary.locator(".nav-title")).toHaveText(["今天", "项目"]);
+  if (testInfo.project.name !== "mobile-390") {
+    const switcher = page.locator("details.workspace-switcher");
+    await switcher.locator("summary").click();
+    await expect(switcher.getByRole("link", { name: "团队成员", exact: true })).toHaveAttribute("href", `/settings/members?team=${workspaceId}`);
+    await expect(switcher.getByRole("link", { name: "管理工作台", exact: true })).toHaveAttribute("href", `/management/${workspaceId}`);
+    await expect(switcher.getByRole("link", { name: "账号与绑定", exact: true })).toHaveAttribute("href", `/settings/integrations?team=${workspaceId}`);
+    await switcher.locator("summary").click();
   }
+  await page.getByRole("link", { name: "项目", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp("view=projects"));
+  await expect(page.getByRole("heading", { name: "团队项目推进", exact: true })).toBeVisible();
+
+  const teamEntry = page.locator("details.team-entry");
+  await expect(teamEntry).toBeVisible();
+  await teamEntry.locator("summary").click();
+  await expect(teamEntry.getByRole("link", { name: "团队成员 / 我的组织信息", exact: true })).toHaveAttribute("href", `/settings/members?team=${workspaceId}`);
+  await expect(teamEntry.getByRole("link", { name: "复盘", exact: true })).toHaveAttribute("href", `/?team=${workspaceId}&view=review`);
+  await expect(teamEntry.getByRole("link", { name: "管理态势", exact: true })).toHaveAttribute("href", `/management/${workspaceId}`);
+  await expect(teamEntry.getByRole("link", { name: "协作规则", exact: true })).toHaveAttribute("href", `/settings/workflows?team=${workspaceId}`);
+
+  await openAs(page, "token-member", `/?team=${workspaceId}&view=today`);
+  const memberTeamEntry = page.locator("details.team-entry");
+  await memberTeamEntry.locator("summary").click();
+  await expect(memberTeamEntry.getByRole("link")).toHaveCount(2);
+  await expect(memberTeamEntry.getByRole("link", { name: "管理态势", exact: true })).toHaveCount(0);
+  await expect(memberTeamEntry.getByRole("link", { name: "协作规则", exact: true })).toHaveCount(0);
+
+  await openAs(page, "", `${personalBaseURL}/?view=today`);
+  const personalPrimary = page.locator(".workspace-nav .nav-links > .nav-link");
+  await expect(personalPrimary).toHaveCount(2);
+  await expect(personalPrimary.locator(".nav-title")).toHaveText(["今天", "项目"]);
+  await expect(page.locator("details.team-entry")).toHaveCount(0);
 });
 
 test("Team Review preserves evidence order and every reading surface", async ({ page }) => {
@@ -574,13 +597,17 @@ test("owner member and settings pages render their core forms and dialogs", asyn
 });
 
 test("role-dependent surfaces stay visible for owner and hidden for member", async ({ page }) => {
-  await openAs(page, "token-owner", `/?team=${workspaceId}&view=tools`);
-  await expect(page.getByRole("link", { name: "管理态势", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /工作协同规则/ })).toBeVisible();
+  await openAs(page, "token-owner", `/?team=${workspaceId}&view=today`);
+  const ownerTeamEntry = page.locator("details.team-entry");
+  await ownerTeamEntry.locator("summary").click();
+  await expect(ownerTeamEntry.getByRole("link", { name: "管理态势", exact: true })).toBeVisible();
+  await expect(ownerTeamEntry.getByRole("link", { name: "协作规则", exact: true })).toBeVisible();
 
-  await openAs(page, "token-member", `/?team=${workspaceId}&view=tools`);
-  await expect(page.getByRole("link", { name: /管理态势/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /工作协同规则/ })).toHaveCount(0);
+  await openAs(page, "token-member", `/?team=${workspaceId}&view=today`);
+  const memberTeamEntry = page.locator("details.team-entry");
+  await memberTeamEntry.locator("summary").click();
+  await expect(memberTeamEntry.getByRole("link", { name: "管理态势", exact: true })).toHaveCount(0);
+  await expect(memberTeamEntry.getByRole("link", { name: "协作规则", exact: true })).toHaveCount(0);
 
   await openAs(page, "token-member", `/settings/members?team=${workspaceId}`);
   await expect(page.getByRole("heading", { name: "我的组织信息" })).toBeVisible();

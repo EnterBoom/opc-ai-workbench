@@ -32,13 +32,6 @@
     "background-color": "rgb(45, 106, 82)",
     "font-size": "14px"
   },
-  "ghostButton": {
-    "display": "flex",
-    "padding": "6px 8px",
-    "border-radius": "8px",
-    "background-color": "rgba(0, 0, 0, 0)",
-    "font-size": "12px"
-  },
   "todayPageHeader": {
     "display": "flex",
     "gap": "12px",

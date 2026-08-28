@@ -128,6 +128,28 @@
   color: inherit;
 }
 
+.team-workspace-app > .workspace-nav .team-entry {
+  position: relative;
+  width: 100%;
+}
+
+.team-workspace-app > .workspace-nav .team-entry > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.team-workspace-app > .workspace-nav .team-entry > summary::-webkit-details-marker {
+  display: none;
+}
+
+.team-workspace-app > .workspace-nav .team-entry-menu {
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: 0;
+  right: auto;
+  width: 220px;
+}
+
 .team-workspace-app > .workspace-nav .workspace-switcher > summary {
   min-height: 36px;
   gap: var(--v5-space-2);
@@ -360,7 +382,7 @@
 
   .team-workspace-app > .workspace-nav .nav-links {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     height: 100%;
     gap: 2px;
@@ -375,6 +397,18 @@
     border-radius: 6px;
     font-size: 12px;
     text-align: center;
+  }
+
+  .team-workspace-app > .workspace-nav .team-entry {
+    width: auto;
+  }
+
+  .team-workspace-app > .workspace-nav .team-entry-menu {
+    position: fixed;
+    inset: auto 12px calc(78px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: min(320px, calc(100dvh - 110px));
+    overflow-y: auto;
   }
 
   .team-workspace-app > .workspace-nav .nav-link:nth-of-type(n + 6) {

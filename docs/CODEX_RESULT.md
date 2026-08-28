@@ -1318,3 +1318,11 @@ for this acceptance was the only account deleted.
 - Temporary product layer：`NONE`。
 - Main merge：`NOT EXECUTED`。
 - Alibaba deployment：`NOT EXECUTED`。
+
+## PRODUCT SIMPLIFICATION SPRINT 1
+
+- Base: `98204118810417b746a91d97204edd080a5e430c` (`FULL CAPABILITY BASELINE`); V5 Foundation: `CLOSED`; Auth / Account visual polish: `DEFERRED — NON-BLOCKING`.
+- Navigation: Personal primary = `今天 / 项目`; Team primary = `今天 / 项目 / 团队`. `团队` is a permission-aware native disclosure over existing members, review, management and workflow-settings routes; no Team Dashboard was created.
+- Hidden from primary: Review, Knowledge, Content, Runs, Tools, Management and Settings. WorkspaceSwitcher retains scope switching and existing system/configuration entry points; all legacy deep links remain live and no capability was deleted.
+- Regression: `npm test` 153/153 PASS; build PASS; browser 96/96 PASS; visual 82 PASS / 44 matrix skips, diff 0; runtime errors 0; horizontal overflow at 390 / 1024 / 1440 = 0.
+- Business, data, permissions, auth, server actions, backend, Supabase and migrations: `UNCHANGED`. Pilot: `READY`; next action: `REAL USER PILOT`. Main merge / deploy: `NOT EXECUTED`.

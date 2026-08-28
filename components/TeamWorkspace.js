@@ -38,13 +38,6 @@ const NOTICES = {
 
 function ScopeBanner({ state }) {
   const isTeam = state.workspace.kind === "team";
-  const canViewManagement =
-    ["owner", "admin"].includes(state.role) ||
-    state.managementScope?.businessRole === "boss" ||
-    (state.managementScope?.directReportIds || []).length > 0;
-  const canManageWorkflows =
-    ["owner", "admin"].includes(state.role) ||
-    state.managementScope?.businessRole === "boss";
   return (
     <section className={`scope-banner ${isTeam ? "team" : "personal"}`}>
       <div>
@@ -62,14 +55,6 @@ function ScopeBanner({ state }) {
             ? "业务 Boss"
             : ROLE_LABELS[state.role] || state.role}
         </span>
-        {isTeam && canViewManagement ? (
-          <Link
-            className="button ghost"
-            href={`/management/${state.workspaceId}`}
-          >
-            管理驾驶舱
-          </Link>
-        ) : null}
       </div>
     </section>
   );
@@ -112,6 +97,9 @@ export function TeamWorkspace({
     ["owner", "admin"].includes(state.role) ||
     state.managementScope?.businessRole === "boss" ||
     (state.managementScope?.directReportIds || []).length > 0;
+  const canManageWorkflows =
+    ["owner", "admin"].includes(state.role) ||
+    state.managementScope?.businessRole === "boss";
   return (
     <main className="page-shell workspace-app team-workspace-app">
       <TopNav
@@ -121,6 +109,7 @@ export function TeamWorkspace({
         teamWorkspace={state.workspace}
         teamWorkspaces={teamWorkspaces}
         canViewManagement={canViewManagement}
+        canManageWorkflows={canManageWorkflows}
         sidebar
       />
       <div className="shell workspace-shell">
