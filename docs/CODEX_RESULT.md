@@ -1326,3 +1326,9 @@ for this acceptance was the only account deleted.
 - Hidden from primary: Review, Knowledge, Content, Runs, Tools, Management and Settings. WorkspaceSwitcher retains scope switching and existing system/configuration entry points; all legacy deep links remain live and no capability was deleted.
 - Regression: `npm test` 153/153 PASS; build PASS; browser 96/96 PASS; visual 82 PASS / 44 matrix skips, diff 0; runtime errors 0; horizontal overflow at 390 / 1024 / 1440 = 0.
 - Business, data, permissions, auth, server actions, backend, Supabase and migrations: `UNCHANGED`. Pilot: `READY`; next action: `REAL USER PILOT`. Main merge / deploy: `NOT EXECUTED`.
+
+### Pilot deployment — 2026-08-28
+
+- GitHub branch `codex/product-simplification-v1` synced at implementation commit `30e51dd82a212bb8ff2511dd76bfdef2230bcf17`; no main merge.
+- Alibaba production switched from `/opt/opc-releases/d35b568` to `/opt/opc-releases/30e51dd`; app, Feishu worker and nginx active; no migration, business, data, permission or auth change.
+- Server production build and atomic switch: `PASS`; public health and login: HTTP `200`; HTTP→HTTPS: `301`. Pilot: `READY` at `https://opc.chengfengjiaoyu.cn`.
